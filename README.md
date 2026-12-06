@@ -1,0 +1,80 @@
+# TypeScript Fullstack Skills
+
+面向新手与实习生的中文 TypeScript 全栈开发 Skills 工具包，覆盖 **调研 → 需求 → 设计 → 开发 → 测试 → 复查 → 上线交付**。
+
+[完整使用手册](docs/使用手册.md) · [团队协作](docs/团队协作.md) · [发布包](https://github.com/Nood17/typescript-fullstack-skills/releases) · [来源与许可证](THIRD_PARTY_NOTICES.md)
+
+这里是项目内的 Skills 与开发手册，示例项目名为 **TaskDesk**。它从个人任务清单（ToC）起步，再扩展为团队任务看板（ToB）。目前交付的是开发工具包，尚未生成 TaskDesk 应用、数据库或线上服务。
+
+## 下载与安装
+
+需要 Git（克隆时）和 Python 3.10+（校验/安装脚本）；Skills 文件本身已包含在仓库和 ZIP 中，无需再次下载上游。
+
+新项目：
+
+```bash
+git clone https://github.com/Nood17/typescript-fullstack-skills.git
+cd typescript-fullstack-skills
+python -X utf8 scripts/workspace_skills.py verify
+```
+
+也可从 Releases 下载 ZIP，解压后将内部的 `typescript-fullstack-skills` 文件夹作为工作区打开。
+
+已有团队项目：从本工具包目录运行下面两条命令，将 `../your-project` 换成项目实际路径：
+
+```bash
+python -X utf8 scripts/install_into_project.py ../your-project
+python -X utf8 scripts/install_into_project.py ../your-project --apply
+```
+
+第一条仅预览；第二条才写入。已有不同内容的 Skill 或文档会阻止安装，已有 AGENTS.md 保留并附加工具包入口。详情见[使用手册](docs/使用手册.md)。**不要仅复制 beginner-fullstack 一个目录，它依赖同包文档和专项 Skills。**
+
+## 第一次使用
+
+1. 在 Codex 中选中已克隆/解压的工具包，或已安装的实际项目工作区，开启一个新对话。新装 Skills 在后续对话加载。
+2. 复制下面的话。只做环境检查，不需要先安装 Docker 或理解全部术语。
+
+```text
+使用 $beginner-fullstack，按 docs/新手上手.md 的第 0 步检查当前工作区。
+解释当前已安装的 Skills、开发项目还缺什么，以及推荐的下一步。
+只读检查，不安装运行环境、不创建业务代码。
+```
+
+3. 按 [新手上手](docs/新手上手.md) 开始一个阶段。只需记住 `$beginner-fullstack`，专项 Skills 按任务使用。
+
+如果界面无法选中这个名称，直接说：
+
+```text
+读取 .agents/skills/beginner-fullstack/SKILL.md，并按其中流程处理这次任务。
+```
+
+## 去哪里找什么
+
+| 想做的事 | 文档 |
+| --- | --- |
+| 从零开始，理解术语和工作方式 | [新手上手](docs/新手上手.md) |
+| 下载、已有项目安装、日常使用与维护 | [完整使用手册](docs/使用手册.md) |
+| 多人分工、接口约定、联调与合并 | [团队协作](docs/团队协作.md) |
+| 选定功能、安排里程碑、判断完成 | [项目路线](docs/项目路线.md) |
+| 看框架分工、目录与 DDD/MVC 约束 | [技术与架构](docs/技术与架构.md) |
+| 复制调研、开发、排错、复查提示词 | [提示词](docs/提示词.md) |
+| 看 Skill 来源、版本限制与调用方式 | [Skills 汇总](docs/Skills汇总.md) |
+| 准备部署、验证和回滚 | [上线与交付](docs/上线与交付.md) |
+| 检查工具安装与文件完整性 | [安装与维护](docs/安装与维护.md) |
+| 查看本次实际执行结果与限制 | [安装验证记录](docs/安装验证.md) |
+
+## 已安装范围
+
+- 项目级入口：`.agents/skills/beginner-fullstack/`。
+- 22 个上游 Skills：Superpowers 的测试/调试/验收，以及领域设计、调研、复查、React、Tailwind、Vite、Vitest、NestJS、PostgreSQL、WXT 和 Playwright。
+- 上游提交、来源和实际安装文件哈希：`skills.lock.json`。
+- 中文工作协议：`AGENTS.md`，只对当前目录及子目录生效。
+- 示例规格和复查模板：`docs/templates/`。
+
+校验安装文件：
+
+```powershell
+python -X utf8 scripts/workspace_skills.py verify
+```
+
+这条命令验证 Skills 文件，不代表业务应用测试通过。没有修改个人级 Codex 配置，也没有安装全局插件、CodeGraph 或发布服务。

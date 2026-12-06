@@ -1,0 +1,4 @@
+interface:
+  display_name: "新手全栈项目落地"
+  short_description: "面向新手按阶段完成需求设计开发测试复查与上线交付的中文指南"
+  default_prompt: "使用 $beginner-fullstack，检查当前项目与进度，推荐并完成当前阶段的下一步。"

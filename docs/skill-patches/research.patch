@@ -1,0 +1,23 @@
+--- upstream/research/SKILL.md
++++ workspace/research/SKILL.md
+@@ -1,12 +1,14 @@
+ ---
+ name: research
+-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
++description: 调研技术选型、官方文档或 API 事实，按一手来源整理可核对的结论。
+ ---
+ 
+-Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
++# 技术调研
+ 
+-Its job:
++本项目适配自 Matt Pocock research；固定提交与原文件哈希见根目录 skills.lock.json。
+ 
+-1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
+-2. Write the findings to a single Markdown file, citing each claim's source.
+-3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
++先明确要支持的决策，再查询官方文档、源代码、标准或原始研究。会变化的事实核对当前来源；现有项目优先匹配安装版本。区分已证实、推断、未解决问题。
++
++默认在当前 Agent 内完成。只有用户明确要求分工、且工具可用时才委派。没有浏览能力时说明限制，仍可检查本地代码和文档，不虚构外部结论。
++
++重要选型写入 docs/research/ 下的一份中文笔记，列出问题、来源、比较、推荐、适用限制和待验证事项。普通短问答直接在回复中附来源。资料数量服从决策需要，不为凑流程增加无关比较。

@@ -1,0 +1,53 @@
+[
+  {
+    "repo": "obra/superpowers",
+    "path": "docs/licenses/obra--superpowers--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "mattpocock/skills",
+    "path": "docs/licenses/mattpocock--skills--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "vercel-labs/agent-skills",
+    "path": null,
+    "note": "Pinned tree contains no LICENSE/NOTICE file. React SKILL.md declares MIT; original attribution and snapshot metadata are retained. See THIRD_PARTY_NOTICES.md."
+  },
+  {
+    "repo": "anthropics/skills",
+    "path": ".agents/skills/frontend-design/LICENSE.txt",
+    "source_file": "skills/frontend-design/LICENSE.txt",
+    "notices": "docs/licenses/anthropics--skills--THIRD_PARTY_NOTICES.md"
+  },
+  {
+    "repo": "antfu/skills",
+    "path": "docs/licenses/antfu--skills--LICENSE_md.txt",
+    "source_file": "LICENSE.md"
+  },
+  {
+    "repo": "supabase/agent-skills",
+    "path": "docs/licenses/supabase--agent-skills--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "wshobson/agents",
+    "path": "docs/licenses/wshobson--agents--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "nestjs/agent-skills",
+    "path": "docs/licenses/nestjs--agent-skills--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "wxt-dev/wxt",
+    "path": "docs/licenses/wxt-dev--wxt--LICENSE.txt",
+    "source_file": "LICENSE"
+  },
+  {
+    "repo": "microsoft/playwright-cli",
+    "path": "docs/licenses/microsoft--playwright-cli--LICENSE.txt",
+    "source_file": "LICENSE"
+  }
+]

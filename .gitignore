@@ -1,0 +1,21 @@
+# 应用创建后的本地文件
+node_modules/
+.next/
+.output/
+.wxt/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+!.env.*.example
+.playwright-cli/
+.codegraph/
+.release/
+
+# 保留 .agents/skills 和 skills.lock.json 以便团队复现

@@ -1,0 +1,3 @@
+# Preserve the bytes used by skills.lock.json on every operating system.
+* -text
+*.zip binary
