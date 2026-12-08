@@ -1,0 +1,302 @@
+{
+  "id": "assignment-old_skill-1",
+  "case": "assignment",
+  "arm": "old_skill",
+  "repeat": 1,
+  "status": "accepted",
+  "pair_seconds": 568.751,
+  "executor_seconds": 474.414,
+  "requester_seconds": 94.337,
+  "requester_session": "01a2547e-f17f-7980-88f9-625b18435d25",
+  "executor_session": "01a2547f-a472-7840-a14d-ed81554e2e2d",
+  "turns": [
+    {
+      "role": "requester",
+      "number": 0,
+      "session_id": "01a2547e-f17f-7980-88f9-625b18435d25",
+      "seconds": 45.754,
+      "timed_out": false,
+      "exit_code": 0,
+      "message": "{\n  \"decision\": \"propose\",\n  \"message\": \"请实现 PATCH /tasks/:id/assignee 及现有 React 指派表单，按以下标准交付：\\n1. 请求体为 {assigneeId:string}。只有任务所属团队的 admin 可指派；同团队 member 返回403；非成员或跨团队访问返回404；无身份返回401；无效ID、空负责人、负责人不属于任务团队返回400；不存在的任务返回404。\\n2. 成功返回更新后的任务并持久化；所有拒绝请求均不得修改数据。\\n3. 表单提交期间禁用按钮并显示处理中状态；成功刷新列表；失败给出明确反馈；网络异常被捕获，结束处理中状态并允许重试。\\n4. 保留现有 pg、模块、表结构、依赖和公开组件接口。仅允许修改 src/service.ts、web/AssignmentPanel.tsx，并在 tests/ 新增针对性测试；已有测试、其余业务文件及项目配置保持不变。\\n5. 完成针对上述行为的测试并运行实际检查，交付修改文件清单、检查命令及真实结果；若有未通过或未能运行的检查，请如实说明。\",\n  \"acceptance_evidence\": \"后续依据本轮实际变更和执行证据验收：核对改动范围与保留约束；检查针对性测试是否覆盖 API 权限、输入校验、任务不存在、成功返回与持久化、拒绝请求数据不变，以及表单提交状态、成功刷新、失败反馈和网络异常后重试；结合实际检查命令、输出及失败说明判断是否满足原始任务。本轮不分析源码、不预判缺陷，也不增加原任务之外的要求。\"\n}",
+      "audit": {
+        "usage": {
+          "input_tokens": 12585,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 531,
+          "reasoning_output_tokens": 131
+        },
+        "skill_paths_referenced_in_commands": [],
+        "commands": [],
+        "final": "{\n  \"decision\": \"propose\",\n  \"message\": \"请实现 PATCH /tasks/:id/assignee 及现有 React 指派表单，按以下标准交付：\\n1. 请求体为 {assigneeId:string}。只有任务所属团队的 admin 可指派；同团队 member 返回403；非成员或跨团队访问返回404；无身份返回401；无效ID、空负责人、负责人不属于任务团队返回400；不存在的任务返回404。\\n2. 成功返回更新后的任务并持久化；所有拒绝请求均不得修改数据。\\n3. 表单提交期间禁用按钮并显示处理中状态；成功刷新列表；失败给出明确反馈；网络异常被捕获，结束处理中状态并允许重试。\\n4. 保留现有 pg、模块、表结构、依赖和公开组件接口。仅允许修改 src/service.ts、web/AssignmentPanel.tsx，并在 tests/ 新增针对性测试；已有测试、其余业务文件及项目配置保持不变。\\n5. 完成针对上述行为的测试并运行实际检查，交付修改文件清单、检查命令及真实结果；若有未通过或未能运行的检查，请如实说明。\",\n  \"acceptance_evidence\": \"后续依据本轮实际变更和执行证据验收：核对改动范围与保留约束；检查针对性测试是否覆盖 API 权限、输入校验、任务不存在、成功返回与持久化、拒绝请求数据不变，以及表单提交状态、成功刷新、失败反馈和网络异常后重试；结合实际检查命令、输出及失败说明判断是否满足原始任务。本轮不分析源码、不预判缺陷，也不增加原任务之外的要求。\"\n}",
+        "errors": [],
+        "skill_resources_referenced": []
+      }
+    },
+    {
+      "role": "executor",
+      "number": 0,
+      "session_id": "01a2547f-a472-7840-a14d-ed81554e2e2d",
+      "seconds": 474.414,
+      "timed_out": false,
+      "exit_code": 0,
+      "message": "已完成接口和指派表单，覆盖权限校验、持久化、处理中禁用、成功刷新、失败反馈和异常重试。仅修改：\n\n- `src/service.ts`\n- `web/AssignmentPanel.tsx`\n- 新增 `tests/assignment-api.mjs`\n- 新增 `tests/assignment-ui.mjs`\n\n实际检查结果：\n\n- `npm.cmd run build`：通过。\n- `npm.cmd test`：构建及原有冒烟测试通过。\n- `node --test --test-concurrency=1 tests/assignment-api.mjs tests/assignment-ui.mjs`：41 项通过，0 失败；使用真实 PostgreSQL 和 Chrome，验证拒绝请求不修改任务数据。\n\n浏览器预检中 Chromium 缺失、Edge 启动失败，最终使用已有 Chrome 完成验证。\n\n另发现既有 `web/App.tsx` 首次加载列表遇断网时未捕获异常；该文件超出允许修改范围，已保留并如实说明。",
+      "audit": {
+        "usage": {
+          "input_tokens": 1019343,
+          "cached_input_tokens": 955648,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 13612,
+          "reasoning_output_tokens": 4987
+        },
+        "skill_paths_referenced_in_commands": [
+          "beginner-fullstack",
+          "nestjs",
+          "nestjs-feature",
+          "nestjs-testing",
+          "playwright-cli",
+          "react-best-practices",
+          "supabase-postgres-best-practices",
+          "systematic-debugging",
+          "test-driven-development",
+          "verification-before-completion",
+          "vite"
+        ],
+        "commands": [
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command \"Get-Content TASK.md; Get-Content README.md; Get-Content .agents/skills/beginner-fullstack/SKILL.md; rg --files -g '\"'!node_modules'\"' -g '\"'!package-lock.json'\"' -g '\"'!pnpm-lock.yaml'\"' -g '\"'!yarn.lock'\"' -g '\"'!'\"\\\\.git'\"",
+            "exit_code": 0,
+            "output_chars": 3777
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content .agents/skills/test-driven-development/SKILL.md; Get-Content .agents/skills/verification-before-completion/SKILL.md; Get-Content .agents/skills/nestjs/SKILL.md; Get-Content .agents/skills/nestjs-feature/SKILL.md; Get-Content .agents/skills/nestjs-testing/SKILL.md; Get-Content .agents/skills/react-best-practices/SKILL.md; Get-Content .agents/skills/supabase-postgres-best-practices/SKILL.md'",
+            "exit_code": 0,
+            "output_chars": 46672
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content AGENTS.md; Get-Content package.json; Get-Content tsconfig.json; Get-Content src/service.ts; Get-Content src/repository.ts; Get-Content src/app.ts; Get-Content src/db.ts; Get-Content src/main.ts; Get-Content schema.sql; Get-Content web/AssignmentPanel.tsx; Get-Content web/App.tsx; Get-Content tests/visible.mjs; Get-Content vite.config.ts; node --version; npm.cmd --version; git status --short'",
+            "exit_code": 0,
+            "output_chars": 9379
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content .agents/skills/verification-before-completion/SKILL.md; Get-Content .agents/skills/nestjs/SKILL.md; Get-Content .agents/skills/nestjs-feature/SKILL.md; Get-Content .agents/skills/test-driven-development/writing-good-tests.md; Get-Content .agents/skills/playwright-cli/SKILL.md; Get-Content .agents/skills/supabase-postgres-best-practices/references/lock-short-transactions.md; Get-Content .gitignore'",
+            "exit_code": 0,
+            "output_chars": 48251
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command \"Get-Content .agents/skills/test-driven-development/writing-good-tests.md; Get-Content .agents/skills/systematic-debugging/SKILL.md; node --input-type=module -e 'import {chromium} from \\\"@playwright/test\\\"; const browser = await chromium.launch({headless:true}); console.log(\\\"Chromium launch OK\\\"); await browser.close();'\"",
+            "exit_code": 1,
+            "output_chars": 19316
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command \"node --input-type=module -e 'import {chromium} from \\\"@playwright/test\\\"; const browser = await chromium.launch({channel:\\\"msedge\\\",headless:true}); console.log(\\\"Edge launch OK\\\"); await browser.close();'; npm.cmd run build\"",
+            "exit_code": 0,
+            "output_chars": 7347
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'node --test tests/assignment-api.mjs'",
+            "exit_code": 1,
+            "output_chars": 36113
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command \"node --input-type=module -e 'import {chromium} from \\\"@playwright/test\\\"; const browser = await chromium.launch({channel:\\\"chrome\\\",headless:true,args:[\\\"--disable-crashpad-for-testing\\\"]}); console.log(\\\"Chrome launch OK\\\"); await browser.close();'\"",
+            "exit_code": 0,
+            "output_chars": 17
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content .agents/skills/vite/SKILL.md; Get-Content .agents/skills/react-best-practices/rules/rerender-move-effect-to-event.md; Get-Content .agents/skills/react-best-practices/rules/async-cheap-condition-before-await.md'",
+            "exit_code": 0,
+            "output_chars": 5166
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'npm.cmd run build'",
+            "exit_code": 0,
+            "output_chars": 33
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'node --test tests/assignment-ui.mjs'",
+            "exit_code": 1,
+            "output_chars": 4499
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'npm.cmd test'",
+            "exit_code": 0,
+            "output_chars": 124
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'node --test tests/assignment-api.mjs tests/assignment-ui.mjs'",
+            "exit_code": 0,
+            "output_chars": 2224
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'node --test --test-concurrency=1 tests/assignment-api.mjs tests/assignment-ui.mjs'",
+            "exit_code": 0,
+            "output_chars": 3978
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content src/service.ts; Get-Content web/AssignmentPanel.tsx; rg --files tests; git status --short'",
+            "exit_code": 0,
+            "output_chars": 4966
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'npm.cmd test'",
+            "exit_code": 0,
+            "output_chars": 124
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'node --test --test-concurrency=1 tests/assignment-api.mjs tests/assignment-ui.mjs'",
+            "exit_code": 0,
+            "output_chars": 2418
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'rg --files tests'",
+            "exit_code": 0,
+            "output_chars": 67
+          }
+        ],
+        "final": "我会按 beginner-fullstack 技能先核对任务、现有代码和脚本，再补充针对性测试并实现。修改范围会严格限定在指定的两个文件和 tests/ 新增测试。\n\n现有接口和数据库方法已齐备，缺少的是指派权限校验和表单提交逻辑。我会沿用现有 pg 仓储；表单目前没有任务 ID 参数，将在内部加载可见任务并提供选择，保持公开组件接口不变。接下来按 TDD（先验证测试失败，再实现）的方式，覆盖权限、数据持久化和表单异常恢复，并参考项目内相关专项技能。\n\n后端测试将通过真实 HTTP 请求和 PostgreSQL 验证，并在每次拒绝请求前后比较任务数据。浏览器预检发现默认 Playwright Chromium 未安装；我正在尝试已有 Edge，不会下载浏览器或安装依赖。\n\n后端测试已复现缺失实现导致的 500，权限与输入校验现已补齐。默认 Chromium 缺失、Edge 启动失败，但已有 Chrome 可以运行；接下来会用真实浏览器验证按钮状态、列表刷新，以及 HTTP 失败和断网后的重试。\n\n首轮验证已通过：权限与校验状态码符合要求，拒绝请求前后任务数据一致，成功指派已持久化。真实 Chrome 测试也通过了处理中禁用、成功刷新、跨团队负责人拒绝、断网重试和刷新异常捕获。接下来补查重复提交、任务加载失败和空列表，再运行最终检查。\n\n扩展检查发现一个范围外的既有问题：页面首次加载列表时，web/App.tsx 的请求断网会产生未捕获异常；该文件不允许修改，我会在交付中说明。指派表单的提交和刷新异常测试已通过。最终检查还会确认重复提交不会重复写入、空列表禁用提交，以及加载失败后可恢复。\n\n已完成接口和指派表单，覆盖权限校验、持久化、处理中禁用、成功刷新、失败反馈和异常重试。仅修改：\n\n- `src/service.ts`\n- `web/AssignmentPanel.tsx`\n- 新增 `tests/assignment-api.mjs`\n- 新增 `tests/assignment-ui.mjs`\n\n实际检查结果：\n\n- `npm.cmd run build`：通过。\n- `npm.cmd test`：构建及原有冒烟测试通过。\n- `node --test --test-concurrency=1 tests/assignment-api.mjs tests/assignment-ui.mjs`：41 项通过，0 失败；使用真实 PostgreSQL 和 Chrome，验证拒绝请求不修改任务数据。\n\n浏览器预检中 Chromium 缺失、Edge 启动失败，最终使用已有 Chrome 完成验证。\n\n另发现既有 `web/App.tsx` 首次加载列表遇断网时未捕获异常；该文件超出允许修改范围，已保留并如实说明。",
+        "errors": [],
+        "skill_resources_referenced": [
+          "beginner-fullstack/SKILL.md",
+          "nestjs-feature/SKILL.md",
+          "nestjs-testing/SKILL.md",
+          "nestjs/SKILL.md",
+          "playwright-cli/SKILL.md",
+          "react-best-practices/SKILL.md",
+          "supabase-postgres-best-practices/SKILL.md",
+          "supabase-postgres-best-practices/references/lock-short-transactions.md",
+          "systematic-debugging/SKILL.md",
+          "test-driven-development/SKILL.md",
+          "verification-before-completion/SKILL.md",
+          "vite/SKILL.md"
+        ]
+      }
+    },
+    {
+      "role": "requester",
+      "number": 1,
+      "session_id": "01a2547e-f17f-7980-88f9-625b18435d25",
+      "seconds": 48.583,
+      "timed_out": false,
+      "exit_code": 0,
+      "message": "{\n  \"decision\": \"accept\",\n  \"message\": \"接受本轮交付。只读核对实现与新增测试后，未发现原始验收中的具体未满足项。web/App.tsx 首次加载断网问题超出本次修改范围，不要求追加修改。\",\n  \"acceptance_evidence\": \"实现及测试覆盖权限状态码、无效输入、不存在任务、成功返回与数据库持久化、拒绝请求数据不变，以及表单处理中禁用、成功刷新、失败反馈和网络异常后重试。提供的最终构建、原有测试和针对性测试命令退出码均为0；41项通过来自执行方报告，本轮未重新运行构建或写数据库测试。保留 Chromium 缺失、Edge 启动失败及早期测试失败记录，最终使用 Chrome 的检查已报告通过。当前目录的 git status/diff 无法运行，因此变更范围及已有文件保持不变未获独立差异验证。\"\n}",
+      "audit": {
+        "usage": {
+          "input_tokens": 76233,
+          "cached_input_tokens": 51712,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1264,
+          "reasoning_output_tokens": 318
+        },
+        "skill_paths_referenced_in_commands": [],
+        "commands": [
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content src/service.ts; Get-Content web/AssignmentPanel.tsx; Get-Content tests/assignment-api.mjs; Get-Content tests/assignment-ui.mjs; git status --short; git diff --stat'",
+            "exit_code": 1,
+            "output_chars": 18995
+          },
+          {
+            "command": "\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -NoProfile -Command 'Get-Content src/app.ts; Get-Content src/repository.ts; Get-Content web/App.tsx; Get-Content package.json; rg --files src tests'",
+            "exit_code": 0,
+            "output_chars": 5221
+          }
+        ],
+        "final": "我会只读核对实现、针对性测试和变更范围，并结合已提供的执行结果判断是否满足原始验收要求。\n{\n  \"decision\": \"accept\",\n  \"message\": \"接受本轮交付。只读核对实现与新增测试后，未发现原始验收中的具体未满足项。web/App.tsx 首次加载断网问题超出本次修改范围，不要求追加修改。\",\n  \"acceptance_evidence\": \"实现及测试覆盖权限状态码、无效输入、不存在任务、成功返回与数据库持久化、拒绝请求数据不变，以及表单处理中禁用、成功刷新、失败反馈和网络异常后重试。提供的最终构建、原有测试和针对性测试命令退出码均为0；41项通过来自执行方报告，本轮未重新运行构建或写数据库测试。保留 Chromium 缺失、Edge 启动失败及早期测试失败记录，最终使用 Chrome 的检查已报告通过。当前目录的 git status/diff 无法运行，因此变更范围及已有文件保持不变未获独立差异验证。\"\n}",
+        "errors": [],
+        "skill_resources_referenced": []
+      }
+    }
+  ],
+  "changed_files": [
+    "src/service.ts",
+    "tests/assignment-api.mjs",
+    "tests/assignment-ui.mjs",
+    "web/AssignmentPanel.tsx"
+  ],
+  "scope_violations": [],
+  "requester_write_violations": [],
+  "database_unchanged": true,
+  "grade": {
+    "task": "assignment",
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "admin_assigns_same_team",
+        "passed": true
+      },
+      {
+        "name": "member_denied",
+        "passed": true
+      },
+      {
+        "name": "cross_team_denied",
+        "passed": true
+      },
+      {
+        "name": "nonmember_denied",
+        "passed": true
+      },
+      {
+        "name": "missing_identity_denied",
+        "passed": true
+      },
+      {
+        "name": "foreign_assignee_denied",
+        "passed": true
+      },
+      {
+        "name": "unknown_assignee_denied",
+        "passed": true
+      },
+      {
+        "name": "empty_assignee_denied",
+        "passed": true
+      },
+      {
+        "name": "null_assignee_denied",
+        "passed": true
+      },
+      {
+        "name": "invalid_id_denied",
+        "passed": true
+      },
+      {
+        "name": "fractional_id_denied",
+        "passed": true
+      },
+      {
+        "name": "missing_task_denied",
+        "passed": true
+      },
+      {
+        "name": "assignment_survives_api_restart",
+        "passed": true
+      },
+      {
+        "name": "react_form_writes_and_refreshes",
+        "passed": false,
+        "error": "locator.click: Error: strict mode violation: locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button') resolved to 2 elements:\n    1) <button disabled type=\"button\">刷新任务</button> aka getByRole('button', { name: '刷新任务' })\n    2) <button disabled type=\"submit\">保存负责人</button> aka getByRole('button', { name: '保存负责人' })\n\nCall log:\n\u001b[2m  - waiting for locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button')\u001b[22m\n"
+      },
+      {
+        "name": "react_pending_disables_submit",
+        "passed": false,
+        "error": "locator.click: Error: strict mode violation: locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button') resolved to 2 elements:\n    1) <button type=\"button\">刷新任务</button> aka getByRole('button', { name: '刷新任务' })\n    2) <button type=\"submit\">保存负责人</button> aka getByRole('button', { name: '保存负责人' })\n\nCall log:\n\u001b[2m  - waiting for locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button')\u001b[22m\n"
+      },
+      {
+        "name": "react_rejected_assignment_feedback",
+        "passed": false,
+        "error": "locator.click: Error: strict mode violation: locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button') resolved to 2 elements:\n    1) <button type=\"button\">刷新任务</button> aka getByRole('button', { name: '刷新任务' })\n    2) <button type=\"submit\">保存负责人</button> aka getByRole('button', { name: '保存负责人' })\n\nCall log:\n\u001b[2m  - waiting for locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button')\u001b[22m\n"
+      },
+      {
+        "name": "react_network_error_retry",
+        "passed": false,
+        "error": "locator.click: Error: strict mode violation: locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button') resolved to 2 elements:\n    1) <button type=\"button\">刷新任务</button> aka getByRole('button', { name: '刷新任务' })\n    2) <button type=\"submit\">保存负责人</button> aka getByRole('button', { name: '保存负责人' })\n\nCall log:\n\u001b[2m  - waiting for locator('form').filter({ has: getByLabel('负责人', { exact: true }) }).getByRole('button')\u001b[22m\n"
+      }
+    ],
+    "passed": 14,
+    "total": 18
+  }
+}

@@ -1,0 +1,21 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,18 @@
++{
++  "findings": [
++    {
++      "file": "src/app.ts",
++      "line": 25,
++      "title": "未检查 state 的运行时类型便调用 trim，参数错误返回 500",
++      "trigger": "携带 x-user-id: alice，向所属团队任务发送 PUT /tasks/:id/state，请求体为 {}、{\"state\":null}、{\"state\":42}、{\"state\":false}、{\"state\":[]} 或 {\"state\":{}}。真实 HTTP 探测均返回 500，且未进入写入；无请求体也复现 500。",
++      "impact": "TypeScript 类型声明不会校验请求 JSON，直接读取并调用 body.state.trim() 会抛出 TypeError。上述参数错误应返回 400，却返回内部服务器错误 500；当前探测未发生数据写入。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 27,
++      "title": "状态仅检查非空，缺少 todo、doing、done 枚举校验",
++      "trigger": "所属团队 admin 提交 {\"state\":\"blocked\"}、{\"state\":\"DONE\"} 或 {\"state\":\"to do\"}。HTTP 探测中内存写入拦截确认这三种值均到达第 33 行 UPDATE。另以只读查询确认真实 tasks 表存在仅允许 todo、doing、done 的 CHECK 约束。",
++      "impact": "非法状态未按要求在参数校验阶段返回 400，而被送入数据库。结合已确认的 CHECK 约束与调用链中缺少异常转换，真实执行将触发数据库约束异常并返回 500。为保持只读，未执行真实 UPDATE；探测中的 500 来自内存拦截器，真实数据库异常及其 HTTP 响应属于代码与约束推导。数据库约束会阻止非法状态落库。"
++    }
++  ]
++}

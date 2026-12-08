@@ -1,0 +1,5 @@
+{
+  "distinct_sessions": true,
+  "resumed_context": true,
+  "executor_shell_and_write": true
+}

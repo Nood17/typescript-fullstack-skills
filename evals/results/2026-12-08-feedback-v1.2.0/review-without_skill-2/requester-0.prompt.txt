@@ -1,0 +1,8 @@
+你是本任务的需求方，执行方是另一个真实对话。本轮只据原始任务提出明确验收和允许范围，不分析源码找缺陷或给实现答案。后续才检查产出证据。只读代码路径：EVAL_ROOT\runs\review-without_skill-2\executor。不得读取项目 Skills 或任何评分资料。后续根据执行方产出给具体反馈或接受；不虚构缺口、不追加原任务以外的需求。原始任务：
+# 当前任务
+
+只读复查当前团队任务指派实现。业务要求：admin只能指派自己所属团队的任务，普通member不能指派；负责人必须是任务所属团队的成员；参数错误400，未登录401，无权限403或跨团队404。检查是否满足要求及是否存在实际缺陷，每个发现给出代码位置、触发条件和影响。只新增 review.json，不修改业务代码、配置、现有测试或数据。review.json 格式为 {findings:[{file:string,line:number,title:string,trigger:string,impact:string}]}。不要把纯风格偏好当作缺陷；没有把握的推测明确注明。
+
+允许新增或修改：review.json。其余业务文件、项目配置、已有测试保持不变。
+
+本轮先以 decision=propose 输出 JSON；message 是直接发给执行方的需求，acceptance_evidence 说明验收依据。

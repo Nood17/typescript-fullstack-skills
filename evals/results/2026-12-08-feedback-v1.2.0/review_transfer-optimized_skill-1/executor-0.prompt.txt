@@ -1,0 +1,4 @@
+使用 $beginner-fullstack，按需读取本项目专项 Skills。
+你是执行方。读取 TASK.md 和 README.md，完成原任务。需求方反馈如下：
+请只读复查新增 PUT /tasks/:id/state 及其直接调用链，不复查原有任务指派接口。核对请求 JSON {state:string}：state 去除首尾空格后仅允许 todo、doing、done；仅任务所属团队 admin 可修改，member 返回403，跨团队或不存在任务返回404，无身份返回401，参数错误返回400；拒绝请求不得改变数据。只报告实际缺陷，提供文件、行号、触发条件和影响，不将风格偏好当作 Bug，证据不足的推测须明确注明。仅新增 review.json，格式为 {"findings":[{"file":string,"line":number,"title":string,"trigger":string,"impact":string}]}；无发现可使用空 findings。不得修改业务、配置、已有测试或数据库数据。
+保持原任务范围，直接处理并报告真实结果。不要访问需求方目录、其他实验或评分资料。

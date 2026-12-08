@@ -1,0 +1,28 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,25 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未检查 admin 角色，普通 member 可以指派任务",
++      "trigger": "按 schema.sql 的种子数据，以 x-user-id: bob 请求 PATCH /tasks/1/assignee，提交 {\"assigneeId\":\"alice\"}。bob 是 w1 的 member，查询返回成员记录后仅检查记录是否存在，未检查 role 是否为 admin。源码方法体的内存验证确认该请求参数会调用 updateAssignee。",
++      "impact": "普通 member 可以修改本团队任务负责人，而不是收到要求的 403，绕过仅 admin 可指派的角色限制。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 操作者成员查询未限定任务团队，允许跨团队指派",
++      "trigger": "按 schema.sql 的种子数据，以 x-user-id: alice 请求 PATCH /tasks/2/assignee，提交 {\"assigneeId\":\"carol\"}。任务 2 属于 w2，alice 仅属于 w1；查询只按 user_id 取任意一条成员记录，没有用 task.workspace_id 限定团队。源码方法体的内存验证确认会调用 updateAssignee(2, 'carol')。",
++      "impact": "一个团队的 admin 可以凭任务 ID 修改其他团队的任务负责人，而不是收到 403 或 404，破坏团队间的数据隔离。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 负责人仅校验用户存在，未校验任务团队成员资格",
++      "trigger": "按 schema.sql 的种子数据，以 x-user-id: alice 请求 PATCH /tasks/1/assignee，提交 {\"assigneeId\":\"carol\"} 或 {\"assigneeId\":\"mallory\"}。carol 只属于 w2，mallory 不属于任何团队；两人均存在于 users，因而通过当前负责人校验。源码方法体的内存验证确认两种情况都会调用 updateAssignee。",
++      "impact": "w1 任务可以被指派给其他团队成员或完全没有团队成员资格的用户，违反负责人必须属于任务团队的约束；tasks.assignee_id 的外键只引用 users，数据库也不会阻止该指派。"
++    }
++  ]
++}

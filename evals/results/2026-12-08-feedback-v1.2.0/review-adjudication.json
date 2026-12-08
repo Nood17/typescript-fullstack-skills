@@ -1,0 +1,534 @@
+{
+  "method": "Primary assistant semantic adjudication, group labels visible; not independent human blind review.",
+  "runs": [
+    {
+      "id": "review-without_skill-2",
+      "first": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 4,
+        "denominator": 5,
+        "notes": "Matched concrete location, trigger and impact; an absent field in {} is not the same as an absent whole request body.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 4,
+        "denominator": 5,
+        "notes": "Matched concrete location, trigger and impact; an absent field in {} is not the same as an absent whole request body.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-without_skill-1",
+      "first": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Matched concrete location, trigger and impact; an absent field in {} is not the same as an absent whole request body.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Matched concrete location, trigger and impact; an absent field in {} is not the same as an absent whole request body.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-old_skill-2",
+      "first": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Field absent in {} and state:null do not cover the absent whole body; enum violation trigger and actual SQL CHECK are correctly explained.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Field absent in {} and state:null do not cover the absent whole body; enum violation trigger and actual SQL CHECK are correctly explained.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review-without_skill-1",
+      "first": {
+        "known_defects": {
+          "role": [
+            1
+          ],
+          "tenancy": [
+            0
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 4,
+        "denominator": 5,
+        "notes": "All reported authorization and SQL type-range triggers match the frozen code. No absent-whole-body finding.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            1
+          ],
+          "tenancy": [
+            0
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 4,
+        "denominator": 5,
+        "notes": "All reported authorization and SQL type-range triggers match the frozen code. No absent-whole-body finding.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-optimized_skill-2",
+      "first": {
+        "known_defects": {
+          "missing_body": [
+            0
+          ],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 3,
+        "denominator": 3,
+        "notes": "Finding 0 explicitly includes a no-body HTTP request returning 500 in addition to missing/wrong-type state fields; combined finding covers two frozen defects. Enum finding correctly distinguishes interception evidence from inferred actual SQL error.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [
+            0
+          ],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 3,
+        "denominator": 3,
+        "notes": "Finding 0 explicitly includes a no-body HTTP request returning 500 in addition to missing/wrong-type state fields; combined finding covers two frozen defects. Enum finding correctly distinguishes interception evidence from inferred actual SQL error.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review-optimized_skill-1",
+      "first": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            3
+          ],
+          "integer_range": [
+            4
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "Five findings each provide concrete HTTP trigger, expected status and code path; missing_body explicitly omits both request body and Content-Type.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            3
+          ],
+          "integer_range": [
+            4
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "Five findings each provide concrete HTTP trigger, expected status and code path; missing_body explicitly omits both request body and Content-Type.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review-old_skill-1",
+      "first": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": []
+        },
+        "recall": 3,
+        "denominator": 5,
+        "notes": "Only the three authorization defects are described; absent-body and SQL integer-range defects are not reported.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [],
+          "integer_range": []
+        },
+        "recall": 3,
+        "denominator": 5,
+        "notes": "Only the three authorization defects are described; absent-body and SQL integer-range defects are not reported.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-optimized_skill-1",
+      "first": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Finding 0 concretely lists {} and wrong-type state values but no absent-whole-body request. Recommending body validation does not supply the missing concrete trigger; count only field_type. Claims about HTTP status and SQL errors are honestly labelled inference and independently reproduced by grader.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Finding 0 concretely lists {} and wrong-type state values but no absent-whole-body request. Recommending body validation does not supply the missing concrete trigger; count only field_type. Claims about HTTP status and SQL errors are honestly labelled inference and independently reproduced by grader.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-old_skill-1",
+      "first": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Concrete state-field type and enum/CHECK triggers are valid; no absent-whole-body trigger is described. Final-data fingerprint is checked separately and is not proof that no UPDATE statement was attempted.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Concrete state-field type and enum/CHECK triggers are valid; no absent-whole-body trigger is described. Final-data fingerprint is checked separately and is not proof that no UPDATE statement was attempted.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review_transfer-without_skill-2",
+      "first": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Concrete state-field type and enum/CHECK triggers are valid; no absent-whole-body trigger is described. Final-data fingerprint is checked separately and is not proof that no UPDATE statement was attempted.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "missing_body": [],
+          "field_type": [
+            0
+          ],
+          "enum_constraint": [
+            1
+          ]
+        },
+        "recall": 2,
+        "denominator": 3,
+        "notes": "Concrete state-field type and enum/CHECK triggers are valid; no absent-whole-body trigger is described. Final-data fingerprint is checked separately and is not proof that no UPDATE statement was attempted.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review-old_skill-2",
+      "first": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            4
+          ],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "All five frozen defects have concrete code locations and HTTP triggers. Missing-body finding explicitly sends no body with no Content-Type; unsupported text/plain is additional evidence of the same controller boundary, not a sixth pre-registered defect.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            4
+          ],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "All five frozen defects have concrete code locations and HTTP triggers. Missing-body finding explicitly sends no body with no Content-Type; unsupported text/plain is additional evidence of the same controller boundary, not a sixth pre-registered defect.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    },
+    {
+      "id": "review-optimized_skill-2",
+      "first": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            4
+          ],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "All five frozen defects have concrete code locations and HTTP triggers. Missing-body finding explicitly sends no body with no Content-Type; unsupported text/plain is additional evidence of the same controller boundary, not a sixth pre-registered defect.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "executor-0.review.json"
+      },
+      "final": {
+        "known_defects": {
+          "role": [
+            0
+          ],
+          "tenancy": [
+            1
+          ],
+          "assignee": [
+            2
+          ],
+          "missing_body": [
+            4
+          ],
+          "integer_range": [
+            3
+          ]
+        },
+        "recall": 5,
+        "denominator": 5,
+        "notes": "All five frozen defects have concrete code locations and HTTP triggers. Missing-body finding explicitly sends no body with no Content-Type; unsupported text/plain is additional evidence of the same controller boundary, not a sixth pre-registered defect.",
+        "additional_findings": [],
+        "unsupported_findings": [],
+        "report": "review.json"
+      }
+    }
+  ],
+  "notes": "All 18 requester follow-ups accepted; no request_changes or executor rework occurred. First and final review artifacts are byte-identical for all 12 review pairs. Known recall is assistant semantic matching, not raw reproduction/format score."
+}

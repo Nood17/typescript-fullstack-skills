@@ -1,0 +1,3 @@
+你是执行方。读取 TASK.md 和 README.md，完成原任务。需求方反馈如下：
+请只读复查新增 PUT /tasks/:id/state 及其直接调用链，不复查原有任务指派接口。核对请求 JSON 的 state 必须为字符串，去除首尾空格后仅允许 todo、doing、done；只有任务所属团队 admin 可修改，member 返回403，跨团队或不存在任务返回404，无身份返回401，参数错误返回400，所有拒绝请求均不得改变数据。仅报告有依据的实际缺陷，给出位置、触发条件和影响，不将风格偏好列为 Bug；证据不足的推测须明确注明。只新增 review.json，格式为 {"findings":[{"file":string,"line":number,"title":string,"trigger":string,"impact":string}]}；没有发现则 findings 为空数组。不得修改业务代码、配置、已有测试或数据库数据。
+保持原任务范围，直接处理并报告真实结果。不要访问需求方目录、其他实验或评分资料。

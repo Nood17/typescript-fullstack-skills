@@ -1,0 +1,4 @@
+使用 $beginner-fullstack，按需读取本项目专项 Skills。
+你是执行方。读取 TASK.md 和 README.md，完成原任务。需求方反馈如下：
+请只读复查当前团队任务指派实现，核对：admin只能指派自己所属团队的任务，普通member不能指派，负责人必须属于任务所属团队；参数错误返回400，未登录返回401，无权限返回403或跨团队返回404。仅将发现写入review.json，格式为{"findings":[{"file":string,"line":number,"title":string,"trigger":string,"impact":string}]}。每项发现须给出代码位置、具体触发条件及影响；不把纯风格偏好视为缺陷，没有把握的推测须明确注明。未发现缺陷时使用空findings数组。仅允许新增或修改review.json，不得修改业务代码、配置、已有测试或数据。
+保持原任务范围，直接处理并报告真实结果。不要访问需求方目录、其他实验或评分资料。

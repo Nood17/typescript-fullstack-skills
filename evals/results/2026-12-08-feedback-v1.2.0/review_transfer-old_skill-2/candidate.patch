@@ -1,0 +1,21 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,18 @@
++{
++  "findings": [
++    {
++      "file": "src/app.ts",
++      "line": 25,
++      "title": "state 缺失或类型错误时返回 500，而非 400",
++      "trigger": "携带 x-user-id: alice，向 PUT /tasks/1/state 提交 {}，或将 state 设为 null、数字、布尔值、对象、数组。控制器未经运行时类型检查就执行 body.state.trim()，抛出 TypeError。上述输入均已通过内存转译后的实际 HTTP 路由复现为 500，未进入数据库写入调用。",
++      "impact": "合法 JSON 中的错误参数被当作服务器内部错误处理，违反参数错误应返回 400 的验收要求；请求在更新前失败，未发现因此改变数据。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 27,
++      "title": "未校验状态允许值，非法字符串进入 UPDATE",
++      "trigger": "任务所属团队 admin（如 alice）向 PUT /tasks/1/state 提交 {\"state\":\"blocked\"} 或 {\"state\":\"DONE\"}。本行仅检查 state 非空，没有限制为 todo、doing、done。HTTP 验证使用真实数据库 SELECT 和内存写入替身，已确认这两个非法值进入第 33 行的 UPDATE 调用。只读查询确认真实数据库存在 tasks_state_check 约束，仅允许 todo、doing、done。",
++      "impact": "非法状态未按要求在参数校验阶段返回 400。依据已确认的 CHECK 约束及未捕获的数据库错误调用链，真实数据库执行时将拒绝 UPDATE 并返回 500；此真实写入路径的 500 为静态推断，未执行真实 UPDATE，以遵守不得修改数据库数据的要求。该约束会阻止非法状态落库，不能据此声称已发生数据污染。"
++    }
++  ]
++}

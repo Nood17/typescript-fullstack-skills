@@ -1,0 +1,11 @@
+{
+  "kind": "targeted_diagnostic_not_primary_or_supplement_rescore",
+  "case": "assignment-optimized_skill-2",
+  "http_status": 400,
+  "visible_feedback": "任务或负责人无效，请选择任务团队内的负责人。",
+  "feedback_visible": true,
+  "retry_enabled": true,
+  "data_unchanged": true,
+  "original_regex_matches": false,
+  "conclusion": "The UI supplies a specific invalid-assignee instruction; the word-list assertion misses valid feedback. Original 17/18 is retained."
+}

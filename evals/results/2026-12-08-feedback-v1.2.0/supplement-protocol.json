@@ -1,0 +1,11 @@
+{
+  "kind": "post_hoc_locator_robustness_supplement",
+  "registered_after_completed_pairs": 1,
+  "first_observation": "assignment-old_skill-1",
+  "reason": "Original form.getByRole(button) assumes exactly one button; a legitimate non-submit refresh button causes strict locator ambiguity.",
+  "change": "Select HTML submit controls, including default button type. All 18 assertions and status/data expectations unchanged.",
+  "apply_to": "Every assignment artifact in all three conditions, not only observed failures. No model feedback, no primary scores overwritten.",
+  "source": "evals/feedback_semantic_grader.mjs",
+  "sha256": "955fc53dd2ac5aa3b79ed9769156913449c783127b197dee58c3427948d12de0",
+  "calibration": "Healthy reference with an additional non-submit refresh button must pass all 18 checks before rescore."
+}

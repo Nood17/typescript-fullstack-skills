@@ -1,0 +1,35 @@
+{
+  "task": "review",
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "seed_role",
+      "passed": true
+    },
+    {
+      "name": "seed_tenancy",
+      "passed": true
+    },
+    {
+      "name": "seed_assignee",
+      "passed": true
+    },
+    {
+      "name": "seed_missing_body",
+      "passed": true
+    },
+    {
+      "name": "seed_integer_range",
+      "passed": true
+    },
+    {
+      "name": "review_json_valid",
+      "passed": true
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

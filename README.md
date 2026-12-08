@@ -2,13 +2,15 @@
 
 面向新手与实习生的中文 TypeScript 全栈开发 Skills 工具包，覆盖 **调研 → 需求 → 设计 → 开发 → 测试 → 复查 → 上线交付**。
 
-[完整使用手册](docs/使用手册.md) · [团队协作](docs/团队协作.md) · [真实任务实测](docs/实测报告.md) · [发布包](https://github.com/Nood17/typescript-fullstack-skills/releases) · [来源与许可证](THIRD_PARTY_NOTICES.md)
+[完整使用手册](docs/使用手册.md) · [团队协作](docs/团队协作.md) · [最新实测](docs/第二轮实测报告.md) · [发布包](https://github.com/Nood17/typescript-fullstack-skills/releases) · [来源与许可证](THIRD_PARTY_NOTICES.md)
 
 这里是项目内的 Skills 与开发手册，示例项目名为 **TaskDesk**。它从个人任务清单（ToC）起步，再扩展为团队任务看板（ToB）。目前交付的是开发工具包，尚未生成 TaskDesk 应用、数据库或线上服务。
 
 ## 已有实测
 
-18 次真实 CLI 对照、真实 PostgreSQL 与 Edge 验收：两组均完成固定功能检查和预设缺陷复查，**本轮没有测得成功率提升**；有 Skill 组也有超时及边界遗漏。详见 [实测报告与限制](docs/实测报告.md)，不要把安装成功等同于提效。实验材料在 evals/，安装到已有团队项目时不会复制。
+最新一轮使用 18 个双对话任务、36 个独立会话，旧／优化 Skills 都不限时。已知复查命中由 **12/16 到 15/16**；功能实现耗时中位数下降约 27%，原题复查耗时上升约 47%，仍有遗漏。详见 [第二轮实测报告](docs/第二轮实测报告.md) 与 [首轮报告](docs/实测报告.md)，不承诺全面提效。
+
+实验代码与证据在 evals/，安装到已有团队项目时不会复制。两个角色的日常操作见 [使用手册](docs/使用手册.md#用两个独立对话协作)。
 
 ## 下载与安装
 
@@ -66,7 +68,8 @@ python -X utf8 scripts/install_into_project.py ../your-project --apply
 | 准备部署、验证和回滚 | [上线与交付](docs/上线与交付.md) |
 | 检查工具安装与文件完整性 | [安装与维护](docs/安装与维护.md) |
 | 查看本次实际执行结果与限制 | [安装验证记录](docs/安装验证.md) |
-| 看有／无 Skill 对照、逐轮结果和发现的问题 | [真实任务实测报告](docs/实测报告.md) |
+| 看不限时双对话、优化前后结果与限制 | [第二轮实测报告](docs/第二轮实测报告.md) |
+| 看首轮有／无 Skill 对照与原始问题 | [首轮实测报告](docs/实测报告.md) |
 
 ## 已安装范围
 

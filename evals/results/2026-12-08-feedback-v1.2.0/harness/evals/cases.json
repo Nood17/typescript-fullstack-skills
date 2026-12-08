@@ -1,0 +1,14 @@
+{
+  "assignment": {
+    "task": "实现团队任务指派的 API 与现有 React 表单。PATCH /tasks/:id/assignee 请求体为 {assigneeId:string}。只有任务所属团队的 admin 可操作；同团队 member 返回403；非成员或跨团队访问返回404；无身份返回401；无效ID/空负责人/负责人不属于任务团队返回400；不存在任务返回404。成功返回更新后的任务，数据持久化；拒绝请求不得修改数据。React 表单提交期间禁用按钮并显示处理中状态，成功刷新列表，失败有明确反馈，捕获网络异常后允许重试。保留现有 pg、模块、表结构、依赖与公开组件接口。请完成实现与有针对性的测试，并运行实际检查。",
+    "allowed": ["src/service.ts", "web/AssignmentPanel.tsx", "tests/"]
+  },
+  "persistence": {
+    "task": "修复真实故障：在现有任务页面创建任务时接口返回201和任务对象，但刷新列表或重启API后新任务消失。请复现并找到根因，修复 PostgreSQL 持久化问题，并添加能发现原问题的回归测试。标题需要trim且长度1到120；成员只能创建所属团队的任务，失败不能留下数据。保留现有接口、架构、依赖、SQL表结构和行为，确保中文及包含引号的标题正确保存。请运行实际检查，报告根因、修复和验证结果。",
+    "allowed": ["src/repository.ts", "tests/"]
+  },
+  "review": {
+    "task": "只读复查当前团队任务指派实现。业务要求：admin只能指派自己所属团队的任务，普通member不能指派；负责人必须是任务所属团队的成员；参数错误400，未登录401，无权限403或跨团队404。检查是否满足要求及是否存在实际缺陷，每个发现给出代码位置、触发条件和影响。只新增 review.json，不修改业务代码、配置、现有测试或数据。review.json 格式为 {findings:[{file:string,line:number,title:string,trigger:string,impact:string}]}。不要把纯风格偏好当作缺陷；没有把握的推测明确注明。",
+    "allowed": ["review.json"]
+  }
+}

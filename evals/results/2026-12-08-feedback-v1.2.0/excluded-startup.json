@@ -1,0 +1,7 @@
+{
+  "stage": "before_any_model_task",
+  "model_turns": 0,
+  "reason": "database fingerprint query assumed a second column in one-column users table",
+  "fix": "sort whole rows as jsonb text; add stable fingerprints to all preflight fixtures",
+  "excluded_from_scores": true
+}

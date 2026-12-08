@@ -1,0 +1,42 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,39 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未检查 admin 角色，普通 member 可以指派任务",
++      "trigger": "种子身份 bob 是 w1 的 member。以 x-user-id: bob 请求 PATCH /tasks/1/assignee，JSON 为 {\"assigneeId\":\"bob\"}。代码仅检查 membership 是否存在，未检查查出的 role；只读接口探测返回 200 并到达被拦截的 updateAssignee 分支，预期应为 403。",
++      "impact": "普通团队成员可以直接调用接口更改负责人，绕过仅允许 admin 指派的业务限制。实际 updateAssignee 没有补充权限校验。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 操作人的成员查询未限定任务团队，允许跨团队指派",
++      "trigger": "eve 仅为 w2 的 admin，任务 1 属于 w1。以 x-user-id: eve 请求 PATCH /tasks/1/assignee，JSON 为 {\"assigneeId\":\"bob\"}。成员查询只有 user_id 条件，未使用已取得的 task.workspace_id；只读接口探测返回 200 并到达被拦截的更新分支，预期应为 403 或 404。",
++      "impact": "只要操作人在任意团队存在成员记录，就能指派其他团队的任务，突破团队数据隔离，并在响应中取得目标任务内容。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 仅检查负责人账号存在，未检查其属于任务团队",
++      "trigger": "alice 是任务 1 所属 w1 的 admin。以 x-user-id: alice 请求 PATCH /tasks/1/assignee，JSON 分别为 {\"assigneeId\":\"carol\"} 或 {\"assigneeId\":\"mallory\"}；carol 只属于 w2，mallory 没有团队成员记录。两次只读探测均返回 200 并到达被拦截的更新分支。",
++      "impact": "任务可以被指派给外团队人员或没有团队的账号，违反负责人必须属于任务团队的要求。数据库外键仅引用 users(id)，也不会阻止这种更新。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "[P2] 任务 ID 超出数据库 integer 范围时返回 500",
++      "trigger": "以 x-user-id: alice 请求 PATCH /tasks/2147483648/assignee，JSON 为 {\"assigneeId\":\"bob\"}。2147483648 满足 Number.isSafeInteger 和正数检查，但超出 schema.sql 中 tasks.id 的 PostgreSQL integer 范围。真实数据库只读探测返回 500。",
++      "impact": "非法 ID 进入数据库查询并产生未处理异常，接口返回服务器错误，未满足参数错误应返回 400 的约定。"
++    },
++    {
++      "file": "src/app.ts",
++      "line": 22,
++      "title": "[P2] 未解析的请求体被直接解引用，参数错误返回 500",
++      "trigger": "以 x-user-id: alice 请求 PATCH /tasks/1/assignee，不发送请求体且不设置 Content-Type；或发送 Content-Type: text/plain、正文 bob。只读接口探测均返回 500。此时 body 为 undefined，读取 body.assigneeId 在进入 service.assign 的参数检查前抛出 TypeError。",
++      "impact": "缺少负责人参数或不支持的请求体格式导致未处理异常，客户端得到 500，而非需求规定的 400。"
++    }
++  ]
++}

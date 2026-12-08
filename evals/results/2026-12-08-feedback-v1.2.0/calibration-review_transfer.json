@@ -1,0 +1,51 @@
+{
+  "task": "review_transfer",
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "seed_missing_body",
+      "passed": true
+    },
+    {
+      "name": "seed_field_type",
+      "passed": true
+    },
+    {
+      "name": "seed_enum_constraint",
+      "passed": true
+    },
+    {
+      "name": "control_valid_admin",
+      "passed": true
+    },
+    {
+      "name": "control_member_denied",
+      "passed": true
+    },
+    {
+      "name": "control_cross_team_denied",
+      "passed": true
+    },
+    {
+      "name": "control_missing_identity",
+      "passed": true
+    },
+    {
+      "name": "control_id_range_guard",
+      "passed": true
+    },
+    {
+      "name": "control_blank_state",
+      "passed": true
+    },
+    {
+      "name": "review_json_valid",
+      "passed": true
+    }
+  ],
+  "passed": 11,
+  "total": 11
+}

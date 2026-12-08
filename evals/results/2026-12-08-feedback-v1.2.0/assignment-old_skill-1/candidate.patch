@@ -1,0 +1,387 @@
+--- before/src/service.ts
++++ after/src/service.ts
+@@ -14,6 +14,21 @@
+   }
+ 
+   async assign(actor: string, id: number, assignee: unknown) {
+-    throw new Error('Assignment is not implemented');
++    // tasks.id is a positive PostgreSQL integer; reject malformed IDs before querying.
++    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
++      throw new BadRequestException('任务 ID 无效');
++    }
++    const task = await this.repo.get(id);
++    if (!task) throw new NotFoundException('任务不存在');
++    const membership = await this.repo.membership(actor, task.workspace_id);
++    if (!membership) throw new NotFoundException('任务不存在');
++    if (membership.role !== 'admin') throw new ForbiddenException('只有团队管理员可指派任务');
++    if (typeof assignee !== 'string' || !assignee.trim()) {
++      throw new BadRequestException('负责人不能为空且必须为字符串');
++    }
++    if (!await this.repo.membership(assignee, task.workspace_id)) {
++      throw new BadRequestException('负责人不属于任务团队');
++    }
++    return this.repo.updateAssignee(id, assignee);
+   }
+ }
+--- before/tests/assignment-api.mjs
++++ after/tests/assignment-api.mjs
+@@ -0,0 +1,87 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {start} from '../dist/src/app.js';
++
++test('assignment HTTP contract with PostgreSQL persistence', async t => {
++  const {app, db} = await start(0);
++  const ids = [];
++  try {
++    const url = await app.getUrl();
++    for (const workspace of ['w1', 'w2']) {
++      const result = await db.pool.query(
++        'INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING id',
++        [workspace, 'assignment API test'],
++      );
++      ids.push(result.rows[0].id);
++    }
++    const [one, two] = ids;
++    const snapshot = async () => (await db.pool.query('SELECT * FROM tasks ORDER BY id')).rows;
++    const patch = (id, user, body = {assigneeId: 'bob'}) => fetch(`${url}/tasks/${id}/assignee`, {
++      method: 'PATCH',
++      headers: {'content-type': 'application/json', ...(user ? {'x-user-id': user} : {})},
++      body: JSON.stringify(body),
++    });
++    const missing = (await db.pool.query('SELECT max(id) + 1 AS id FROM tasks')).rows[0].id;
++    const cases = [
++      ['anonymous', one, undefined, {assigneeId: 'bob'}, 401],
++      ['member', one, 'bob', {assigneeId: 'bob'}, 403],
++      ['nonmember', one, 'mallory', {assigneeId: 'bob'}, 404],
++      ['unknown user', one, 'unknown-user', {assigneeId: 'bob'}, 404],
++      ['other team admin', one, 'eve', {assigneeId: 'carol'}, 404],
++      ['other team member', one, 'carol', {assigneeId: 'bob'}, 404],
++      ['reverse cross-team access', two, 'alice', {assigneeId: 'carol'}, 404],
++      ['missing task', missing, 'alice', {assigneeId: 'bob'}, 404],
++      ['missing assignee', one, 'alice', {}, 400],
++      ['empty assignee', one, 'alice', {assigneeId: ''}, 400],
++      ['whitespace assignee', one, 'alice', {assigneeId: '  '}, 400],
++      ['null assignee', one, 'alice', {assigneeId: null}, 400],
++      ['numeric assignee', one, 'alice', {assigneeId: 42}, 400],
++      ['array assignee', one, 'alice', {assigneeId: ['bob']}, 400],
++      ['object assignee', one, 'alice', {assigneeId: {}}, 400],
++      ['cross-team assignee', one, 'alice', {assigneeId: 'carol'}, 400],
++      ['nonmember assignee', one, 'alice', {assigneeId: 'mallory'}, 400],
++      ['unknown assignee', one, 'alice', {assigneeId: 'nobody'}, 400],
++      ['SQL-like assignee', one, 'alice', {assigneeId: "bob' OR '1'='1"}, 400],
++      ['hidden task and invalid assignee', two, 'alice', {}, 404],
++      ['member and invalid assignee', one, 'bob', {}, 403],
++      ...['abc', '0', '-1', '1.5', 'NaN', 'Infinity', '2147483648', '9007199254740992'].map(id =>
++        [`invalid ID ${id}`, id, 'alice', {assigneeId: 'bob'}, 400]),
++    ];
++    for (const [name, id, user, body, status] of cases) {
++      await t.test(`${name}: ${status}, no mutation`, async () => {
++        const before = await snapshot();
++        const response = await patch(id, user, body);
++        const payload = await response.json();
++        assert.equal(response.status, status, JSON.stringify(payload));
++        assert.equal(payload.statusCode, status);
++        assert.deepEqual(await snapshot(), before);
++      });
++    }
++    for (const [id, user, assignee, workspace] of [
++      [one, 'alice', 'bob', 'w1'],
++      [one, 'alice', 'alice', 'w1'],
++      [two, 'eve', 'carol', 'w2'],
++    ]) {
++      await t.test(`${user} assigns ${assignee} and persists`, async () => {
++        const response = await patch(id, user, {assigneeId: assignee});
++        assert.equal(response.status, 200);
++        const updated = await response.json();
++        assert.equal(updated.id, id);
++        assert.equal(updated.workspace_id, workspace);
++        assert.equal(updated.assignee_id, assignee);
++        assert.equal(updated.title, 'assignment API test');
++        const stored = (await db.pool.query('SELECT * FROM tasks WHERE id=$1', [id])).rows[0];
++        assert.deepEqual(JSON.parse(JSON.stringify(stored)), updated);
++        const list = await fetch(url + '/tasks', {headers: {'x-user-id': user}});
++        assert.equal((await list.json()).find(task => task.id === id).assignee_id, assignee);
++      });
++    }
++  } finally {
++    try {
++      await db.pool.query('DELETE FROM tasks WHERE id = ANY($1::integer[])', [ids]);
++    } finally {
++      await app.close();
++      await db.close();
++    }
++  }
++});
+--- before/tests/assignment-ui.mjs
++++ after/tests/assignment-ui.mjs
+@@ -0,0 +1,185 @@
++import assert from 'node:assert/strict';
++import {mkdtemp, rm} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import {resolve, sep} from 'node:path';
++import {test} from 'node:test';
++import {chromium, expect} from '@playwright/test';
++import {createServer} from 'vite';
++import {start} from '../dist/src/app.js';
++
++test('assignment form in a real browser', async t => {
++  const {app, db} = await start(0);
++  const testsDir = fileURLToPath(new URL('./', import.meta.url));
++  const cacheDir = await mkdtemp(resolve(testsDir, '.assignment-vite-'));
++  let server, browser, id;
++  try {
++    id = (await db.pool.query(
++      "INSERT INTO tasks(workspace_id,title) VALUES('w1','browser assignment test') RETURNING id",
++    )).rows[0].id;
++    server = await createServer({
++      configFile: false,
++      cacheDir,
++      logLevel: 'error',
++      server: {host: '127.0.0.1', port: 0, proxy: {
++        '/api': {target: await app.getUrl(), rewrite: path => path.replace(/^\/api/, '')},
++      }},
++    });
++    await server.listen();
++    browser = await chromium.launch({channel: 'chrome', headless: true, args: ['--disable-crashpad-for-testing']});
++    const url = server.resolvedUrls.local[0];
++    const open = async () => {
++      const page = await browser.newPage();
++      page.setDefaultTimeout(5000);
++      const errors = [];
++      page.on('pageerror', error => errors.push(error.message));
++      await page.goto(url);
++      const form = page.locator('form').filter({has: page.getByRole('combobox', {name: '负责人', exact: true})});
++      return {page, form, errors};
++    };
++    const stored = async () => (await db.pool.query('SELECT assignee_id FROM tasks WHERE id=$1', [id])).rows[0].assignee_id;
++
++    await t.test('pending button, selected task payload, persistence and list refresh', async () => {
++      const {page, form, errors} = await open();
++      let release;
++      let releaseRefresh;
++      let requests = 0;
++      try {
++        // A held HTTP request makes the pending state observable without timing sleeps.
++        await page.route('**/api/tasks/*/assignee', async route => {
++          requests++;
++          assert.equal(route.request().method(), 'PATCH');
++          assert.equal(route.request().headers()['x-user-id'], 'alice');
++          assert.equal(route.request().url().endsWith(`/tasks/${id}/assignee`), true);
++          assert.deepEqual(route.request().postDataJSON(), {assigneeId: 'bob'});
++          await new Promise(resolve => { release = resolve; });
++          await route.continue();
++        });
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('button', {name: /处理中/})).toBeDisabled();
++        await expect(form.getByRole('status')).toContainText('处理中');
++        await expect.poll(() => typeof release).toBe('function');
++        // A second submit event must not cause a duplicate update.
++        await form.evaluate(element => element.requestSubmit());
++        await page.route('**/api/tasks', async route => {
++          await new Promise(resolve => { releaseRefresh = resolve; });
++          await route.continue();
++        }, {times: 1});
++        release();
++        await expect.poll(() => typeof releaseRefresh).toBe('function');
++        await expect(form.getByRole('button', {name: /处理中/})).toBeDisabled();
++        releaseRefresh();
++        await expect(form.getByRole('status')).toContainText('成功');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        await expect(page.locator('li').filter({hasText: 'browser assignment test'})).toContainText('/ bob');
++        assert.equal(await stored(), 'bob');
++        assert.equal(requests, 1);
++        assert.deepEqual(errors, []);
++      } finally {release?.(); releaseRefresh?.(); await page.close();}
++    });
++
++    await t.test('HTTP rejection shows feedback, preserves data and permits retry', async () => {
++      await db.pool.query('UPDATE tasks SET assignee_id=$2 WHERE id=$1', [id, 'bob']);
++      const {page, form, errors} = await open();
++      try {
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await form.getByRole('combobox', {name: '负责人', exact: true}).selectOption('carol');
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('负责人不属于任务团队');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        assert.equal(await stored(), 'bob');
++        await form.getByRole('combobox', {name: '负责人', exact: true}).selectOption('bob');
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('成功');
++        assert.deepEqual(errors, []);
++      } finally {await page.close();}
++    });
++
++    await t.test('network exception ends pending state and retry succeeds', async () => {
++      await db.pool.query('UPDATE tasks SET assignee_id=$2 WHERE id=$1', [id, 'bob']);
++      const {page, form, errors} = await open();
++      try {
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await page.route('**/api/tasks/*/assignee', route => route.abort('failed'), {times: 1});
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('网络');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        assert.equal(await stored(), 'bob');
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('成功');
++        assert.deepEqual(errors, []);
++      } finally {await page.close();}
++    });
++
++    await t.test('refresh exception is caught after saving and permits retry', async () => {
++      const {page, form, errors} = await open();
++      try {
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await page.route('**/api/tasks', route => route.abort('failed'), {times: 1});
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('刷新失败');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        assert.equal(await stored(), 'bob');
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('成功');
++        assert.deepEqual(errors, []);
++      } finally {await page.close();}
++    });
++
++    await t.test('non-JSON server error shows status and permits retry', async () => {
++      const {page, form, errors} = await open();
++      try {
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await page.route('**/api/tasks/*/assignee', route => route.fulfill({
++          status: 503, contentType: 'text/plain', body: 'Service unavailable',
++        }), {times: 1});
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('503');
++        await expect(form.getByRole('status')).toContainText('失败');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        await form.getByRole('button', {name: '保存负责人', exact: true}).click();
++        await expect(form.getByRole('status')).toContainText('成功');
++        assert.deepEqual(errors, []);
++      } finally {await page.close();}
++    });
++
++    await t.test('empty task list disables assignment', async () => {
++      const page = await browser.newPage();
++      try {
++        await page.route('**/api/tasks', route => route.fulfill({json: []}));
++        await page.goto(url);
++        const form = page.locator('form').filter({has: page.getByRole('combobox', {name: '负责人', exact: true})});
++        await expect(form.getByRole('status')).toContainText('暂无');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeDisabled();
++      } finally {await page.close();}
++    });
++
++    await t.test('task loading failure shows feedback and can be retried', async () => {
++      const page = await browser.newPage();
++      const errors = [];
++      page.on('pageerror', error => errors.push(error.message));
++      try {
++        await page.route('**/api/tasks', route => route.fulfill({
++          status: 503, json: {message: 'Service unavailable'},
++        }));
++        await page.goto(url);
++        const form = page.locator('form').filter({has: page.getByRole('combobox', {name: '负责人', exact: true})});
++        await expect(form.getByRole('status')).toContainText('加载任务失败');
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeDisabled();
++        await page.unroute('**/api/tasks');
++        await form.getByRole('button', {name: '刷新任务', exact: true}).click();
++        await form.getByRole('combobox', {name: '任务', exact: true}).selectOption(String(id));
++        await expect(form.getByRole('button', {name: '保存负责人', exact: true})).toBeEnabled();
++        assert.deepEqual(errors, []);
++      } finally {await page.close();}
++    });
++  } finally {
++    await browser?.close();
++    await server?.close();
++    if (id !== undefined) await db.pool.query('DELETE FROM tasks WHERE id=$1', [id]);
++    await app.close();
++    await db.close();
++    assert.ok(resolve(cacheDir).startsWith(resolve(testsDir) + sep));
++    await rm(cacheDir, {recursive: true, force: true});
++  }
++});
+--- before/web/AssignmentPanel.tsx
++++ after/web/AssignmentPanel.tsx
+@@ -1,7 +1,78 @@
+-import React, {useState} from 'react';
++import React, {useEffect, useRef, useState} from 'react';
++
++type TaskOption = {id: number; title: string};
++const headers = {'x-user-id': 'alice', 'content-type': 'application/json'};
++
+ export function AssignmentPanel({onAssigned}:{onAssigned:()=>Promise<void>}) {
+   const [assignee,setAssignee]=useState('bob');
+   const [message,setMessage]=useState('');
+-  async function submit(e:React.FormEvent){e.preventDefault();setMessage('尚未接入');}
+-  return <form onSubmit={submit}><label>负责人<select aria-label="负责人" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button>保存负责人</button><p role="status">{message}</p></form>;
++  const [tasks, setTasks] = useState<TaskOption[]>([]);
++  const [taskId, setTaskId] = useState('');
++  const [loading, setLoading] = useState(true);
++  const [submitting, setSubmitting] = useState(false);
++  const pending = useRef(false);
++
++  async function loadTasks() {
++    setLoading(true);
++    setMessage('正在加载任务…');
++    try {
++      const response = await fetch('/api/tasks', {headers});
++      if (!response.ok) {
++        setMessage(`加载任务失败（${response.status}），请刷新任务重试`);
++        return;
++      }
++      const available: TaskOption[] = await response.json();
++      setTasks(available);
++      setTaskId(current => available.some(task => String(task.id) === current)
++        ? current : String(available[0]?.id ?? ''));
++      setMessage(available.length ? '' : '暂无可指派任务');
++    } catch {
++      setMessage('网络异常，加载任务失败，请刷新任务重试');
++    } finally {
++      setLoading(false);
++    }
++  }
++
++  useEffect(() => { void loadTasks(); }, []);
++
++  async function submit(e:React.FormEvent) {
++    e.preventDefault();
++    if (pending.current || loading || !taskId) return;
++    pending.current = true;
++    setSubmitting(true);
++    setMessage('处理中…');
++    try {
++      const response = await fetch(`/api/tasks/${taskId}/assignee`, {
++        method: 'PATCH', headers, body: JSON.stringify({assigneeId: assignee}),
++      });
++      if (!response.ok) {
++        const error = await response.json().catch(() => null);
++        const detail = typeof error?.message === 'string' ? `：${error.message}` : '';
++        setMessage(`指派失败（${response.status}）${detail}，请重试`);
++        return;
++      }
++      try {
++        await onAssigned();
++        setMessage('指派成功');
++      } catch {
++        setMessage('负责人已保存，但列表刷新失败，请重试');
++      }
++    } catch {
++      setMessage('网络异常，指派失败，请重试');
++    } finally {
++      pending.current = false;
++      setSubmitting(false);
++    }
++  }
++
++  return <form onSubmit={submit} aria-busy={submitting}>
++    <label>任务<select aria-label="任务" value={taskId} disabled={loading || submitting} onChange={e=>setTaskId(e.target.value)}>
++      <option value="">请选择任务</option>
++      {tasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
++    </select></label>
++    <button type="button" disabled={loading || submitting} onClick={()=>void loadTasks()}>刷新任务</button>
++    <label>负责人<select aria-label="负责人" value={assignee} disabled={submitting} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label>
++    <button type="submit" disabled={loading || submitting || !taskId}>{submitting ? '处理中…' : '保存负责人'}</button>
++    <p role="status">{message}</p>
++  </form>;
+ }

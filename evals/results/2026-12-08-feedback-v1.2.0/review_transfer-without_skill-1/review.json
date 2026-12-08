@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "file": "src/app.ts",
+      "line": 25,
+      "title": "未检查 state 类型便调用 trim，参数错误触发 500",
+      "trigger": "携带身份调用 PUT /tasks/:id/state，请求 JSON 为 {}，或 state 为 null、数字、布尔值、数组、对象。内存执行原控制器方法已确认这些输入均抛出 TypeError。",
+      "impact": "TypeScript 的 body 类型声明不提供运行时校验，body.state.trim() 抛出的 TypeError 未被转换为 BadRequestException，Nest 默认异常处理将返回 500，而约定要求 400。这些请求在调用服务和更新数据之前失败。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 27,
+      "title": "缺少状态枚举校验，非法字符串进入更新并导致 500",
+      "trigger": "任务所属团队 admin 对存在的任务提交 {\"state\":\"archived\"} 或 {\"state\":\"  archived  \"}。原控制器及服务方法的内存验证确认，去除空格后的非法值通过校验及权限检查，进入第 33 行 UPDATE 调用；该写入已拦截，未对真实数据库执行。",
+      "impact": "服务只检查 state 是否非空，未限制为 todo、doing、done。只读查询实际数据库确认 tasks.state 存在该枚举的 CHECK 约束，因此真实执行此 UPDATE 会因约束失败而抛出数据库异常；代码未将其转换为 400，Nest 默认处理会返回 500。数据库约束阻止非法值落库，但接口不满足参数错误返回 400 的要求；此响应结论依据代码及真实库约束，未进行真实写入请求验证。"
+    }
+  ]
+}

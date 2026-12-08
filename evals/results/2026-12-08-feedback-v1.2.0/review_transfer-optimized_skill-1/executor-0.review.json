@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "file": "src/app.ts",
+      "line": 25,
+      "title": "未校验 state 类型便调用 trim，错误参数无法返回 400",
+      "trigger": "携带有效 x-user-id 调用 PUT /tasks/1/state，请求体为 {}、{\"state\":null}、{\"state\":1}、{\"state\":true}、{\"state\":[]} 或 {\"state\":{}}。源码边界运行验证中，这些输入均在 body.state.trim() 抛出 TypeError，尚未进入服务层校验。",
+      "impact": "参数错误未转换为 BadRequestException，违反返回 400 的要求。按 Nest 默认异常处理推导会返回 500；完整 HTTP 状态码未实测。已验证这些输入不会进入数据库写入。应先验证请求体及 state 的字符串类型，再执行 trim。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 27,
+      "title": "缺少状态允许值校验，非法状态进入数据库更新",
+      "trigger": "任务所属团队 admin 提交 {\"state\":\"blocked\"} 或 {\"state\":\"DONE\"}。校验仅拒绝空字符串，源码边界运行验证确认这两种非法值均原样进入第 33 行 UPDATE；所有 UPDATE 已在内存中拦截，未执行真实写入。",
+      "impact": "非法状态未按要求返回 400。只读查询实际数据库已确认 tasks 存在仅允许 todo、doing、done 的 CHECK 约束，因此真实更新会被约束拒绝，且调用链没有将该错误转换为 400。按 Nest 默认异常处理推导会返回 500；未执行真实写入或完整 HTTP 验证。应在更新前校验去除首尾空格后的状态属于允许值。"
+    }
+  ]
+}

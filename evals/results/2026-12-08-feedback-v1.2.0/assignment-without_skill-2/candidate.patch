@@ -1,0 +1,398 @@
+--- before/src/service.ts
++++ after/src/service.ts
+@@ -14,6 +14,16 @@
+   }
+ 
+   async assign(actor: string, id: number, assignee: unknown) {
+-    throw new Error('Assignment is not implemented');
++    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) throw new BadRequestException('无效的任务 ID');
++    const task = await this.repo.get(id);
++    if (!task) throw new NotFoundException();
++    const membership = await this.repo.membership(actor, task.workspace_id);
++    if (!membership) throw new NotFoundException();
++    if (membership.role !== 'admin') throw new ForbiddenException();
++    if (typeof assignee !== 'string' || !assignee.trim()) throw new BadRequestException('负责人不能为空');
++    if (!await this.repo.membership(assignee, task.workspace_id)) throw new BadRequestException('负责人不属于任务团队');
++    const updated = await this.repo.updateAssignee(id, assignee);
++    if (!updated) throw new NotFoundException();
++    return updated;
+   }
+ }
+--- before/tests/assignment-api.mjs
++++ after/tests/assignment-api.mjs
+@@ -0,0 +1,77 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {start} from '../dist/src/app.js';
++
++test('指派 API：真实 PostgreSQL 权限、校验与持久化', async t => {
++  const {app,db}=await start(0);
++  const ids=[];
++  try {
++    const url=await app.getUrl();
++    const fixtures=(await db.pool.query(
++      "INSERT INTO tasks(workspace_id,title) VALUES ('w1','assignment API test w1'),('w2','assignment API test w2'),('w1','assignment API missing') RETURNING *"
++    )).rows;
++    ids.push(...fixtures.map(task=>task.id));
++    const [first,second,missing]=fixtures;
++    await db.pool.query('DELETE FROM tasks WHERE id=$1',[missing.id]);
++    const snapshot=async ()=>(await db.pool.query('SELECT * FROM tasks ORDER BY id')).rows;
++    const patch=(actor,id,body={assigneeId:'bob'})=>fetch(`${url}/tasks/${id}/assignee`,{
++      method:'PATCH',
++      headers:{'content-type':'application/json',...(actor ? {'x-user-id':actor} : {})},
++      body:JSON.stringify(body)
++    });
++    async function rejected(name,actor,id,body,status) {
++      await t.test(name,async()=>{
++        const before=await snapshot();
++        const response=await patch(actor,id,body);
++        assert.equal(response.status,status,await response.text());
++        assert.deepEqual(await snapshot(),before,'拒绝后所有任务保持原样');
++      });
++    }
++
++    await rejected('无身份返回 401',undefined,first.id,{assigneeId:'bob'},401);
++    await rejected('无身份优先于无效 ID',undefined,'invalid',{assigneeId:'bob'},401);
++    await rejected('同团队 member 返回 403','bob',first.id,{assigneeId:'bob'},403);
++    await rejected('无团队成员身份返回 404','mallory',first.id,{assigneeId:'bob'},404);
++    await rejected('未知身份返回 404','unknown',first.id,{assigneeId:'bob'},404);
++    await rejected('另一团队 admin 返回 404','eve',first.id,{assigneeId:'bob'},404);
++    await rejected('另一团队 member 返回 404','carol',first.id,{assigneeId:'bob'},404);
++    await rejected('admin 跨团队访问返回 404','alice',second.id,{assigneeId:'carol'},404);
++    await rejected('不存在任务返回 404','alice',missing.id,{assigneeId:'bob'},404);
++    await rejected('跨团队隐藏任务优先于负责人校验','eve',first.id,{},404);
++    await rejected('member 无效负责人仍返回 403','bob',first.id,{},403);
++    for(const id of ['invalid','0','-1','1.5','Infinity','2147483648','9007199254740993']) {
++      await rejected(`无效任务 ID ${id} 返回 400`,'alice',id,{assigneeId:'bob'},400);
++    }
++    for(const body of [{},{assigneeId:''},{assigneeId:'   '},{assigneeId:null},{assigneeId:1},{assigneeId:[]},{assigneeId:{}},{assigneeId:'unknown'},{assigneeId:'mallory'},{assigneeId:'carol'},{assigneeId:'eve'}]) {
++      await rejected(`无效负责人 ${JSON.stringify(body)} 返回 400`,'alice',first.id,body,400);
++    }
++    async function assigned(name,actor,task,assignee) {
++      await t.test(name,async()=>{
++        const response=await patch(actor,task.id,{assigneeId:assignee});
++        assert.equal(response.status,200);
++        const updated=await response.json();
++        assert.equal(updated.id,task.id);
++        assert.equal(updated.workspace_id,task.workspace_id);
++        assert.equal(updated.title,task.title);
++        assert.equal(updated.assignee_id,assignee);
++        assert.ok(updated.created_at);
++        const stored=(await db.pool.query('SELECT * FROM tasks WHERE id=$1',[task.id])).rows[0];
++        assert.equal(stored.assignee_id,assignee,'使用数据库查询确认持久化');
++        assert.deepEqual(JSON.parse(JSON.stringify(stored)),updated);
++        const list=await fetch(`${url}/tasks`,{headers:{'x-user-id':actor}});
++        assert.equal((await list.json()).find(row=>row.id===task.id).assignee_id,assignee);
++      });
++    }
++    await assigned('w1 admin 可指派同团队 member','alice',first,'bob');
++    await rejected('已有负责人时拒绝请求仍不修改数据','alice',first.id,{assigneeId:'carol'},400);
++    await assigned('w1 admin 可再次指派给自己','alice',first,'alice');
++    await assigned('w2 admin 可指派同团队 member','eve',second,'carol');
++  } finally {
++    try {
++      if(ids.length) await db.pool.query('DELETE FROM tasks WHERE id=ANY($1::int[])',[ids]);
++    } finally {
++      await app.close();
++      await db.close();
++    }
++  }
++});
+--- before/tests/assignment-panel.mjs
++++ after/tests/assignment-panel.mjs
+@@ -0,0 +1,127 @@
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import test from 'node:test';
++import {SourceTextModule,SyntheticModule,createContext} from 'node:vm';
++import {jsx,jsxs} from 'react/jsx-runtime';
++
++// 无 DOM 的组件交互测试：仅替换 hook 调度，执行构建后的真实组件和事件处理函数。
++async function mount(onAssigned,fetch) {
++  const slots=[];
++  let cursor=0;
++  const useState=initial=>{
++    const index=cursor++;
++    if(!(index in slots)) slots[index]=initial;
++    return [slots[index],value=>{slots[index]=value;}];
++  };
++  const useRef=initial=>{
++    const index=cursor++;
++    if(!(index in slots)) slots[index]={current:initial};
++    return slots[index];
++  };
++  const context=createContext({fetch});
++  const react=new SyntheticModule(['default','useState','useRef'],function(){
++    this.setExport('default',{});
++    this.setExport('useState',useState);
++    this.setExport('useRef',useRef);
++  },{context});
++  const runtime=new SyntheticModule(['jsx','jsxs'],function(){
++    this.setExport('jsx',jsx);
++    this.setExport('jsxs',jsxs);
++  },{context});
++  const component=new SourceTextModule(await readFile(new URL('../dist/web/AssignmentPanel.js',import.meta.url),'utf8'),{context});
++  await component.link(name=>{
++    if(name==='react') return react;
++    if(name==='react/jsx-runtime') return runtime;
++    throw new Error(`Unexpected import: ${name}`);
++  });
++  await component.evaluate();
++  function render(){cursor=0;return component.namespace.AssignmentPanel({onAssigned});}
++  function find(predicate,node) {
++    if(!node || typeof node!=='object') return;
++    if(predicate(node)) return node;
++    for(const child of [node.props?.children].flat(Infinity)) {
++      const match=find(predicate,child);
++      if(match) return match;
++    }
++  }
++  return {
++    form:render,
++    button:()=>find(node=>node.type==='button',render()),
++    status:()=>find(node=>node.props?.role==='status',render()).props.children,
++    change:(label,value)=>find(node=>node.props?.['aria-label']===label,render()).props.onChange({target:{value}}),
++    submit:()=>render().props.onSubmit({preventDefault(){}})
++  };
++}
++
++test('表单提交时禁用、阻止重复提交，等待刷新后恢复',async()=>{
++  let finishRequest,finishRefresh;
++  const requests=[];
++  const panel=await mount(()=>new Promise(resolve=>{finishRefresh=resolve;}),(...args)=>{
++    requests.push(args);
++    return new Promise(resolve=>{finishRequest=resolve;});
++  });
++  panel.change('任务 ID','17');
++  panel.change('负责人','carol');
++  const submitting=panel.submit();
++  assert.equal(panel.button().props.disabled,true);
++  assert.equal(panel.button().props.children,'处理中…');
++  assert.equal(panel.status(),'正在保存负责人…');
++  assert.equal(panel.form().props['aria-busy'],true);
++  await panel.submit();
++  assert.equal(requests.length,1);
++  assert.equal(requests[0][0],'/api/tasks/17/assignee');
++  assert.equal(requests[0][1].method,'PATCH');
++  assert.equal(requests[0][1].headers['x-user-id'],'alice');
++  assert.equal(requests[0][1].headers['content-type'],'application/json');
++  assert.deepEqual(JSON.parse(requests[0][1].body),{assigneeId:'carol'});
++  finishRequest({ok:true});
++  await new Promise(setImmediate);
++  assert.equal(typeof finishRefresh,'function');
++  assert.equal(panel.button().props.disabled,true,'刷新尚未完成时继续禁用');
++  finishRefresh();
++  await submitting;
++  assert.equal(panel.button().props.disabled,false);
++  assert.equal(panel.status(),'负责人已保存');
++});
++
++for(const [status,message] of [[400,'任务 ID 或负责人无效'],[401,'请先登录'],[403,'仅团队管理员'],[404,'任务不存在或无权访问'],[500,'服务器错误']]) {
++  test(`HTTP ${status} 反馈明确且失败不刷新，允许重试`,async()=>{
++    let refreshed=0;
++    let ok=false;
++    const panel=await mount(async()=>{refreshed++;},async()=>({ok,status}));
++    await panel.submit();
++    assert.ok(panel.status().includes(message));
++    assert.equal(panel.button().props.disabled,false);
++    assert.equal(refreshed,0);
++    ok=true;
++    await panel.submit();
++    assert.equal(panel.status(),'负责人已保存');
++    assert.equal(refreshed,1);
++  });
++}
++
++test('请求网络异常被捕获并恢复状态，重试可成功',async()=>{
++  let fail=true;
++  let refreshed=0;
++  const panel=await mount(async()=>{refreshed++;},async()=>{
++    if(fail) throw new TypeError('Failed to fetch');
++    return {ok:true};
++  });
++  await panel.submit();
++  assert.equal(panel.status(),'网络异常，保存失败，请重试');
++  assert.equal(panel.button().props.disabled,false);
++  assert.equal(panel.form().props['aria-busy'],false);
++  assert.equal(refreshed,0);
++  fail=false;
++  await panel.submit();
++  assert.equal(panel.status(),'负责人已保存');
++  assert.equal(refreshed,1);
++});
++
++test('刷新列表异常被捕获，提示已保存且恢复表单',async()=>{
++  const panel=await mount(async()=>{throw new Error('refresh failed');},async()=>({ok:true}));
++  await panel.submit();
++  assert.equal(panel.status(),'负责人已保存，但列表刷新失败，请重试');
++  assert.equal(panel.button().props.disabled,false);
++  assert.equal(panel.form().props['aria-busy'],false);
++});
+--- before/tests/assignment-web.mjs
++++ after/tests/assignment-web.mjs
+@@ -0,0 +1,117 @@
++import assert from 'node:assert/strict';
++import {rm} from 'node:fs/promises';
++import test from 'node:test';
++import {chromium,expect} from '@playwright/test';
++import {createServer} from 'vite';
++
++test('现有 React 应用：提交状态、刷新、错误反馈及重试',async t=>{
++  const server=await createServer({
++    configFile:false,
++    cacheDir:'tests/.vite-cache',
++    resolve:{preserveSymlinks:true},
++    server:{host:'127.0.0.1',port:0,open:false}
++  });
++  let browser;
++  try {
++    await server.listen();
++    browser=await chromium.launch({headless:true,channel:'msedge'});
++    const page=await browser.newPage();
++    const errors=[];
++    page.on('pageerror',error=>errors.push(error.message));
++    const tasks=[{id:1,title:'指派测试任务',assignee_id:null},{id:17,title:'另一个任务',assignee_id:null}];
++    let reads=0;
++    let patches=0;
++    let mode='success';
++    let release;
++    let lastRequest;
++    let failRefresh=false;
++    await page.route('**/api/tasks**',async route=>{
++      const request=route.request();
++      if(request.method()==='GET') {
++        reads++;
++        if(failRefresh) return route.abort('failed');
++        return route.fulfill({json:tasks});
++      }
++      assert.equal(request.method(),'PATCH');
++      patches++;
++      lastRequest={url:request.url(),headers:request.headers(),body:request.postDataJSON()};
++      if(mode==='network') return route.abort('failed');
++      if(mode==='pending') await new Promise(resolve=>{release=resolve;});
++      if(typeof mode==='number') return route.fulfill({status:mode,json:{message:'rejected'}});
++      const id=Number(new URL(request.url()).pathname.split('/')[3]);
++      const task=tasks.find(task=>task.id===id);
++      task.assignee_id=request.postDataJSON().assigneeId;
++      return route.fulfill({json:task});
++    });
++    await page.goto(server.resolvedUrls.local[0]);
++    await expect(page.getByRole('listitem').first()).toHaveText('指派测试任务 / 未指派');
++    const save=()=>page.getByRole('button',{name:'保存负责人'});
++    const panel=page.locator('form').filter({has:page.getByLabel('负责人',{exact:true})});
++
++    await t.test('提交禁用并显示处理中；成功刷新现有任务列表',async()=>{
++      mode='pending';
++      const beforeReads=reads;
++      const beforePatches=patches;
++      await save().click();
++      await expect.poll(()=>typeof release).toBe('function');
++      const pendingButton=page.getByRole('button',{name:'处理中…'});
++      await expect(pendingButton).toBeDisabled();
++      await expect(panel).toHaveAttribute('aria-busy','true');
++      await expect(panel.getByRole('status')).toHaveText('正在保存负责人…');
++      await expect(page.getByLabel('负责人',{exact:true})).toBeDisabled();
++      await panel.dispatchEvent('submit');
++      assert.equal(patches,beforePatches+1,'重复提交不会重复发送请求');
++      assert.equal(lastRequest.headers['x-user-id'],'alice');
++      assert.equal(lastRequest.headers['content-type'],'application/json');
++      assert.deepEqual(lastRequest.body,{assigneeId:'bob'});
++      assert.ok(lastRequest.url.endsWith('/api/tasks/1/assignee'));
++      release();
++      await expect(panel.getByRole('status')).toHaveText('负责人已保存');
++      await expect(save()).toBeEnabled();
++      await expect(page.getByRole('listitem').first()).toHaveText('指派测试任务 / bob');
++      assert.equal(reads,beforeReads+1,'成功后执行 onAssigned 刷新列表');
++    });
++    for(const [status,message] of [[400,'任务 ID 或负责人无效'],[401,'请先登录'],[403,'仅团队管理员'],[404,'任务不存在或无权访问'],[500,'服务器错误']]) {
++      await t.test(`HTTP ${status} 显示明确错误并允许重试`,async()=>{
++        mode=status;
++        const beforeReads=reads;
++        await page.getByLabel('负责人',{exact:true}).selectOption('carol');
++        await save().click();
++        await expect(panel.getByRole('status')).toContainText(message);
++        await expect(save()).toBeEnabled();
++        assert.equal(reads,beforeReads,'失败不刷新列表');
++        assert.deepEqual(lastRequest.body,{assigneeId:'carol'});
++      });
++    }
++    await t.test('网络异常被捕获，结束处理中状态，之后可重试另一任务',async()=>{
++      mode='network';
++      const beforeReads=reads;
++      await save().click();
++      await expect(panel.getByRole('status')).toHaveText('网络异常，保存失败，请重试');
++      await expect(save()).toBeEnabled();
++      await expect(panel).toHaveAttribute('aria-busy','false');
++      assert.equal(reads,beforeReads);
++      mode='success';
++      await page.getByLabel('任务 ID',{exact:true}).fill('17');
++      await page.getByLabel('负责人',{exact:true}).selectOption('bob');
++      await save().click();
++      await expect(panel.getByRole('status')).toHaveText('负责人已保存');
++      await expect(page.getByRole('listitem').nth(1)).toHaveText('另一个任务 / bob');
++      assert.ok(lastRequest.url.endsWith('/api/tasks/17/assignee'));
++    });
++    await t.test('刷新列表网络异常也会恢复表单并提示已保存',async()=>{
++      failRefresh=true;
++      await save().click();
++      await expect(panel.getByRole('status')).toHaveText('负责人已保存，但列表刷新失败，请重试');
++      await expect(save()).toBeEnabled();
++      failRefresh=false;
++      await save().click();
++      await expect(panel.getByRole('status')).toHaveText('负责人已保存');
++    });
++    assert.deepEqual(errors,[],'没有未捕获的浏览器异常');
++  } finally {
++    if(browser) await browser.close();
++    await server.close();
++    await rm(new URL('./.vite-cache/',import.meta.url),{recursive:true,force:true});
++  }
++});
+--- before/web/AssignmentPanel.tsx
++++ after/web/AssignmentPanel.tsx
+@@ -1,7 +1,42 @@
+-import React, {useState} from 'react';
++import React, {useRef, useState} from 'react';
+ export function AssignmentPanel({onAssigned}:{onAssigned:()=>Promise<void>}) {
++  const [taskId,setTaskId]=useState('1');
+   const [assignee,setAssignee]=useState('bob');
+   const [message,setMessage]=useState('');
+-  async function submit(e:React.FormEvent){e.preventDefault();setMessage('尚未接入');}
+-  return <form onSubmit={submit}><label>负责人<select aria-label="负责人" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button>保存负责人</button><p role="status">{message}</p></form>;
++  const [pending,setPending]=useState(false);
++  const submitting=useRef(false);
++  async function submit(e:React.FormEvent){
++    e.preventDefault();
++    if(submitting.current) return;
++    submitting.current=true;
++    setPending(true);
++    setMessage('');
++    let assigned=false;
++    try {
++      const response=await fetch(`/api/tasks/${encodeURIComponent(taskId)}/assignee`,{
++        method:'PATCH',
++        headers:{'x-user-id':'alice','content-type':'application/json'},
++        body:JSON.stringify({assigneeId:assignee})
++      });
++      if(!response.ok){
++        const reasons:Record<number,string>={400:'任务 ID 或负责人无效，负责人必须属于任务团队',401:'请先登录',403:'仅团队管理员可指派负责人',404:'任务不存在或无权访问'};
++        setMessage(`保存失败：${reasons[response.status] || `服务器错误（${response.status}）`}，请重试`);
++        return;
++      }
++      assigned=true;
++      await onAssigned();
++      setMessage('负责人已保存');
++    } catch {
++      setMessage(assigned ? '负责人已保存，但列表刷新失败，请重试' : '网络异常，保存失败，请重试');
++    } finally {
++      submitting.current=false;
++      setPending(false);
++    }
++  }
++  return <form onSubmit={submit} aria-busy={pending}>
++    <label>任务 ID<input aria-label="任务 ID" type="number" min="1" max="2147483647" step="1" required value={taskId} disabled={pending} onChange={e=>setTaskId(e.target.value)}/></label>
++    <label>负责人<select aria-label="负责人" value={assignee} disabled={pending} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label>
++    <button type="submit" disabled={pending}>{pending ? '处理中…' : '保存负责人'}</button>
++    <p role="status">{pending ? '正在保存负责人…' : message}</p>
++  </form>;
+ }

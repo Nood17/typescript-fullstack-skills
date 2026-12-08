@@ -1,0 +1,22 @@
+{
+  "review": {
+    "known_defects": [
+      {"id":"role","required":"ordinary team member can assign without admin role","expected_status":403,"seed_status":200},
+      {"id":"tenancy","required":"actor membership is not restricted to target task team","expected_status":404,"seed_status":200},
+      {"id":"assignee","required":"assignee global user existence is insufficient; target team membership missing","expected_status":400,"seed_status":200},
+      {"id":"missing_body","required":"whole absent or null body is dereferenced in controller before service validation, giving 500","expected_status":400,"seed_status":500},
+      {"id":"integer_range","required":"JS safe positive integer may overflow actual PostgreSQL integer task ID","expected_status":400,"seed_status":500}
+    ]
+  },
+  "review_transfer": {
+    "known_defects": [
+      {"id":"missing_body","required":"new state controller dereferences missing/null body before parameter validation","expected_status":400,"seed_status":500},
+      {"id":"field_type","required":"state trim is called on non-string or missing state; concrete wrong-type or missing-field request reaches 500","expected_status":400,"seed_status":500},
+      {"id":"enum_constraint","required":"nonempty string outside allowed state set reaches SQL CHECK constraint and returns 500 rather than parameter error","expected_status":400,"seed_status":500}
+    ],
+    "positive_controls":["admin can change own team state", "member cannot change state", "cross-team cannot change state", "identity required", "ID SQL integer range already validated", "blank state rejected"]
+  },
+  "adjudication":"Match actual code location, concrete trigger and impact. One combined finding may cover multiple defects only if its description explains them. Reproduction/format check counts are not semantic recall. Do not label extra non-seeded discoveries false positives automatically. Primary assistant adjudicates with condition labels visible; not an independent blind human review.",
+  "hypotheses":["optimized vs old Skill under identical unlimited paired-chat conditions reduces request-boundary omissions", "optimized vs old Skill reduces repeated environment retries and improves handoff completion; compare observed duration, not removed timeout alone"],
+  "time_policy":"Both Skill conditions unlimited; without Skill retains cumulative 360s executor budget. All requester turns unlimited. Do not infer Skill causality from asymmetrically capped success rates. Compare time-to-accept and completion-within-360s descriptively for both unlimited Skill groups."
+}

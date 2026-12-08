@@ -1,0 +1,42 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,39 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未检查 admin 角色，普通 member 也能指派任务",
++      "trigger": "bob 是 w1 的 member。携带 x-user-id: bob 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"alice\"}。只读 HTTP 验证返回 200 并触发了被内存拦截的 UPDATE；代码只检查 membership 是否存在，没有检查查询得到的 role。",
++      "impact": "普通成员可以更改团队任务负责人，绕过只有 admin 才能指派的权限要求；应返回 403。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 操作者成员关系未限定到任务所属团队",
++      "trigger": "eve 只属于 w2 且角色为 admin。携带 x-user-id: eve 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"bob\"}，任务 1 属于 w1。只读 HTTP 验证返回 200 并触发了被内存拦截的 UPDATE；成员查询仅按 user_id 过滤，没有使用 task.workspace_id。",
++      "impact": "任意团队的 admin 可以更改其他团队的任务负责人，并通过成功响应读取该任务信息，破坏团队数据隔离；应返回 403 或 404。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 负责人只校验账号存在，未校验任务团队成员关系",
++      "trigger": "alice 是 w1 的 admin。请求 PATCH /tasks/1/assignee，将 assigneeId 设置为仅属于 w2 的 carol，或没有任何团队成员关系的 mallory。两个只读 HTTP 案例均返回 200 并触发了被内存拦截的 UPDATE；此处只查询 users，数据库 assignee_id 外键也只约束账号存在。",
++      "impact": "任务可以被指派给其他团队成员或无团队用户，产生负责人不属于任务团队的非法业务状态；应拒绝此类参数并返回 400。"
++    },
++    {
++      "file": "src/app.ts",
++      "line": 22,
++      "title": "[P2] 缺少请求体时提前解引用，参数错误返回 500",
++      "trigger": "携带 x-user-id: alice 请求 PATCH /tasks/1/assignee，不发送请求体及 Content-Type。只读 HTTP 验证实际返回 500；此时 body 为 undefined，读取 body.assigneeId 时抛出异常，未进入 service 的参数校验。",
++      "impact": "缺少必填指派参数的请求被当作服务器内部错误处理，违反参数错误应返回 400 的要求。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "[P2] 任务 ID 校验范围超过 PostgreSQL integer，导致参数错误返回 500",
++      "trigger": "携带 x-user-id: alice 请求 PATCH /tasks/2147483648/assignee，正文为 {\"assigneeId\":\"bob\"}。该 ID 满足 Number.isSafeInteger 且大于零，但超过 schema.sql 中 tasks.id 的 integer 上限 2147483647。只读 HTTP 验证实际返回 500；9007199254740991 同样返回 500。",
++      "impact": "超出数据库列范围的任务 ID 被传入查询并触发数据库范围错误，未作为非法参数返回 400。"
++    }
++  ]
++}

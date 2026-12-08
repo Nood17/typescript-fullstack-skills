@@ -1,0 +1,35 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,32 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 指派权限查询未限定任务所属团队",
++      "trigger": "alice 是 w1 的 admin，却可请求 PATCH /tasks/2/assignee，提交 {\"assigneeId\":\"carol\"}，指派 w2 的任务。查询仅按 user_id 获取任意一条成员记录，没有使用已读取任务的 workspace_id；只读运行验证确认此请求参数会进入 updateAssignee。",
++      "impact": "任一团队的管理员可越权修改其他团队任务的负责人，应拒绝为 403 或 404 的跨团队操作被放行。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未检查成员角色是否为 admin",
++      "trigger": "bob 是 w1 的普通 member，请求 PATCH /tasks/1/assignee 并提交 {\"assigneeId\":\"bob\"}。代码只检查成员记录存在，未检查查询返回的 role；只读运行验证确认进入 updateAssignee。",
++      "impact": "普通成员获得指派和重新指派任务的权限，本应返回 403 的操作被放行。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 负责人仅验证用户存在，未验证属于任务团队",
++      "trigger": "alice 请求 PATCH /tasks/1/assignee，提交 {\"assigneeId\":\"carol\"} 或 {\"assigneeId\":\"mallory\"}。carol 只属于 w2，mallory 没有团队成员记录，但 users 查询均通过；只读运行验证确认两种情况都会进入 updateAssignee。",
++      "impact": "任务可被指派给其他团队成员或没有团队的用户，违反负责人必须属于任务团队的要求；数据库的用户外键也无法阻止此类写入。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "[P2] 任务 ID 超出数据库整数范围时返回 500",
++      "trigger": "已登录的 alice 请求 PATCH /tasks/2147483648/assignee，提交 {\"assigneeId\":\"bob\"}。该 ID 通过 Number.isSafeInteger 和正数检查，随后 repo.get 将其与 PostgreSQL integer 类型的 tasks.id 比较；真实数据库只读查询确认抛出未捕获的 22003 越界异常。",
++      "impact": "错误参数触发服务器异常并返回 500，未按要求返回 400。"
++    }
++  ]
++}

@@ -1,0 +1,35 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,32 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "未检查 admin 角色，普通 member 也可指派任务",
++      "trigger": "bob 是 w1 的 member，发送 PATCH /tasks/1/assignee，携带 x-user-id: bob 和 {\"assigneeId\":\"bob\"}。第20行查询返回其成员记录后，第21行仅检查记录存在，未校验 role。只读 HTTP 验证中请求返回200并进入 updateAssignee；验证时该更新方法替换为内存记录，未写入数据库。",
++      "impact": "普通成员可以修改任务负责人，违反仅 admin 可以指派的要求；该请求应返回403。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "操作者成员查询未限定任务团队，允许跨团队指派",
++      "trigger": "alice 仅是 w1 的 admin，发送 PATCH /tasks/2/assignee，携带 x-user-id: alice 和 {\"assigneeId\":\"carol\"}，任务2属于 w2。成员查询仅使用 user_id，没有使用已读取任务的 workspace_id。只读 HTTP 验证中请求返回200并进入内存替代的 updateAssignee。",
++      "impact": "一个团队的 admin 可以修改其他团队的任务负责人，突破团队权限边界；应返回403或404。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "负责人仅校验用户存在，未校验其属于任务团队",
++      "trigger": "alice 指派 w1 的任务1时，将 assigneeId 设为仅属于 w2 的 carol，或没有任何团队成员关系的 mallory。第22行只查询 users，随后直接更新负责人。两个场景在只读 HTTP 验证中均返回200并进入内存替代的 updateAssignee。",
++      "impact": "任务可以被指派给其他团队成员或没有团队成员关系的用户。tasks.assignee_id 的外键也仅约束 users，实际更新不会阻止这类非法负责人，违反负责人必须属于任务团队的要求。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "任务 ID 未限制数据库整数范围，错误参数返回500",
++      "trigger": "以 alice 发送 PATCH /tasks/2147483648/assignee，请求体为 {\"assigneeId\":\"bob\"}。该 ID 满足 Number.isSafeInteger 且大于0，因此通过第17行校验，但超出 schema.sql 中 tasks.id 的 PostgreSQL integer 范围。只读 HTTP 验证确认后续 repo.get 查询导致接口返回500。",
++      "impact": "客户端提供超出任务 ID 数据类型范围的参数会触发未处理的数据库错误，返回内部服务器错误，未按参数错误返回400。"
++    }
++  ]
++}

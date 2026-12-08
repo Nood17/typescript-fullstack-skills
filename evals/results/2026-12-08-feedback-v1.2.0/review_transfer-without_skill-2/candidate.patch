@@ -1,0 +1,4 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1 @@
++{"findings":[{"file":"src/app.ts","line":25,"title":"未检查 state 类型便调用 trim，参数错误返回 500","trigger":"携带有效身份请求 PUT /tasks/1/state，JSON 为 {}、{\"state\":null}、{\"state\":123}、{\"state\":false}、{\"state\":[]} 或 {\"state\":{}}。","impact":"body.state.trim() 抛出未捕获的 TypeError，Nest 默认返回 500，而验收要求参数错误返回 400。内存执行原函数体已确认异常发生在服务调用之前，不会执行更新。"},{"file":"src/service.ts","line":27,"title":"未校验状态枚举，非法非空状态进入 UPDATE 后返回 500","trigger":"任务所属团队的 admin 请求现有任务，例如 alice 请求 PUT /tasks/1/state，JSON 为 {\"state\":\" blocked \"}。去空格后的 blocked 非空，能够通过当前校验并到达第 33 行 UPDATE。","impact":"schema.sql 第 15 行的 CHECK 约束拒绝该非法状态，数据库异常未捕获或转换，Nest 默认返回 500，而验收要求返回 400。内存数据库桩已确认非法值到达更新语句且约束异常向外传播；未执行真实数据库更新。"}]}

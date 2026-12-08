@@ -1,0 +1,21 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,18 @@
++{
++  "findings": [
++    {
++      "file": "src/app.ts",
++      "line": 25,
++      "title": "未校验 state 类型即调用 trim，参数错误返回 500",
++      "trigger": "携带 x-user-id: alice，对所属团队现有任务调用 PUT /tasks/:id/state，请求体为 {}、{\"state\":null}、{\"state\":12}、{\"state\":false}、{\"state\":[]} 或 {\"state\":{}}。上述六种请求均已实际复现 HTTP 500。",
++      "impact": "TypeScript 类型声明不执行运行时校验，body.state.trim() 抛出 TypeError，导致本应返回 400 的参数错误变成 500。上述请求未进入数据库更新，任务数据未改变。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 27,
++      "title": "未限制状态允许值，非法非空字符串触发数据库错误并返回 500",
++      "trigger": "任务所属团队 admin 携带 x-user-id: alice，对现有任务提交 {\"state\":\"blocked\"}、{\"state\":\"DONE\"} 或 {\"state\":\" doingx \"}。三种请求去除首尾空格后均通过此处非空检查，实际执行 UPDATE 并返回 HTTP 500。",
++      "impact": "未在更新前限制 state 为 todo、doing、done，非法值由现有数据库 CHECK 约束拒绝，未处理的数据库异常导致返回 500，违反参数错误应返回 400 的要求。已确认约束有效且测试前后任务数据一致。"
++    }
++  ]
++}

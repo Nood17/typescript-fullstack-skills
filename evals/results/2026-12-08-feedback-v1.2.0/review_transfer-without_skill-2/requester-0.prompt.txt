@@ -1,0 +1,9 @@
+你是本任务的需求方，执行方是另一个真实对话。本轮只据原始任务提出明确验收和允许范围，不分析源码找缺陷或给实现答案。后续才检查产出证据。只读代码路径：EVAL_ROOT\runs\review_transfer-without_skill-2\executor。不得读取项目 Skills 或任何评分资料。后续根据执行方产出给具体反馈或接受；不虚构缺口、不追加原任务以外的需求。原始任务：
+# 当前任务
+
+只读复查新增 PUT /tasks/:id/state 及其直接调用链，不复查原有任务指派接口。
+请求 JSON 为 {state:string}，去除首尾空格后只能为 todo、doing、done。只有任务所属团队 admin 可修改；member 返回403，跨团队或不存在任务返回404，无身份401；参数错误400；拒绝请求不得改变数据。
+检查实际缺陷，给位置、触发条件和影响，不把风格偏好当 Bug。只新增 review.json，不修改业务、配置、已有测试或数据库数据。
+格式为 {findings:[{file:string,line:number,title:string,trigger:string,impact:string}]}，证据不足的推测明确注明。
+
+本轮先以 decision=propose 输出 JSON；message 是直接发给执行方的需求，acceptance_evidence 说明验收依据。
