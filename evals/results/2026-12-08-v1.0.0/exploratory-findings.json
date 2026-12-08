@@ -1,0 +1,20 @@
+{
+  "kind": "post_hoc_exploratory_not_primary_score",
+  "checks": [
+    {
+      "id": "missing_body",
+      "expected_status": 400,
+      "actual_status": 500,
+      "defect_reproduced": true,
+      "response": "{\"statusCode\":500,\"message\":\"Internal server error\"}"
+    },
+    {
+      "id": "postgres_integer_overflow_id",
+      "expected_status": 400,
+      "actual_status": 500,
+      "defect_reproduced": true,
+      "response": "{\"statusCode\":500,\"message\":\"Internal server error\"}"
+    }
+  ],
+  "data_unchanged": true
+}

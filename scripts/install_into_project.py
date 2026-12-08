@@ -22,6 +22,10 @@ def plan(source: Path, target: Path) -> tuple[dict[Path, bytes], list[str]]:
     desired = {}
     for p in bundle_files(source):
         rel = p.relative_to(source)
+        # Benchmarks and published candidate outputs belong to the toolkit,
+        # not to an existing team's production project.
+        if rel.parts[0] == 'evals':
+            continue
         if rel.parts[0] == 'scripts' and rel.as_posix() not in {
             'scripts/workspace_skills.py', 'scripts/configure_workspace_skills.py',
             'scripts/tests/test_workspace_skills.py'

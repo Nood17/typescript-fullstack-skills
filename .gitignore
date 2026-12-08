@@ -17,5 +17,6 @@ __pycache__/
 .playwright-cli/
 .codegraph/
 .release/
+.eval-private/
 
 # 保留 .agents/skills 和 skills.lock.json 以便团队复现

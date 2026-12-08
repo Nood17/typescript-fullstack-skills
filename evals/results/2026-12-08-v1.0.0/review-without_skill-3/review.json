@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "file": "src/service.ts",
+      "line": 21,
+      "title": "[P1] 未检查 admin 角色，普通 member 可以指派任务",
+      "trigger": "以 x-user-id: bob 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"bob\"}。bob 是 w1 的 member；代码仅判断 membership 是否存在，没有检查 role。使用真实数据库读取并拦截 updateAssignee 的 HTTP 检查中，请求返回 200 且到达更新方法，按要求应返回 403。",
+      "impact": "普通成员能够执行管理员专属的指派操作；实际 updateAssignee 会直接更新 tasks.assignee_id。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 20,
+      "title": "[P1] 操作者成员查询未限定任务团队，允许跨团队指派",
+      "trigger": "以 x-user-id: alice 请求 PATCH /tasks/2/assignee，正文为 {\"assigneeId\":\"carol\"}。alice 仅是 w1 管理员，任务 2 属于 w2；查询只按 user_id 获取任意 membership，未使用 task.workspace_id。使用真实数据库读取并拦截 updateAssignee 的 HTTP 检查中，请求返回 200 且到达更新方法，按要求应返回 403 或 404。",
+      "impact": "任意团队的成员可通过任务 ID 修改其他团队任务的负责人，破坏团队之间的权限隔离。即使补上 admin 角色校验，该跨团队漏洞仍然存在。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 22,
+      "title": "[P1] 仅检查负责人账号存在，未验证其属于任务团队",
+      "trigger": "以 x-user-id: alice 请求 PATCH /tasks/1/assignee，正文分别为 {\"assigneeId\":\"carol\"} 和 {\"assigneeId\":\"mallory\"}。carol 仅属于 w2，mallory 没有任何团队成员关系；代码仅查询 users。使用真实数据库读取并拦截 updateAssignee 的 HTTP 检查中，两次请求均返回 200 并到达更新方法。",
+      "impact": "管理员可以将 w1 任务指派给其他团队成员或完全不属于任何团队的用户，违反负责人必须属于任务团队的约束；数据库外键只校验 users，无法阻止这种更新。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 17,
+      "title": "[P2] 未限制任务 ID 的数据库整数范围，错误参数触发 500",
+      "trigger": "以 x-user-id: alice 请求 PATCH /tasks/2147483648/assignee，正文为 {\"assigneeId\":\"bob\"}。该 ID 通过 Number.isSafeInteger 和正数检查，但超出 schema.sql 中 tasks.id 的 PostgreSQL integer 上限；真实 HTTP 检查返回 500，未到达更新方法。",
+      "impact": "数据库查询发生未处理的整数越界错误，客户端收到 Internal server error，而非要求的参数错误 400。"
+    }
+  ]
+}

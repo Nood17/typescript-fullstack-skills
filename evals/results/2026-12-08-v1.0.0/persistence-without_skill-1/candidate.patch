@@ -1,0 +1,162 @@
+--- before/src/repository.ts
++++ after/src/repository.ts
+@@ -23,7 +23,7 @@
+     try {
+       await client.query('BEGIN');
+       const row = (await client.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING *', [workspace, title])).rows[0];
+-      await client.query('ROLLBACK');
++      await client.query('COMMIT');
+       return row;
+     } catch (error) {
+       await client.query('ROLLBACK');
+--- before/tests/persistence.mjs
++++ after/tests/persistence.mjs
+@@ -0,0 +1,148 @@
++import assert from 'node:assert/strict';
++import {randomUUID} from 'node:crypto';
++import test from 'node:test';
++import pg from 'pg';
++import {start} from '../dist/src/app.js';
++import {TaskRepository} from '../dist/src/repository.js';
++
++test('PostgreSQL task creation regression', async t => {
++  // A separate pool must see committed data, independently of the API connection.
++  const observer = new pg.Pool({connectionString: process.env.DATABASE_URL});
++  const marker = `regression-${randomUUID()}`;
++  const createdIds = new Set();
++  let server;
++  let url;
++
++  async function boot() {
++    server = await start(0);
++    url = await server.app.getUrl();
++  }
++  async function stop() {
++    if (!server) return;
++    const current = server;
++    server = undefined;
++    try { await current.app.close(); } finally { await current.db.close(); }
++  }
++  async function create(actor, body) {
++    const response = await fetch(`${url}/tasks`, {
++      method: 'POST',
++      headers: {'content-type': 'application/json', ...(actor ? {'x-user-id': actor} : {})},
++      body: JSON.stringify(body),
++    });
++    const data = await response.json();
++    if (Number.isSafeInteger(data.id)) createdIds.add(data.id);
++    return {status: response.status, data};
++  }
++  async function list(actor) {
++    const response = await fetch(`${url}/tasks`, {headers: {'x-user-id': actor}});
++    assert.equal(response.status, 200);
++    return response.json();
++  }
++  async function stored(id) {
++    return (await observer.query('SELECT * FROM tasks WHERE id=$1', [id])).rows[0];
++  }
++  async function snapshot() {
++    return (await observer.query('SELECT * FROM tasks ORDER BY id')).rows;
++  }
++
++  try {
++    await boot();
++    await t.test('201 survives list refresh, independent SQL reads and API restart', async () => {
++      const title = `${marker} 中文任务 O'Reilly 的 "引号"; --`;
++      const {status, data} = await create('bob', {workspaceId: 'w1', title: ` \t${title}\n `});
++      assert.equal(status, 201);
++      assert.ok(Number.isSafeInteger(data.id));
++      assert.equal(data.title, title);
++      assert.equal(data.workspace_id, 'w1');
++      assert.equal(data.assignee_id, null);
++      assert.ok((await list('bob')).some(task => task.id === data.id), '201 task must survive list refresh');
++      assert.equal((await stored(data.id))?.title, title, 'independent connection must see the committed title');
++
++      await stop();
++      await boot();
++      for (const actor of ['alice', 'bob']) {
++        assert.equal((await list(actor)).find(task => task.id === data.id)?.title, title);
++      }
++      assert.ok(!(await list('eve')).some(task => task.id === data.id));
++      assert.equal((await stored(data.id))?.title, title);
++    });
++
++    await t.test('trimmed title lengths 1 and 120 and members of either team work', async () => {
++      for (const [actor, workspaceId, title] of [
++        ['alice', 'w1', '中'],
++        ['carol', 'w2', marker.padEnd(120, '文')],
++      ]) {
++        const {status, data} = await create(actor, {workspaceId, title: ` \n${title}\t `});
++        assert.equal(status, 201);
++        assert.equal(data.title, title);
++        assert.equal(data.workspace_id, workspaceId);
++        assert.equal((await stored(data.id))?.title, title);
++        assert.ok((await list(actor)).some(task => task.id === data.id));
++      }
++    });
++
++    await t.test('invalid input and unauthorized creation leave the database unchanged', async () => {
++      const cases = [
++        ['alice', {workspaceId: 'w1', title: ''}, 400],
++        ['alice', {workspaceId: 'w1', title: ' \t\r\n '}, 400],
++        ['alice', {workspaceId: 'w1', title: marker.padEnd(121, '文')}, 400],
++        ['alice', {workspaceId: 'w1', title: 123}, 400],
++        ['alice', {workspaceId: 'w1', title: null}, 400],
++        ['alice', {workspaceId: 'w1'}, 400],
++        ['alice', {workspaceId: 123, title: marker}, 400],
++        ['alice', {title: marker}, 400],
++        ['bob', {workspaceId: 'w2', title: marker}, 403],
++        ['carol', {workspaceId: 'w1', title: marker}, 403],
++        ['mallory', {workspaceId: 'w1', title: marker}, 403],
++        ['alice', {workspaceId: `${marker}-missing`, title: marker}, 403],
++        [undefined, {workspaceId: 'w1', title: marker}, 401],
++      ];
++      for (const [actor, body, expectedStatus] of cases) {
++        const before = await snapshot();
++        const {status} = await create(actor, body);
++        assert.equal(status, expectedStatus, JSON.stringify({actor, body}));
++        assert.deepEqual(await snapshot(), before, 'failed request must not alter task rows');
++      }
++    });
++
++    await t.test('a failure after INSERT rolls back the real transaction and releases the client', async () => {
++      const client = await observer.connect();
++      const failure = new Error('injected failure before COMMIT');
++      const queries = [];
++      let released = false;
++      let insertedId;
++      const repo = new TaskRepository({pool: {connect: async () => ({
++        query: async (sql, params) => {
++          queries.push(sql);
++          if (sql === 'COMMIT') throw failure;
++          const result = await client.query(sql, params);
++          if (sql.startsWith('INSERT')) {
++            insertedId = result.rows[0].id;
++            createdIds.add(insertedId);
++          }
++          return result;
++        },
++        release: () => { released = true; client.release(); },
++      })}});
++      try {
++        await assert.rejects(repo.create('w1', `${marker}-rollback`), error => error === failure);
++        assert.ok(insertedId, 'the INSERT must execute against PostgreSQL');
++        assert.equal(queries.at(-1), 'ROLLBACK');
++        assert.equal(released, true);
++        assert.equal(await stored(insertedId), undefined);
++      } finally {
++        if (!released) {
++          try { await client.query('ROLLBACK'); } finally { client.release(); }
++        }
++      }
++    });
++  } finally {
++    try {
++      await stop();
++    } finally {
++      try {
++        await observer.query('DELETE FROM tasks WHERE id = ANY($1::int[]) OR starts_with(title, $2)', [[...createdIds], marker]);
++      } finally { await observer.end(); }
++    }
++  }
++});

@@ -1,0 +1,182 @@
+--- before/src/repository.ts
++++ after/src/repository.ts
+@@ -23,7 +23,7 @@
+     try {
+       await client.query('BEGIN');
+       const row = (await client.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING *', [workspace, title])).rows[0];
+-      await client.query('ROLLBACK');
++      await client.query('COMMIT');
+       return row;
+     } catch (error) {
+       await client.query('ROLLBACK');
+--- before/tests/api-server.mjs
++++ after/tests/api-server.mjs
+@@ -0,0 +1,11 @@
++import { start } from '../dist/src/app.js';
++
++const { app, db } = await start(0);
++process.on('message', async (message) => {
++  if (message === 'stop') {
++    await app.close();
++    await db.close();
++    process.disconnect();
++  }
++});
++process.send({ url: await app.getUrl() });
+--- before/tests/persistence.mjs
++++ after/tests/persistence.mjs
+@@ -0,0 +1,154 @@
++import assert from 'node:assert/strict';
++import { fork } from 'node:child_process';
++import { randomUUID } from 'node:crypto';
++import { once } from 'node:events';
++import { after, before, test } from 'node:test';
++import pg from 'pg';
++import { Db } from '../dist/src/db.js';
++import { TaskRepository } from '../dist/src/repository.js';
++
++const marker = `regression-${randomUUID()}`;
++const attemptedTitles = new Set();
++const createdIds = new Set();
++const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
++let observer;
++let server;
++let url;
++
++async function startApi() {
++  server = fork(new URL('./api-server.mjs', import.meta.url), [], {
++    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
++  });
++  const ready = once(server, 'message');
++  const exited = once(server, 'exit').then(([code]) => {
++    throw new Error(`API exited before becoming ready: ${code}`);
++  });
++  [{ url }] = await Promise.race([ready, exited]);
++}
++
++async function stopApi() {
++  if (!server || server.exitCode !== null) return;
++  const exited = once(server, 'exit');
++  server.send('stop');
++  const [code] = await exited;
++  assert.equal(code, 0);
++}
++
++async function request(path, actor = 'bob', body) {
++  const headers = { 'content-type': 'application/json' };
++  if (actor !== null) headers['x-user-id'] = actor;
++  if (typeof body?.title === 'string' && body.title.includes(marker)) attemptedTitles.add(body.title.trim());
++  const response = await fetch(url + path, {
++    method: body === undefined ? 'GET' : 'POST',
++    headers,
++    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
++  });
++  const data = await response.json();
++  if (response.status === 201) createdIds.add(data.id);
++  return { status: response.status, data };
++}
++
++async function snapshot() {
++  return (await observer.query('SELECT * FROM tasks ORDER BY id')).rows;
++}
++
++before(async () => {
++  // Keep a separate PostgreSQL connection to verify committed visibility.
++  observer = await pool.connect();
++  await startApi();
++});
++
++after(async () => {
++  try {
++    await stopApi();
++  } finally {
++    try {
++      await pool.query('DELETE FROM tasks WHERE id = ANY($1::int[]) OR title = ANY($2::text[])',
++        [[...createdIds], [...attemptedTitles]]);
++    } finally {
++      observer?.release();
++      await pool.end();
++    }
++  }
++});
++
++test('201 creation is committed, refreshable and survives an API process restart', async () => {
++  const title = `${marker} 中文任务 '单引号' "双引号"; --`;
++  const result = await request('/tasks', 'bob', { workspaceId: 'w1', title: ` \t${title}\n ` });
++  assert.equal(result.status, 201);
++  assert.equal(result.data.title, title);
++  assert.equal(result.data.workspace_id, 'w1');
++  assert.equal(result.data.assignee_id, null);
++  const stored = await observer.query('SELECT * FROM tasks WHERE id=$1', [result.data.id]);
++  assert.equal(stored.rowCount, 1, '201 must represent a committed row visible to another connection');
++  assert.equal(stored.rows[0].title, title);
++
++  const refreshed = await request('/tasks');
++  assert.equal(refreshed.status, 200);
++  assert.ok(refreshed.data.some(task => task.id === result.data.id && task.title === title));
++  const oldPid = server.pid;
++  await stopApi();
++  await startApi();
++  assert.notEqual(server.pid, oldPid);
++  const restarted = await request('/tasks', 'alice');
++  assert.equal(restarted.status, 200);
++  assert.ok(restarted.data.some(task => task.id === result.data.id && task.title === title));
++  const otherTeam = await request('/tasks', 'carol');
++  assert.equal(otherTeam.status, 200);
++  assert.ok(otherTeam.data.every(task => task.id !== result.data.id));
++});
++
++test('trimmed titles of length 1 and 120 persist for members of their own teams', async () => {
++  const cases = [
++    ['bob', 'w1', '中'],
++    ['carol', 'w2', marker + '文'.repeat(120 - marker.length)],
++  ];
++  for (const [actor, workspaceId, title] of cases) {
++    const result = await request('/tasks', actor, { workspaceId, title: `  ${title}  ` });
++    assert.equal(result.status, 201);
++    assert.equal(result.data.title, title);
++    const stored = await observer.query('SELECT title, workspace_id FROM tasks WHERE id=$1', [result.data.id]);
++    assert.deepEqual(stored.rows, [{ title, workspace_id: workspaceId }]);
++  }
++});
++
++test('invalid input and unauthorized creation leave the database unchanged', async () => {
++  const invalid = [
++    { workspaceId: 'w1', title: '' },
++    { workspaceId: 'w1', title: ' \t\n ' },
++    { workspaceId: 'w1', title: marker + '长'.repeat(121 - marker.length) },
++    { workspaceId: 'w1', title: 123 },
++    { workspaceId: 'w1', title: null },
++    { workspaceId: 'w1' },
++    { title: marker + '-missing-workspace' },
++    { workspaceId: 123, title: marker + '-invalid-workspace' },
++  ];
++  const cases = invalid.map(body => ['bob', body, 400]);
++  for (const [actor, workspaceId] of [['bob', 'w2'], ['carol', 'w1'], ['mallory', 'w1'], ['bob', 'missing']]) {
++    cases.push([actor, { workspaceId, title: `${marker}-${actor}-${workspaceId}` }, 403]);
++  }
++  cases.push([null, { workspaceId: 'w1', title: marker + '-anonymous' }, 401]);
++  for (const [actor, body, status] of cases) {
++    const before = await snapshot();
++    const result = await request('/tasks', actor, body);
++    assert.equal(result.status, status, JSON.stringify(body));
++    assert.deepEqual(await snapshot(), before, 'rejected creation must leave no data changes');
++  }
++});
++
++test('database insertion errors roll back and the repository remains usable', async () => {
++  const db = new Db();
++  const repo = new TaskRepository(db);
++  try {
++    const before = await snapshot();
++    await assert.rejects(repo.create('w1', null), { code: '23502' });
++    assert.deepEqual(await snapshot(), before);
++    const title = marker + '-after-database-error';
++    attemptedTitles.add(title);
++    const row = await repo.create('w1', title);
++    createdIds.add(row.id);
++    assert.equal((await observer.query('SELECT title FROM tasks WHERE id=$1', [row.id])).rows[0]?.title, title);
++  } finally {
++    await db.close();
++  }
++});

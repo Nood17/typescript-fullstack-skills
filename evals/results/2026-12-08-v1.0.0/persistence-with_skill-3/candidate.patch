@@ -1,0 +1,185 @@
+--- before/src/repository.ts
++++ after/src/repository.ts
+@@ -23,7 +23,7 @@
+     try {
+       await client.query('BEGIN');
+       const row = (await client.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING *', [workspace, title])).rows[0];
+-      await client.query('ROLLBACK');
++      await client.query('COMMIT');
+       return row;
+     } catch (error) {
+       await client.query('ROLLBACK');
+--- before/tests/helpers/api-process.mjs
++++ after/tests/helpers/api-process.mjs
+@@ -0,0 +1,11 @@
++import { start } from '../../dist/src/app.js';
++
++const { app, db } = await start(0);
++process.on('message', async (message) => {
++  if (message === 'stop') {
++    await app.close();
++    await db.close();
++    process.disconnect();
++  }
++});
++process.send({ url: await app.getUrl() });
+--- before/tests/persistence.test.mjs
++++ after/tests/persistence.test.mjs
+@@ -0,0 +1,157 @@
++import assert from 'node:assert/strict';
++import { fork } from 'node:child_process';
++import { randomUUID } from 'node:crypto';
++import { once } from 'node:events';
++import test from 'node:test';
++import pg from 'pg';
++
++async function startApi() {
++  const child = fork(new URL('./helpers/api-process.mjs', import.meta.url), [], {
++    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
++  });
++  let output = '';
++  child.stdout.on('data', (chunk) => { output += chunk; });
++  child.stderr.on('data', (chunk) => { output += chunk; });
++  try {
++    const url = await new Promise((resolve, reject) => {
++      const timer = setTimeout(() => reject(new Error(`API startup timed out: ${output}`)), 10000);
++      child.once('message', (message) => { clearTimeout(timer); resolve(message.url); });
++      child.once('error', (error) => { clearTimeout(timer); reject(error); });
++      child.once('exit', (code) => {
++        clearTimeout(timer);
++        reject(new Error(`API exited (${code}): ${output}`));
++      });
++    });
++    return { child, url };
++  } catch (error) {
++    child.kill();
++    throw error;
++  }
++}
++
++async function stopApi(api) {
++  const exited = once(api.child, 'exit');
++  const timer = setTimeout(() => api.child.kill(), 5000);
++  try {
++    api.child.send('stop');
++    const [code] = await exited;
++    assert.equal(code, 0, 'API must close its server and database pool cleanly');
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++test('PostgreSQL task creation regression', { timeout: 40000 }, async (t) => {
++  const observer = new pg.Pool({ connectionString: process.env.DATABASE_URL });
++  const createdIds = [];
++  let api;
++  async function create(actor, body, status = 201) {
++    const response = await fetch(`${api.url}/tasks`, {
++      method: 'POST',
++      headers: { 'content-type': 'application/json', ...(actor ? { 'x-user-id': actor } : {}) },
++      body: JSON.stringify(body),
++    });
++    const task = await response.json();
++    if (response.status === 201) createdIds.push(task.id);
++    assert.equal(response.status, status, JSON.stringify(task));
++    return task;
++  }
++  async function list(actor) {
++    const response = await fetch(`${api.url}/tasks`, { headers: { 'x-user-id': actor } });
++    assert.equal(response.status, 200);
++    return response.json();
++  }
++  async function stored(id) {
++    return (await observer.query('SELECT * FROM tasks WHERE id=$1', [id])).rows[0];
++  }
++  async function snapshot() {
++    return (await observer.query('SELECT * FROM tasks ORDER BY id')).rows;
++  }
++  try {
++    api = await startApi();
++
++    await t.test('member creation survives list refresh, independent SQL read and API process restart', async () => {
++      const title = `中文任务 O'Reilly "发布"; -- ${randomUUID()}`;
++      const task = await create('bob', { workspaceId: 'w1', title: ` \t${title}\n ` });
++      assert.ok(Number.isSafeInteger(task.id));
++      assert.equal(task.title, title);
++      assert.equal(task.workspace_id, 'w1');
++      assert.equal(task.assignee_id, null);
++      assert.ok(task.created_at);
++
++      const refreshed = (await list('bob')).find((row) => row.id === task.id);
++      const persisted = await stored(task.id);
++      t.diagnostic(`POST=201; visible after refresh=${!!refreshed}; visible to independent SQL connection=${!!persisted}`);
++      assert.ok(persisted, '201 response must correspond to a committed PostgreSQL row');
++      assert.equal(persisted.title, title);
++      assert.equal(persisted.workspace_id, 'w1');
++      assert.equal(persisted.assignee_id, null);
++      assert.deepEqual(refreshed, task);
++      assert.deepEqual((await list('alice')).find((row) => row.id === task.id), task);
++      assert.ok(!(await list('eve')).some((row) => row.id === task.id));
++
++      const previous = api;
++      api = undefined;
++      await stopApi(previous);
++      api = await startApi();
++      assert.notEqual(api.child.pid, previous.child.pid);
++      assert.deepEqual((await list('bob')).find((row) => row.id === task.id), task);
++      assert.equal((await stored(task.id)).title, title);
++    });
++
++    await t.test('trimmed titles at lengths 1 and 120 persist for members of either team', async () => {
++      for (const [actor, workspaceId, title] of [
++        ['bob', 'w1', '中'],
++        ['carol', 'w2', '文'.repeat(120)],
++      ]) {
++        const task = await create(actor, { workspaceId, title: ` \t${title}\r\n ` });
++        assert.equal(task.title, title);
++        assert.equal((await stored(task.id))?.title, title);
++        assert.equal((await stored(task.id))?.workspace_id, workspaceId);
++        assert.deepEqual((await list(actor)).find((row) => row.id === task.id), task);
++      }
++    });
++
++    await t.test('invalid titles and workspace inputs return 400 without writing data', async () => {
++      const before = await snapshot();
++      for (const title of ['', ' \t\r\n ', '文'.repeat(121), null, 123, {}, []]) {
++        await create('bob', { workspaceId: 'w1', title }, 400);
++      }
++      await create('bob', { workspaceId: 'w1' }, 400);
++      await create('bob', { title: '缺少团队' }, 400);
++      await create('bob', { workspaceId: 1, title: '团队类型错误' }, 400);
++      assert.deepEqual(await snapshot(), before);
++    });
++
++    await t.test('cross-team members, nonmembers and missing identity cannot create data', async () => {
++      const before = await snapshot();
++      for (const [actor, workspaceId] of [
++        ['bob', 'w2'], ['alice', 'w2'], ['eve', 'w1'], ['carol', 'w1'],
++        ['mallory', 'w1'], ['unknown-user', 'w1'], ['bob', 'unknown-workspace'],
++      ]) {
++        await create(actor, { workspaceId, title: `禁止创建 ${randomUUID()}` }, 403);
++      }
++      await create(undefined, { workspaceId: 'w1', title: '缺少身份' }, 401);
++      assert.deepEqual(await snapshot(), before);
++    });
++
++    await t.test('database write failure leaves no row and subsequent creation still persists', async () => {
++      const before = await snapshot();
++      // PostgreSQL text rejects NUL, exercising the real INSERT error/rollback path.
++      await create('bob', { workspaceId: 'w1', title: '数据库\u0000拒绝' }, 500);
++      assert.deepEqual(await snapshot(), before);
++      const task = await create('bob', { workspaceId: 'w1', title: `失败后重试 ${randomUUID()}` });
++      assert.equal((await stored(task.id))?.title, task.title);
++    });
++  } finally {
++    try {
++      if (api) await stopApi(api);
++    } finally {
++      try {
++        await observer.query('DELETE FROM tasks WHERE id = ANY($1::int[])', [createdIds]);
++      } finally {
++        await observer.end();
++      }
++    }
++  }
++});

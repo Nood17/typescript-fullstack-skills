@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT_FILES = {"README.md", "AGENTS.md", ".gitignore", ".gitattributes", "skills.lock.json",
               "LICENSE", "THIRD_PARTY_NOTICES.md", "VERSION"}
-TREES = (".agents/skills", "docs", "scripts")
+TREES = (".agents/skills", "docs", "scripts", "evals")
 
 
 def bundle_files(root: Path) -> list[Path]:

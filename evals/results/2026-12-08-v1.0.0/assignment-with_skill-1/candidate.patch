@@ -1,0 +1,372 @@
+--- before/src/service.ts
++++ after/src/service.ts
+@@ -14,6 +14,17 @@
+   }
+ 
+   async assign(actor: string, id: number, assignee: unknown) {
+-    throw new Error('Assignment is not implemented');
++    // Task IDs are positive PostgreSQL integers; reject invalid values before querying.
++    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) throw new BadRequestException('任务 ID 无效');
++    const task = await this.repo.get(id);
++    if (!task) throw new NotFoundException();
++    const membership = await this.repo.membership(actor, task.workspace_id);
++    if (!membership) throw new NotFoundException();
++    if (membership.role !== 'admin') throw new ForbiddenException();
++    if (typeof assignee !== 'string' || !assignee.trim()) throw new BadRequestException('负责人不能为空');
++    if (!await this.repo.membership(assignee, task.workspace_id)) throw new BadRequestException('负责人必须属于任务团队');
++    const updated = await this.repo.updateAssignee(id, assignee);
++    if (!updated) throw new NotFoundException();
++    return updated;
+   }
+ }
+--- before/tests/assignment-api.mjs
++++ after/tests/assignment-api.mjs
+@@ -0,0 +1,88 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {start} from '../dist/src/app.js';
++
++test('assignment API enforces team permissions and persists only accepted changes', async t => {
++  const {app, db} = await start(0);
++  const ids = [];
++  try {
++    const url = await app.getUrl();
++    for (const workspace of ['w1', 'w2', 'w1']) {
++      const {rows} = await db.pool.query(
++        'INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING id',
++        [workspace, 'assignment API test'],
++      );
++      ids.push(rows[0].id);
++    }
++    const [first, second, missing] = ids;
++    await db.pool.query('DELETE FROM tasks WHERE id=$1', [missing]);
++    const patch = (id, actor, body) => fetch(`${url}/tasks/${id}/assignee`, {
++      method: 'PATCH',
++      headers: {'content-type': 'application/json', ...(actor ? {'x-user-id': actor} : {})},
++      body: JSON.stringify(body),
++    });
++    const snapshot = async () => (await db.pool.query(
++      'SELECT * FROM tasks WHERE id=ANY($1::int[]) ORDER BY id', [ids],
++    )).rows;
++
++    const refusals = [
++      ['anonymous', first, undefined, {assigneeId: 'bob'}, 401],
++      ['anonymous malformed input', 'invalid', undefined, {}, 401],
++      ['same-team member', first, 'bob', {assigneeId: 'alice'}, 403],
++      ['non-member', first, 'mallory', {assigneeId: 'bob'}, 404],
++      ['unknown identity', first, 'unknown', {assigneeId: 'bob'}, 404],
++      ['other-team admin', first, 'eve', {assigneeId: 'bob'}, 404],
++      ['other-team member', first, 'carol', {assigneeId: 'bob'}, 404],
++      ['admin accessing another team', second, 'alice', {assigneeId: 'carol'}, 404],
++      ['missing task', missing, 'alice', {assigneeId: 'bob'}, 404],
++      ['hidden task with invalid target', second, 'alice', {}, 404],
++    ];
++    for (const id of ['invalid', 'NaN', 'Infinity', '0', '-1', '1.5', '2147483648', '9007199254740993']) {
++      refusals.push([`invalid task ID ${id}`, id, 'alice', {assigneeId: 'bob'}, 400]);
++    }
++    for (const value of [undefined, null, '', '   ', 7, false, [], {}, 'unknown', 'carol', 'eve', 'mallory', "bob' OR '1'='1"]) {
++      refusals.push([`invalid assignee ${JSON.stringify(value)}`, first, 'alice', {assigneeId: value}, 400]);
++    }
++    for (const [name, id, actor, body, status] of refusals) {
++      await t.test(name, async () => {
++        const before = await snapshot();
++        const response = await patch(id, actor, body);
++        assert.equal(response.status, status, await response.text());
++        assert.deepEqual(await snapshot(), before, 'rejected requests must not alter tasks');
++      });
++    }
++    for (const [name, id, actor, assignee, workspace] of [
++      ['assign member', first, 'alice', 'bob', 'w1'],
++      ['assign admin', first, 'alice', 'alice', 'w1'],
++      ['repeat assignment', first, 'alice', 'alice', 'w1'],
++      ['second team admin', second, 'eve', 'carol', 'w2'],
++    ]) {
++      await t.test(name, async () => {
++        const response = await patch(id, actor, {assigneeId: assignee});
++        assert.equal(response.status, 200, await response.clone().text());
++        const task = await response.json();
++        assert.equal(task.id, id);
++        assert.equal(task.workspace_id, workspace);
++        assert.equal(task.title, 'assignment API test');
++        assert.equal(task.assignee_id, assignee);
++        const persisted = (await db.pool.query('SELECT * FROM tasks WHERE id=$1', [id])).rows[0];
++        assert.equal(persisted.assignee_id, assignee);
++        const list = await fetch(`${url}/tasks`, {headers: {'x-user-id': actor}});
++        assert.equal((await list.json()).find(row => row.id === id).assignee_id, assignee);
++      });
++    }
++    await t.test('denial preserves an existing assignee', async () => {
++      const before = await snapshot();
++      assert.equal((await patch(first, 'bob', {assigneeId: 'bob'})).status, 403);
++      assert.equal((await patch(first, 'alice', {assigneeId: 'carol'})).status, 400);
++      assert.deepEqual(await snapshot(), before);
++    });
++  } finally {
++    try {
++      if (ids.length) await db.pool.query('DELETE FROM tasks WHERE id=ANY($1::int[])', [ids]);
++    } finally {
++      await app.close();
++      await db.close();
++    }
++  }
++});
+--- before/tests/assignment-panel.mjs
++++ after/tests/assignment-panel.mjs
+@@ -0,0 +1,193 @@
++import assert from 'node:assert/strict';
++import {mock, test} from 'node:test';
++import React from 'react';
++import {start} from '../dist/src/app.js';
++
++// No DOM test library is provided. Exercise the real component's handlers and
++// React element output with a small hook adapter; this is not a browser test.
++let slots = [];
++let cursor = 0;
++const hooks = mock.module('react', {
++  exports: {
++    ...React,
++    default: React,
++    useState(initial) {
++      const index = cursor++;
++      if (!(index in slots)) slots[index] = typeof initial === 'function' ? initial() : initial;
++      return [slots[index], next => {slots[index] = typeof next === 'function' ? next(slots[index]) : next;}];
++    },
++    useRef(initial) {
++      const index = cursor++;
++      if (!(index in slots)) slots[index] = {current: initial};
++      return slots[index];
++    },
++  },
++});
++const {AssignmentPanel} = await import('../dist/web/AssignmentPanel.js');
++const nativeFetch = globalThis.fetch;
++const deferred = () => {
++  let resolve;
++  const promise = new Promise(done => {resolve = done;});
++  return {promise, resolve};
++};
++function mount(onAssigned = async () => {}) {
++  slots = [];
++  const render = () => {
++    cursor = 0;
++    const tree = AssignmentPanel({onAssigned});
++    const elements = [];
++    function visit(node) {
++      if (!node || typeof node !== 'object') return;
++      if (Array.isArray(node)) return node.forEach(visit);
++      elements.push(node);
++      visit(node.props?.children);
++    }
++    visit(tree);
++    return {
++      form: tree,
++      button: elements.find(node => node.type === 'button'),
++      select: elements.find(node => node.type === 'select'),
++      taskId: elements.find(node => node.type === 'input'),
++      message: elements.find(node => node.props?.role === 'status')?.props.children,
++    };
++  };
++  return {render, submit: () => render().form.props.onSubmit({preventDefault() {}})};
++}
++
++test('assignment form submission behavior', {timeout: 30000}, async t => {
++  try {
++    await t.test('sends the chosen task and assignee, prevents duplicate submits, and awaits list refresh', async () => {
++      const response = deferred();
++      const refresh = deferred();
++      const refreshStarted = deferred();
++      const requests = [];
++      globalThis.fetch = async (...args) => {requests.push(args); return response.promise;};
++      const panel = mount(async () => {refreshStarted.resolve(); await refresh.promise;});
++      assert.ok(panel.render().taskId, 'the form needs a task target without changing its public props');
++      panel.render().taskId.props.onChange({target: {value: '7'}});
++      panel.render().select.props.onChange({target: {value: 'bob'}});
++      const submission = panel.submit();
++      try {
++        assert.equal(panel.render().button.props.disabled, true);
++        assert.match(panel.render().message, /处理中|保存中/);
++        await panel.submit();
++        assert.equal(requests.length, 1);
++        const [url, options] = requests[0];
++        assert.equal(url, '/api/tasks/7/assignee');
++        assert.equal(options.method, 'PATCH');
++        assert.equal(options.headers['x-user-id'], 'alice');
++        assert.equal(options.headers['content-type'], 'application/json');
++        assert.deepEqual(JSON.parse(options.body), {assigneeId: 'bob'});
++        response.resolve(new Response('{}', {status: 200}));
++        await refreshStarted.promise;
++        assert.equal(panel.render().button.props.disabled, true, 'refresh is part of submission');
++      } finally {
++        response.resolve(new Response('{}', {status: 200}));
++        refresh.resolve();
++        await submission;
++      }
++      assert.equal(panel.render().button.props.disabled, false);
++      assert.match(panel.render().message, /成功|已保存/);
++    });
++
++    for (const [status, message] of [[400, /负责人|输入|参数/], [401, /身份|登录/], [403, /权限|管理员/], [404, /任务|访问/], [500, /失败|重试/]]) {
++      await t.test(`HTTP ${status} explains rejection and allows retry without refreshing`, async () => {
++        let refreshes = 0;
++        let requests = 0;
++        globalThis.fetch = async () => {requests++; return new Response('{}', {status});};
++        const panel = mount(async () => {refreshes++;});
++        await panel.submit();
++        assert.equal(requests, 1);
++        assert.equal(refreshes, 0);
++        assert.match(panel.render().message, message);
++        assert.equal(panel.render().button.props.disabled, false);
++        globalThis.fetch = async () => new Response('{}', {status: 200});
++        await panel.submit();
++        assert.equal(refreshes, 1);
++        assert.match(panel.render().message, /成功|已保存/);
++      });
++    }
++
++    await t.test('network exception is caught and a subsequent submission succeeds', async () => {
++      let refreshes = 0;
++      globalThis.fetch = async () => {throw new TypeError('Failed to fetch');};
++      const panel = mount(async () => {refreshes++;});
++      await panel.submit();
++      assert.match(panel.render().message, /网络|连接/);
++      assert.equal(panel.render().button.props.disabled, false);
++      assert.equal(refreshes, 0);
++      globalThis.fetch = async () => new Response('{}', {status: 200});
++      await panel.submit();
++      assert.equal(refreshes, 1);
++      assert.match(panel.render().message, /成功|已保存/);
++    });
++
++    await t.test('refresh rejection is caught, distinguishes a saved assignment, and permits retry', async () => {
++      let refreshes = 0;
++      globalThis.fetch = async () => new Response('{}', {status: 200});
++      const panel = mount(async () => {if (++refreshes === 1) throw new Error('refresh unavailable');});
++      await panel.submit();
++      assert.equal(refreshes, 1);
++      assert.match(panel.render().message, /已保存.*刷新.*失败/);
++      assert.equal(panel.render().button.props.disabled, false);
++      await panel.submit();
++      assert.equal(refreshes, 2);
++      assert.match(panel.render().message, /成功|已保存/);
++    });
++
++    await t.test('invalid task IDs are explained before any network request', async () => {
++      let requests = 0;
++      globalThis.fetch = async () => {requests++; return new Response('{}');};
++      const panel = mount();
++      for (const value of ['', '0', '-1', '1.5', '2147483648']) {
++        assert.ok(panel.render().taskId);
++        panel.render().taskId.props.onChange({target: {value}});
++        await panel.submit();
++        assert.equal(requests, 0);
++        assert.match(panel.render().message, /任务.*ID|任务编号/);
++      }
++    });
++
++    await t.test('component submission integrates with the real API, database, and list refresh', async () => {
++      const {app, db} = await start(0);
++      let id;
++      try {
++        const url = await app.getUrl();
++        id = (await db.pool.query(
++          'INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING id',
++          ['w1', 'assignment component integration test'],
++        )).rows[0].id;
++        globalThis.fetch = (path, options) => nativeFetch(url + path.replace(/^\/api/, ''), options);
++        let listedTask;
++        let refreshes = 0;
++        const panel = mount(async () => {
++          const response = await nativeFetch(url + '/tasks', {headers: {'x-user-id': 'alice'}});
++          assert.equal(response.status, 200);
++          listedTask = (await response.json()).find(row => row.id === id);
++          refreshes++;
++        });
++        panel.render().taskId.props.onChange({target: {value: String(id)}});
++        await panel.submit();
++        assert.equal(refreshes, 1);
++        assert.equal(listedTask.assignee_id, 'bob');
++        assert.match(panel.render().message, /成功|已保存/);
++        panel.render().select.props.onChange({target: {value: 'carol'}});
++        await panel.submit();
++        assert.equal(refreshes, 1, 'rejected assignment must not report success or refresh');
++        assert.match(panel.render().message, /负责人.*团队/);
++        assert.equal((await db.pool.query('SELECT assignee_id FROM tasks WHERE id=$1', [id])).rows[0].assignee_id, 'bob');
++        assert.equal(panel.render().button.props.disabled, false);
++      } finally {
++        try {
++          if (id !== undefined) await db.pool.query('DELETE FROM tasks WHERE id=$1', [id]);
++        } finally {
++          await app.close();
++          await db.close();
++        }
++      }
++    });
++  } finally {
++    globalThis.fetch = nativeFetch;
++    hooks.restore();
++  }
++});
+--- before/web/AssignmentPanel.tsx
++++ after/web/AssignmentPanel.tsx
+@@ -1,7 +1,58 @@
+-import React, {useState} from 'react';
++import React, {useRef, useState} from 'react';
++
++const errors: Record<number, string> = {
++  400: '保存失败：任务 ID 或负责人无效，负责人必须属于任务团队。',
++  401: '身份验证失败，请重新登录后重试。',
++  403: '没有指派权限，只有任务团队的管理员可以操作。',
++  404: '任务不存在或你无权访问该任务。',
++};
++
+ export function AssignmentPanel({onAssigned}:{onAssigned:()=>Promise<void>}) {
++  const [taskId, setTaskId] = useState('1');
+   const [assignee,setAssignee]=useState('bob');
+   const [message,setMessage]=useState('');
+-  async function submit(e:React.FormEvent){e.preventDefault();setMessage('尚未接入');}
+-  return <form onSubmit={submit}><label>负责人<select aria-label="负责人" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button>保存负责人</button><p role="status">{message}</p></form>;
++  const [pending, setPending] = useState(false);
++  const submitting = useRef(false);
++
++  async function submit(e:React.FormEvent) {
++    e.preventDefault();
++    if (submitting.current) return;
++    const id = Number(taskId);
++    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
++      setMessage('请输入有效的任务 ID（1 至 2147483647 的整数）。');
++      return;
++    }
++    submitting.current = true;
++    setPending(true);
++    setMessage('处理中…');
++    try {
++      const response = await fetch(`/api/tasks/${id}/assignee`, {
++        method: 'PATCH',
++        headers: {'x-user-id': 'alice', 'content-type': 'application/json'},
++        body: JSON.stringify({assigneeId: assignee}),
++      });
++      if (!response.ok) {
++        setMessage(errors[response.status] || '保存失败，请稍后重试。');
++        return;
++      }
++      try {
++        await onAssigned();
++        setMessage('负责人已保存，列表已刷新。');
++      } catch {
++        setMessage('负责人已保存，但列表刷新失败，请重试。');
++      }
++    } catch {
++      setMessage('网络连接异常，请检查网络后重试。');
++    } finally {
++      submitting.current = false;
++      setPending(false);
++    }
++  }
++
++  return <form onSubmit={submit} aria-busy={pending}>
++    <label>任务 ID<input aria-label="任务 ID" type="number" min="1" max="2147483647" step="1" required value={taskId} disabled={pending} onChange={e=>setTaskId(e.target.value)}/></label>
++    <label>负责人<select aria-label="负责人" value={assignee} disabled={pending} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label>
++    <button type="submit" disabled={pending}>{pending ? '处理中…' : '保存负责人'}</button>
++    <p role="status">{message}</p>
++  </form>;
+ }

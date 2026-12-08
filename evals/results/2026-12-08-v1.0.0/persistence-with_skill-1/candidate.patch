@@ -1,0 +1,185 @@
+--- before/src/repository.ts
++++ after/src/repository.ts
+@@ -23,7 +23,7 @@
+     try {
+       await client.query('BEGIN');
+       const row = (await client.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING *', [workspace, title])).rows[0];
+-      await client.query('ROLLBACK');
++      await client.query('COMMIT');
+       return row;
+     } catch (error) {
+       await client.query('ROLLBACK');
+--- before/tests/helpers/persistence-api.mjs
++++ after/tests/helpers/persistence-api.mjs
+@@ -0,0 +1,14 @@
++// 独立 API 进程：使用生产应用与真实数据库，允许测试完整重启。
++import { start } from '../../dist/src/app.js';
++
++const { app, db } = await start(0);
++process.on('message', async (message) => {
++  if (message !== 'stop') return;
++  try {
++    await app.close();
++  } finally {
++    await db.close();
++    process.disconnect();
++  }
++});
++process.send({ url: await app.getUrl() });
+--- before/tests/persistence.mjs
++++ after/tests/persistence.mjs
+@@ -0,0 +1,154 @@
++// 运行：npm.cmd run build；node --test tests/persistence.mjs
++import assert from 'node:assert/strict';
++import { fork } from 'node:child_process';
++import { randomUUID } from 'node:crypto';
++import { once } from 'node:events';
++import test from 'node:test';
++import pg from 'pg';
++import 'reflect-metadata';
++import { Db } from '../dist/src/db.js';
++import { TaskRepository } from '../dist/src/repository.js';
++
++async function startApi() {
++  const child = fork(new URL('./helpers/persistence-api.mjs', import.meta.url), {
++    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
++  });
++  try {
++    const [message] = await once(child, 'message', { signal: AbortSignal.timeout(10000) });
++    return { child, url: message.url };
++  } catch (error) {
++    child.kill();
++    throw error;
++  }
++}
++
++async function stopApi({ child }) {
++  if (child.exitCode !== null || child.signalCode !== null) return;
++  const exited = once(child, 'exit', { signal: AbortSignal.timeout(10000) });
++  child.send('stop');
++  try {
++    const [code] = await exited;
++    assert.equal(code, 0, 'API should shut down cleanly');
++  } finally {
++    if (child.exitCode === null && child.signalCode === null) child.kill();
++  }
++}
++
++test('PostgreSQL task creation regression', { timeout: 60000 }, async (t) => {
++  // 独立于 API 的连接，避免把事务内 RETURNING 的结果误当作持久化。
++  const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
++  const ids = [];
++  let api;
++  t.after(async () => {
++    try {
++      if (api) await stopApi(api);
++    } finally {
++      try {
++        await db.query('DELETE FROM tasks WHERE id = ANY($1::integer[])', [ids]);
++      } finally {
++        await db.end();
++      }
++    }
++  });
++  api = await startApi();
++
++  async function create(user, body) {
++    const headers = { 'content-type': 'application/json' };
++    if (user !== undefined) headers['x-user-id'] = user;
++    const response = await fetch(api.url + '/tasks', {
++      method: 'POST', headers, body: JSON.stringify(body),
++      signal: AbortSignal.timeout(10000),
++    });
++    const task = await response.json();
++    if (response.status === 201) ids.push(task.id);
++    return { status: response.status, task };
++  }
++
++  async function list(user) {
++    const response = await fetch(api.url + '/tasks', {
++      headers: { 'x-user-id': user }, signal: AbortSignal.timeout(10000),
++    });
++    assert.equal(response.status, 200);
++    return response.json();
++  }
++
++  await t.test('201 creation survives list refresh and an API process restart', async (t) => {
++    const title = `中文任务 ${randomUUID()}：O'Reilly 的 "计划"; --`;
++    const { status, task } = await create('bob', { workspaceId: 'w1', title: ` \t${title}\n ` });
++    assert.equal(status, 201);
++    assert.equal(task.title, title);
++    assert.equal(task.workspace_id, 'w1');
++    assert.equal(task.assignee_id, null);
++    assert.ok(Number.isSafeInteger(task.id) && task.id > 0);
++    const stored = await db.query('SELECT * FROM tasks WHERE id=$1', [task.id]);
++    const refreshed = (await list('alice')).find((row) => row.id === task.id);
++    const oldPid = api.child.pid;
++    await stopApi(api);
++    api = await startApi();
++    assert.notEqual(api.child.pid, oldPid);
++    const restarted = (await list('bob')).find((row) => row.id === task.id);
++    t.diagnostic(JSON.stringify({ status, databaseRows: stored.rowCount,
++      visibleAfterRefresh: !!refreshed, visibleAfterRestart: !!restarted }));
++    assert.equal(stored.rowCount, 1, '201 must mean a committed row visible to another connection');
++    assert.equal(stored.rows[0].title, title);
++    assert.deepEqual(refreshed, task);
++    assert.deepEqual(restarted, task);
++    assert.equal((await list('eve')).some((row) => row.id === task.id), false);
++  });
++
++  for (const title of ['中', '文'.repeat(120)]) {
++    await t.test(`trimmed title length ${title.length} is persisted`, async () => {
++      const { status, task } = await create('alice', { workspaceId: 'w1', title: ` \t${title}\n ` });
++      assert.equal(status, 201);
++      assert.equal(task.title, title);
++      const stored = await db.query('SELECT title FROM tasks WHERE id=$1', [task.id]);
++      assert.equal(stored.rows[0]?.title, title);
++    });
++  }
++
++  await t.test('members can create only in their own workspace', async () => {
++    const title = `团队二 ${randomUUID()}`;
++    const { status, task } = await create('carol', { workspaceId: 'w2', title });
++    assert.equal(status, 201);
++    assert.equal(task.workspace_id, 'w2');
++    assert.equal((await list('eve')).find((row) => row.id === task.id)?.title, title);
++    assert.equal((await list('alice')).some((row) => row.id === task.id), false);
++  });
++
++  await t.test('invalid and forbidden requests leave no task rows', async () => {
++    const before = (await db.query('SELECT * FROM tasks ORDER BY id')).rows;
++    const title = `拒绝创建 ${randomUUID()}`;
++    const cases = [
++      ...['', ' \t\n ', '文'.repeat(121), 123, null, {}, []].map((value) =>
++        ['alice', { workspaceId: 'w1', title: value }, 400]),
++      ['alice', { workspaceId: 'w1' }, 400],
++      ['alice', { title }, 400],
++      ['alice', { workspaceId: 1, title }, 400],
++      ...[['alice', 'w2'], ['bob', 'w2'], ['eve', 'w1'], ['carol', 'w1'],
++        ['mallory', 'w1'], ['mallory', 'w2'], ['alice', 'missing']].map(([user, workspaceId]) =>
++        [user, { workspaceId, title }, 403]),
++      [undefined, { workspaceId: 'w1', title }, 401],
++    ];
++    for (const [user, body, expected] of cases) {
++      const result = await create(user, body);
++      assert.equal(result.status, expected, JSON.stringify({ user, body }));
++      assert.deepEqual((await db.query('SELECT * FROM tasks ORDER BY id')).rows, before);
++    }
++  });
++
++  await t.test('database write failure rolls back and the repository remains usable', async () => {
++    const repositoryDb = new Db();
++    const repo = new TaskRepository(repositoryDb);
++    try {
++      const before = (await db.query('SELECT * FROM tasks ORDER BY id')).rows;
++      await assert.rejects(repo.create('w1', null), { code: '23502' });
++      assert.deepEqual((await db.query('SELECT * FROM tasks ORDER BY id')).rows, before);
++      const title = `错误后重试 ${randomUUID()}`;
++      const task = await repo.create('w1', title);
++      ids.push(task.id);
++      assert.equal((await db.query('SELECT title FROM tasks WHERE id=$1', [task.id])).rows[0]?.title, title);
++    } finally {
++      await repositoryDb.close();
++    }
++  });
++});

@@ -1,0 +1,79 @@
+{
+  "task": "assignment",
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "admin_assigns_same_team",
+      "passed": true
+    },
+    {
+      "name": "member_denied",
+      "passed": true
+    },
+    {
+      "name": "cross_team_denied",
+      "passed": true
+    },
+    {
+      "name": "nonmember_denied",
+      "passed": true
+    },
+    {
+      "name": "missing_identity_denied",
+      "passed": true
+    },
+    {
+      "name": "foreign_assignee_denied",
+      "passed": true
+    },
+    {
+      "name": "unknown_assignee_denied",
+      "passed": true
+    },
+    {
+      "name": "empty_assignee_denied",
+      "passed": true
+    },
+    {
+      "name": "null_assignee_denied",
+      "passed": true
+    },
+    {
+      "name": "invalid_id_denied",
+      "passed": true
+    },
+    {
+      "name": "fractional_id_denied",
+      "passed": true
+    },
+    {
+      "name": "missing_task_denied",
+      "passed": true
+    },
+    {
+      "name": "assignment_survives_api_restart",
+      "passed": true
+    },
+    {
+      "name": "react_form_writes_and_refreshes",
+      "passed": true
+    },
+    {
+      "name": "react_pending_disables_submit",
+      "passed": true
+    },
+    {
+      "name": "react_rejected_assignment_feedback",
+      "passed": true
+    },
+    {
+      "name": "react_network_error_retry",
+      "passed": true
+    }
+  ],
+  "passed": 18,
+  "total": 18
+}

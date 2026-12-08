@@ -1,0 +1,47 @@
+{
+  "task": "persistence",
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "create_response_and_database_commit",
+      "passed": true
+    },
+    {
+      "name": "new_task_in_fresh_list",
+      "passed": true
+    },
+    {
+      "name": "task_survives_api_restart",
+      "passed": true
+    },
+    {
+      "name": "unicode_and_quote_roundtrip",
+      "passed": true
+    },
+    {
+      "name": "blank_title",
+      "passed": true
+    },
+    {
+      "name": "long_title",
+      "passed": true
+    },
+    {
+      "name": "foreign_workspace",
+      "passed": true
+    },
+    {
+      "name": "failed_write_rolls_back_and_connection_recovers",
+      "passed": true
+    },
+    {
+      "name": "browser_create_reload_persists",
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}

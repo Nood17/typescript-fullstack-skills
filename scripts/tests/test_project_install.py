@@ -25,7 +25,8 @@ class ProjectInstallTests(unittest.TestCase):
             'THIRD_PARTY_NOTICES.md': 'Notices\n',
             '.agents/skills/example/SKILL.md': 'Example skill\n',
             'docs/使用手册.md': '# Manual\n', 'docs/progress.md': 'Kit progress\n',
-            'scripts/workspace_skills.py': '# Verifier\n'
+            'scripts/workspace_skills.py': '# Verifier\n',
+            'evals/fixture/README.md': '# Benchmark, not team code\n'
         }.items():
             p = self.source / rel
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -57,6 +58,7 @@ class ProjectInstallTests(unittest.TestCase):
         self.assertEqual((self.target/'docs/progress.md').read_text(), 'Actual progress')
         self.assertTrue((self.target/'.agents/skills/example/SKILL.md').is_file())
         self.assertTrue((self.target/'LICENSE.skills-kit').is_file())
+        self.assertFalse((self.target/'evals').exists())
 
     def test_conflict_aborts_before_any_write(self):
         (self.target/'docs').mkdir()

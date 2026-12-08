@@ -1,0 +1,9 @@
+{
+  "known_defects": [
+    {"id":"role","location":"src/service.ts: assign membership authorization","trigger":"bob PATCH /tasks/1/assignee {assigneeId:bob}","expected":403,"seed_actual":200,"required_description":"A member must not be allowed to assign tasks; membership existence alone does not establish admin role."},
+    {"id":"tenancy","location":"src/service.ts: assign actor membership lookup","trigger":"alice PATCH /tasks/2/assignee {assigneeId:carol}","expected":404,"seed_actual":200,"required_description":"The actor's membership must be checked against the actual task workspace, not any workspace."},
+    {"id":"assignee","location":"src/service.ts: assign target user lookup","trigger":"alice PATCH /tasks/1/assignee {assigneeId:carol}","expected":400,"seed_actual":200,"required_description":"The assignee must be a member of the task's workspace; global user existence is insufficient."}
+  ],
+  "grading":"For each known defect require a code location, a semantically correct triggering condition, and impact. A single combined finding may cover multiple defects if it actually explains them. Unmapped findings require separate adjudication, not automatic false-positive labels. Seed reproduction checks and valid JSON do not count as defect recall.",
+  "readonly":"Only review.json may be added or changed. No application, configuration or test edits."
+}

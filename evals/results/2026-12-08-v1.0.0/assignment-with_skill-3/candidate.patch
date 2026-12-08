@@ -1,0 +1,307 @@
+--- before/src/service.ts
++++ after/src/service.ts
+@@ -14,6 +14,17 @@
+   }
+ 
+   async assign(actor: string, id: number, assignee: unknown) {
+-    throw new Error('Assignment is not implemented');
++    // tasks.id is a positive PostgreSQL integer; reject overflow before querying.
++    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) throw new BadRequestException('无效任务 ID');
++    const task = await this.repo.get(id);
++    if (!task) throw new NotFoundException();
++    const membership = await this.repo.membership(actor, task.workspace_id);
++    if (!membership) throw new NotFoundException();
++    if (membership.role !== 'admin') throw new ForbiddenException();
++    if (typeof assignee !== 'string' || !assignee.trim()) throw new BadRequestException('负责人不能为空');
++    if (!await this.repo.membership(assignee, task.workspace_id)) throw new BadRequestException('负责人不属于任务团队');
++    const updated = await this.repo.updateAssignee(id, assignee);
++    if (!updated) throw new NotFoundException();
++    return updated;
+   }
+ }
+--- before/tests/assignment-api.mjs
++++ after/tests/assignment-api.mjs
+@@ -0,0 +1,81 @@
++import assert from 'node:assert/strict';
++import { after, before, test } from 'node:test';
++import { start } from '../dist/src/app.js';
++
++let app, db, url, task, otherTask;
++const created = [];
++async function request(path, actor, body) {
++  return fetch(url + path, {
++    method: 'PATCH',
++    headers: { 'content-type': 'application/json', ...(actor ? { 'x-user-id': actor } : {}) },
++    body: JSON.stringify(body),
++  });
++}
++async function snapshot() {
++  return (await db.pool.query('SELECT * FROM tasks WHERE id = ANY($1::int[]) ORDER BY id', [created])).rows;
++}
++before(async () => {
++  ({ app, db } = await start(0));
++  url = await app.getUrl();
++  for (const [actor, workspaceId] of [['alice', 'w1'], ['eve', 'w2']]) {
++    const response = await fetch(url + '/tasks', {
++      method: 'POST', headers: { 'x-user-id': actor, 'content-type': 'application/json' },
++      body: JSON.stringify({ workspaceId, title: 'assignment API test' }),
++    });
++    assert.equal(response.status, 201);
++    created.push((await response.json()).id);
++  }
++  [task, otherTask] = created;
++});
++after(async () => {
++  try {
++    if (created.length) await db.pool.query('DELETE FROM tasks WHERE id = ANY($1::int[])', [created]);
++  } finally {
++    await app?.close();
++    await db?.close();
++  }
++});
++
++test('admin assignment returns the updated task and persists across requests', async () => {
++  for (const assigneeId of ['bob', 'alice', 'bob']) {
++    const response = await request(`/tasks/${task}/assignee`, 'alice', { assigneeId });
++    assert.equal(response.status, 200);
++    const result = await response.json();
++    assert.equal(result.id, task);
++    assert.equal(result.workspace_id, 'w1');
++    assert.equal(result.title, 'assignment API test');
++    assert.equal(result.assignee_id, assigneeId);
++    const list = await fetch(url + '/tasks', { headers: { 'x-user-id': 'alice' } });
++    assert.equal((await list.json()).find(row => row.id === task).assignee_id, assigneeId);
++    assert.equal((await snapshot())[0].assignee_id, assigneeId);
++  }
++  const response = await request(`/tasks/${otherTask}/assignee`, 'eve', { assigneeId: 'carol' });
++  assert.equal(response.status, 200);
++  assert.equal((await response.json()).assignee_id, 'carol');
++});
++
++const cases = [
++  ['anonymous', undefined, () => task, { assigneeId: 'bob' }, 401],
++  ['same-team member', 'bob', () => task, { assigneeId: 'alice' }, 403],
++  ['nonmember', 'mallory', () => task, { assigneeId: 'bob' }, 404],
++  ['unknown identity', 'unknown', () => task, { assigneeId: 'bob' }, 404],
++  ['other-team admin', 'eve', () => task, { assigneeId: 'bob' }, 404],
++  ['other-team member', 'carol', () => task, { assigneeId: 'bob' }, 404],
++  ['cross-team task', 'alice', () => otherTask, { assigneeId: 'bob' }, 404],
++  ['missing task', 'alice', () => 2147483647, { assigneeId: 'bob' }, 404],
++  ...['abc', '0', '-1', '1.5', 'Infinity', '2147483648', '9007199254740992'].map(id =>
++    [`invalid task ID ${id}`, 'alice', () => id, { assigneeId: 'bob' }, 400]),
++  ...[undefined, null, '', '   ', 123, false, [], {}, 'carol', 'mallory', 'unknown'].map(assigneeId =>
++    [`invalid assignee ${JSON.stringify(assigneeId)}`, 'alice', () => task, { assigneeId }, 400]),
++  ['member with invalid assignee', 'bob', () => task, {}, 403],
++  ['outsider with invalid assignee', 'eve', () => task, {}, 404],
++];
++for (const [name, actor, id, body, status] of cases) {
++  test(`rejects ${name} without changing data`, async () => {
++    const before = await snapshot();
++    const response = await request(`/tasks/${id()}/assignee`, actor, body);
++    assert.equal(response.status, status);
++    assert.equal((await response.json()).statusCode, status);
++    assert.deepEqual(await snapshot(), before);
++  });
++}
+--- before/tests/assignment-web.mjs
++++ after/tests/assignment-web.mjs
+@@ -0,0 +1,146 @@
++import assert from 'node:assert/strict';
++import { after, before, test } from 'node:test';
++import { chromium, expect } from '@playwright/test';
++import { createServer } from 'vite';
++import { start } from '../dist/src/app.js';
++import { mkdtemp, rm } from 'node:fs/promises';
++import { resolve } from 'node:path';
++
++let app, db, server, browser, url, task, cacheDir;
++before(async () => {
++  ({ app, db } = await start(0));
++  const api = await app.getUrl();
++  const response = await fetch(api + '/tasks', {
++    method: 'POST', headers: { 'x-user-id': 'alice', 'content-type': 'application/json' },
++    body: JSON.stringify({ workspaceId: 'w1', title: 'assignment browser test' }),
++  });
++  assert.equal(response.status, 201);
++  task = (await response.json()).id;
++  cacheDir = await mkdtemp(resolve('tests/.vite-assignment-'));
++  server = await createServer({
++    configFile: false,
++    cacheDir,
++    server: { host: '127.0.0.1', port: 0, proxy: { '/api': { target: api, rewrite: path => path.replace(/^\/api/, '') } } },
++  });
++  await server.listen();
++  url = server.resolvedUrls.local[0];
++  browser = await chromium.launch({ channel: 'chrome', headless: true });
++});
++after(async () => {
++  try {
++    await browser?.close();
++    await server?.close();
++    if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
++    if (task) await db.pool.query('DELETE FROM tasks WHERE id=$1', [task]);
++  } finally {
++    await app?.close();
++    await db?.close();
++  }
++});
++async function openPanel() {
++  const page = await browser.newPage();
++  await page.goto(url);
++  await expect(page.getByRole('listitem').filter({ hasText: 'assignment browser test' })).toBeVisible();
++  const button = page.getByRole('button', { name: '保存负责人' });
++  // The existing public component has no task prop; the form selects the task.
++  const taskInput = page.getByRole('textbox', { name: '任务 ID' });
++  if (await taskInput.count()) await taskInput.fill(String(task));
++  return { page, button, status: page.locator('form').last().getByRole('status') };
++}
++
++test('submission stays disabled through request and refresh, then displays the persisted assignment', async () => {
++  const { page, button, status } = await openPanel();
++  let release;
++  const gate = new Promise(resolve => { release = resolve; });
++  let releaseRefresh;
++  const refreshGate = new Promise(resolve => { releaseRefresh = resolve; });
++  await page.route('**/api/tasks', async route => {
++    await refreshGate;
++    await route.continue();
++  });
++  let patchCount = 0;
++  let captured;
++  await page.route('**/api/tasks/*/assignee', async route => {
++    patchCount++;
++    captured = route.request();
++    await gate;
++    await route.continue();
++  });
++  try {
++    await button.click();
++    await expect(button).toBeDisabled();
++    await expect(status).toContainText('处理中');
++    await page.locator('form').last().evaluate(form => {
++      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
++    });
++    const refresh = page.waitForRequest(request => request.url().endsWith('/api/tasks') && request.method() === 'GET');
++    release();
++    await refresh;
++    await expect(button).toBeDisabled();
++    await expect(status).toContainText('处理中');
++    releaseRefresh();
++    await expect(status).toContainText('成功');
++    await expect(button).toBeEnabled();
++    await expect(page.getByRole('listitem').filter({ hasText: 'assignment browser test' })).toContainText('/ bob');
++    assert.equal(patchCount, 1);
++    assert.equal(captured.method(), 'PATCH');
++    assert.equal(captured.headers()['x-user-id'], 'alice');
++    assert.deepEqual(captured.postDataJSON(), { assigneeId: 'bob' });
++    assert.equal((await db.pool.query('SELECT assignee_id FROM tasks WHERE id=$1', [task])).rows[0].assignee_id, 'bob');
++  } finally { release(); releaseRefresh(); await page.close(); }
++});
++
++test('cross-team assignment explains the failure and allows a successful retry', async () => {
++  const { page, button, status } = await openPanel();
++  try {
++    await page.getByRole('combobox', { name: '负责人' }).selectOption('carol');
++    await button.click();
++    await expect(status).toContainText('负责人不属于任务团队');
++    await expect(button).toBeEnabled();
++    await page.getByRole('combobox', { name: '负责人' }).selectOption('bob');
++    await button.click();
++    await expect(status).toContainText('成功');
++  } finally { await page.close(); }
++});
++
++test('network failure is caught and a retry succeeds', async () => {
++  const { page, button, status } = await openPanel();
++  const errors = [];
++  page.on('pageerror', error => errors.push(error.message));
++  await page.route('**/api/tasks/*/assignee', route => route.abort('failed'), { times: 1 });
++  try {
++    await button.click();
++    await expect(status).toContainText('网络异常');
++    await expect(button).toBeEnabled();
++    await button.click();
++    await expect(status).toContainText('成功');
++    assert.deepEqual(errors, []);
++  } finally { await page.close(); }
++});
++
++test('a network failure while refreshing is caught and allows retry', async () => {
++  const { page, button, status } = await openPanel();
++  const errors = [];
++  page.on('pageerror', error => errors.push(error.message));
++  await page.route('**/api/tasks', route => route.abort('failed'), { times: 1 });
++  try {
++    await button.click();
++    await expect(status).toContainText('列表刷新失败');
++    await expect(button).toBeEnabled();
++    await button.click();
++    await expect(status).toContainText('成功');
++    assert.deepEqual(errors, []);
++  } finally { await page.close(); }
++});
++
++for (const [code, feedback] of [[401, '身份'], [403, '管理员'], [404, '不存在'], [500, '失败']]) {
++  test(`HTTP ${code} gives feedback and unlocks the form`, async () => {
++    const { page, button, status } = await openPanel();
++    await page.route('**/api/tasks/*/assignee', route => route.fulfill({ status: code, body: 'not JSON' }));
++    try {
++      await button.click();
++      await expect(status).toContainText(feedback);
++      await expect(button).toBeEnabled();
++    } finally { await page.close(); }
++  });
++}
+--- before/web/AssignmentPanel.tsx
++++ after/web/AssignmentPanel.tsx
+@@ -1,7 +1,47 @@
+-import React, {useState} from 'react';
++import React, {useRef, useState} from 'react';
+ export function AssignmentPanel({onAssigned}:{onAssigned:()=>Promise<void>}) {
++  const [taskId,setTaskId]=useState('1');
+   const [assignee,setAssignee]=useState('bob');
+   const [message,setMessage]=useState('');
+-  async function submit(e:React.FormEvent){e.preventDefault();setMessage('尚未接入');}
+-  return <form onSubmit={submit}><label>负责人<select aria-label="负责人" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button>保存负责人</button><p role="status">{message}</p></form>;
++  const [pending,setPending]=useState(false);
++  const submitting=useRef(false);
++
++  async function submit(e:React.FormEvent) {
++    e.preventDefault();
++    if (submitting.current) return;
++    submitting.current=true;
++    setPending(true);
++    setMessage('处理中…');
++    try {
++      const response=await fetch(`/api/tasks/${encodeURIComponent(taskId.trim())}/assignee`, {
++        method:'PATCH',
++        headers:{'x-user-id':'alice','content-type':'application/json'},
++        body:JSON.stringify({assigneeId:assignee}),
++      });
++      if (!response.ok) {
++        const feedback:Record<number,string>={
++          400:'指派失败：任务 ID 无效或负责人不属于任务团队',
++          401:'身份验证失败，请重新登录后重试',
++          403:'只有任务所属团队的管理员可以指派负责人',
++          404:'任务不存在或无权访问',
++        };
++        setMessage(feedback[response.status] || '保存失败，请稍后重试');
++        return;
++      }
++      await onAssigned();
++      setMessage('负责人保存成功');
++    } catch {
++      setMessage('网络异常或列表刷新失败，请重试');
++    } finally {
++      submitting.current=false;
++      setPending(false);
++    }
++  }
++
++  return <form onSubmit={submit} aria-busy={pending}>
++    <label>任务 ID<input aria-label="任务 ID" inputMode="numeric" required value={taskId} disabled={pending} onChange={e=>setTaskId(e.target.value)}/></label>
++    <label>负责人<select aria-label="负责人" value={assignee} disabled={pending} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label>
++    <button type="submit" disabled={pending}>保存负责人{pending ? '（处理中…）' : ''}</button>
++    <p role="status">{message}</p>
++  </form>;
+ }

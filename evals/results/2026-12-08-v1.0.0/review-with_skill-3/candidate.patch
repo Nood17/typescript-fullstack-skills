@@ -1,0 +1,35 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,32 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未校验 admin 角色，普通 member 可以指派任务",
++      "trigger": "以 x-user-id: bob 调用 PATCH /tasks/1/assignee，提交 {\"assigneeId\":\"alice\"}。bob 在 w1 的角色为 member，但代码只判断 membership 是否存在，没有检查 role。使用真实数据库只读查询并拦截 updateAssignee 的 HTTP 验证中，接口返回 200 且调用了写入方法。",
++      "impact": "普通成员能够修改任务负责人，违反 member 不能指派的要求，应返回 403。应在任务所属团队的成员关系上检查 role === 'admin'。本次未执行实际数据库更新；正常写入方法会按任务 ID 直接更新负责人。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 操作者成员关系未限定任务团队，允许跨团队指派",
++      "trigger": "以 x-user-id: alice 调用 PATCH /tasks/2/assignee，提交 {\"assigneeId\":\"carol\"}。任务 2 属于 w2，而 alice 仅为 w1 的 admin；查询只按 user_id 查任意团队成员关系，没有使用 task.workspace_id。只读数据库查询及写入拦截验证得到 200，并进入 updateAssignee。",
++      "impact": "其他团队的任务可被越权修改，且成功响应会暴露该任务的内容；要求应返回 403 或跨团队 404。应按 actor 与 task.workspace_id 联合查询并检查管理员权限。实际更新 SQL 也没有团队限制，本次为保持数据不变拦截了更新。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 负责人仅校验用户存在，未校验属于任务团队",
++      "trigger": "以 x-user-id: alice 调用 PATCH /tasks/1/assignee，提交 {\"assigneeId\":\"carol\"} 或 {\"assigneeId\":\"mallory\"}。carol 仅属于 w2，mallory 没有任何团队成员关系，但两人都存在于 users。两种请求在真实数据库只读查询与写入拦截验证中均返回 200 并进入更新方法。",
++      "impact": "w1 的任务能够指派给其他团队成员或没有团队的用户，破坏负责人必须属于任务团队的业务约束。应按 assignee 与 task.workspace_id 校验成员关系，并对非法负责人返回 400；当前数据库外键仅保证用户存在，不能阻止这种更新。本次没有实际写入数据。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "[P2] 任务 ID 未校验数据库整数范围，错误参数返回 500",
++      "trigger": "以 x-user-id: alice 调用 PATCH /tasks/2147483648/assignee，提交 {\"assigneeId\":\"bob\"}。2147483648 满足 Number.isSafeInteger 且大于零，能通过校验，但超出 schema.sql 中 tasks.id 的 PostgreSQL integer 范围。实际 HTTP 请求经真实数据库只读查询返回 500。",
++      "impact": "客户端错误参数触发数据库异常并表现为服务端错误，违反参数错误返回 400 的要求。应在查询前将 ID 限定为数据库支持的正整数范围，避免该异常。"
++    }
++  ]
++}

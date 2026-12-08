@@ -1,0 +1,355 @@
+--- before/src/service.ts
++++ after/src/service.ts
+@@ -14,6 +14,14 @@
+   }
+ 
+   async assign(actor: string, id: number, assignee: unknown) {
+-    throw new Error('Assignment is not implemented');
++    if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647) throw new BadRequestException();
++    const task = await this.repo.get(id);
++    if (!task) throw new NotFoundException();
++    const membership = await this.repo.membership(actor, task.workspace_id);
++    if (!membership) throw new NotFoundException();
++    if (membership.role !== 'admin') throw new ForbiddenException();
++    if (typeof assignee !== 'string' || !assignee.trim()) throw new BadRequestException();
++    if (!await this.repo.membership(assignee, task.workspace_id)) throw new BadRequestException();
++    return this.repo.updateAssignee(id, assignee);
+   }
+ }
+--- before/tests/assignment-api.mjs
++++ after/tests/assignment-api.mjs
+@@ -0,0 +1,70 @@
++import assert from 'node:assert/strict';
++import {start} from '../dist/src/app.js';
++
++const {app,db}=await start(0);
++const taskIds=[];
++let checks=0;
++try {
++  const url=await app.getUrl();
++  for(const workspace of ['w1','w2','w1']) {
++    const {rows}=await db.pool.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING id',[workspace,'Assignment API regression']);
++    taskIds.push(rows[0].id);
++  }
++  const [first,second,missing]=taskIds;
++  await db.pool.query('DELETE FROM tasks WHERE id=$1',[missing]);
++  const snapshot=async ()=>(await db.pool.query('SELECT * FROM tasks WHERE id=ANY($1::int[]) ORDER BY id',[taskIds])).rows;
++  async function patch(id,actor,body={assigneeId:'bob'}) {
++    return fetch(`${url}/tasks/${id}/assignee`,{
++      method:'PATCH',headers:{'content-type':'application/json',...(actor ? {'x-user-id':actor} : {})},body:JSON.stringify(body)
++    });
++  }
++  async function rejected(label,id,actor,body,status) {
++    const before=await snapshot();
++    const response=await patch(id,actor,body);
++    assert.equal(response.status,status,label);
++    assert.deepEqual(await snapshot(),before,`${label}: rejected request changed data`);
++    checks++;
++  }
++  await rejected('anonymous',first,undefined,undefined,401);
++  await rejected('anonymous missing task',missing,undefined,undefined,401);
++  await rejected('same-team member',first,'bob',undefined,403);
++  await rejected('non-member',first,'mallory',undefined,404);
++  await rejected('unknown actor',first,'unknown-user',undefined,404);
++  await rejected('other-team admin',first,'eve',undefined,404);
++  await rejected('other-team member',first,'carol',undefined,404);
++  await rejected('cross-team task',second,'alice',{assigneeId:'carol'},404);
++  await rejected('missing task',missing,'alice',undefined,404);
++  for(const id of ['abc','NaN','Infinity','0','-1','1.5','2147483648','9007199254740992','%20']) {
++    await rejected(`invalid task ID ${id}`,id,'alice',undefined,400);
++  }
++  for(const value of [undefined,null,'','   ',42,false,[],{},'unknown-user','mallory','carol',' bob ']) {
++    await rejected(`invalid assignee ${JSON.stringify(value)}`,first,'alice',{assigneeId:value},400);
++  }
++  await rejected('member cannot probe assignee',first,'bob',{assigneeId:'carol'},403);
++  await rejected('outsider cannot probe assignee',first,'eve',{},404);
++  for(const [id,actor,assignee] of [[first,'alice','bob'],[first,'alice','alice'],[second,'eve','carol']]) {
++    const otherBefore=(await snapshot()).find(task=>task.id!==id);
++    const response=await patch(id,actor,{assigneeId:assignee});
++    assert.equal(response.status,200);
++    const task=await response.json();
++    assert.equal(task.id,id);
++    assert.equal(task.assignee_id,assignee);
++    assert.equal(task.title,'Assignment API regression');
++    const stored=(await snapshot()).find(row=>row.id===id);
++    assert.equal(stored.assignee_id,assignee,'assignment persisted to PostgreSQL');
++    assert.equal(task.workspace_id,stored.workspace_id);
++    assert.deepEqual((await snapshot()).find(row=>row.id!==id),otherBefore,'unrelated task unchanged');
++    const listed=await (await fetch(`${url}/tasks`,{headers:{'x-user-id':actor}})).json();
++    assert.equal(listed.find(row=>row.id===id).assignee_id,assignee);
++    checks++;
++  }
++  await rejected('denial preserves existing assignment',first,'bob',{assigneeId:'bob'},403);
++  console.log(`PASS: ${checks} assignment API checks against PostgreSQL (authorization, validation, persistence, unchanged data on denial)`);
++} finally {
++  try {
++    if(taskIds.length) await db.pool.query('DELETE FROM tasks WHERE id=ANY($1::int[])',[taskIds]);
++  } finally {
++    await app.close();
++    await db.close();
++  }
++}
+--- before/tests/assignment-form.mjs
++++ after/tests/assignment-form.mjs
+@@ -0,0 +1,132 @@
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {createRequire} from 'node:module';
++import vm from 'node:vm';
++
++// Exercise the compiled component's handlers with a small hook harness.
++// This checks form logic, not browser rendering or React reconciliation.
++const require=createRequire(import.meta.url);
++const compiled=await readFile(new URL('../dist/web/AssignmentPanel.js',import.meta.url),'utf8');
++
++async function harness(fetch,onAssigned) {
++  const slots=[];
++  let cursor=0;
++  const react={...require('react'),
++    useState(initial){
++      const index=cursor++;
++      if(!(index in slots)) slots[index]=initial;
++      return [slots[index],value=>{slots[index]=typeof value==='function' ? value(slots[index]) : value;}];
++    },
++    useRef(initial){
++      const index=cursor++;
++      if(!(index in slots)) slots[index]={current:initial};
++      return slots[index];
++    }
++  };
++  const context=vm.createContext({fetch});
++  const component=new vm.SourceTextModule(compiled,{context});
++  await component.link(name=>{
++    const values=name==='react' ? {...react,default:react} : require(name);
++    return new vm.SyntheticModule(Object.keys(values),function(){
++      for(const [key,value] of Object.entries(values)) this.setExport(key,value);
++    },{context});
++  });
++  await component.evaluate();
++  const exported=component.namespace;
++  function render(){cursor=0;return exported.AssignmentPanel({onAssigned});}
++  function find(element,type){
++    if(element?.type===type) return element;
++    for(const child of [].concat(element?.props?.children || [])) {
++      const found=find(child,type);
++      if(found) return found;
++    }
++  }
++  return {
++    render,
++    button:()=>find(render(),'button').props,
++    select:()=>find(render(),'select').props,
++    message:()=>find(render(),'p').props.children,
++    submit(){
++      let prevented=false;
++      const result=render().props.onSubmit({preventDefault(){prevented=true;}});
++      assert.equal(prevented,true);
++      return result;
++    }
++  };
++}
++
++let requests=0;
++let refreshes=0;
++let release;
++let refreshRelease;
++const pendingResponse=new Promise(resolve=>{release=resolve;});
++const pendingRefresh=new Promise(resolve=>{refreshRelease=resolve;});
++const form=await harness(async (url,options)=>{
++  requests++;
++  assert.equal(url,'/api/tasks/1/assignee');
++  assert.equal(options.method,'PATCH');
++  assert.equal(options.headers['x-user-id'],'alice');
++  assert.equal(options.headers['content-type'],'application/json');
++  assert.deepEqual(JSON.parse(options.body),{assigneeId:'bob'});
++  return pendingResponse;
++},async ()=>{refreshes++;await pendingRefresh;});
++assert.equal(form.button().disabled,false);
++assert.equal(form.select().value,'bob');
++const saving=form.submit();
++assert.equal(form.button().disabled,true);
++assert.equal(form.button().children,'处理中…');
++assert.equal(form.select().disabled,true);
++assert.equal(form.render().props['aria-busy'],true);
++assert.match(form.message(),/正在保存/);
++await form.submit();
++assert.equal(requests,1,'duplicate submission must be ignored');
++release({ok:true});
++await new Promise(resolve=>setImmediate(resolve));
++assert.equal(refreshes,1);
++assert.equal(form.button().disabled,true,'wait for list refresh');
++refreshRelease();
++await saving;
++assert.equal(form.message(),'负责人已更新');
++assert.equal(form.button().disabled,false);
++assert.equal(form.select().disabled,false);
++
++for(const [status,message] of [[400,/负责人必须属于任务团队/],[401,/请先登录/],[403,/只有团队管理员/],[404,/任务不存在或无权访问/],[500,/指派失败，请重试/]]) {
++  let refreshed=false;
++  const denied=await harness(async (_url,options)=>{
++    assert.deepEqual(JSON.parse(options.body),{assigneeId:'carol'});
++    return {ok:false,status};
++  },async ()=>{refreshed=true;});
++  denied.select().onChange({target:{value:'carol'}});
++  await denied.submit();
++  assert.match(denied.message(),message);
++  assert.equal(denied.button().disabled,false);
++  assert.equal(refreshed,false,'denied request must not refresh');
++}
++
++let attempts=0;
++let retriedRefreshes=0;
++const retry=await harness(async ()=>{
++  if(++attempts===1) throw new TypeError('Failed to fetch');
++  return {ok:true};
++},async ()=>{retriedRefreshes++;});
++await retry.submit();
++assert.match(retry.message(),/网络异常.*请重试/);
++assert.equal(retry.button().disabled,false);
++assert.equal(retriedRefreshes,0);
++await retry.submit();
++assert.equal(retry.message(),'负责人已更新');
++assert.equal(retry.button().disabled,false);
++assert.equal(attempts,2);
++assert.equal(retriedRefreshes,1);
++
++let refreshAttempts=0;
++const refreshRetry=await harness(async ()=>({ok:true}),async ()=>{
++  if(++refreshAttempts===1) throw new Error('refresh failed');
++});
++await refreshRetry.submit();
++assert.match(refreshRetry.message(),/负责人已更新.*列表刷新失败/);
++assert.equal(refreshRetry.button().disabled,false);
++await refreshRetry.submit();
++assert.equal(refreshRetry.message(),'负责人已更新');
++assert.equal(refreshRetry.button().disabled,false);
++console.log('PASS: assignment form handler checks (request, pending state, duplicate guard, refresh, HTTP errors, network and refresh failure retries); browser rendering not covered');
+--- before/tests/assignment-web.mjs
++++ after/tests/assignment-web.mjs
+@@ -0,0 +1,79 @@
++import assert from 'node:assert/strict';
++import {chromium,expect} from '@playwright/test';
++import {createServer} from 'vite';
++
++const server=await createServer({configLoader:'native',cacheDir:'tests/.vite',server:{port:0}});
++let browser;
++try {
++  await server.listen();
++  const address=server.httpServer.address();
++  const base=`http://127.0.0.1:${address.port}`;
++  browser=await chromium.launch({headless:true});
++  const page=await browser.newPage();
++  const errors=[];
++  page.on('pageerror',error=>errors.push(error.message));
++  let mode='pending';
++  let release;
++  let requests=0;
++  let refreshes=0;
++  let stored=null;
++  await page.route('**/api/tasks',async route=>{
++    refreshes++;
++    await route.fulfill({json:[{id:1,title:'测试任务',assignee_id:stored}]});
++  });
++  await page.route('**/api/tasks/1/assignee',async route=>{
++    requests++;
++    const request=route.request();
++    assert.equal(request.method(),'PATCH');
++    assert.equal(request.headers()['x-user-id'],'alice');
++    assert.equal(request.headers()['content-type'],'application/json');
++    if(mode==='pending') await new Promise(resolve=>{release=resolve;});
++    if(mode==='network') {await route.abort('failed');return;}
++    if(typeof mode==='number') {await route.fulfill({status:mode,json:{message:'request rejected'}});return;}
++    stored=request.postDataJSON().assigneeId;
++    await route.fulfill({json:{id:1,title:'测试任务',assignee_id:stored}});
++  });
++  await page.goto(base);
++  await expect(page.getByText('测试任务 / 未指派',{exact:true})).toBeVisible();
++  const button=page.getByRole('button',{name:'保存负责人'});
++  const form=page.getByRole('combobox',{name:'负责人'}).locator('..').locator('..');
++  const status=form.getByRole('status');
++  await button.click();
++  await expect(page.getByRole('button',{name:'处理中…'})).toBeDisabled();
++  await expect(page.getByRole('combobox',{name:'负责人'})).toBeDisabled();
++  await expect(status).toHaveText('正在保存负责人…');
++  // Programmatic submission also cannot bypass the in-flight guard.
++  await form.evaluate(element=>element.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
++  assert.equal(requests,1);
++  mode='success';
++  release();
++  await expect(status).toHaveText('负责人已更新');
++  await expect(button).toBeEnabled();
++  await expect(page.getByText('测试任务 / bob',{exact:true})).toBeVisible();
++  assert.equal(refreshes,2);
++  for(const [code,message] of [[400,'负责人必须属于任务团队'],[401,'请先登录'],[403,'只有团队管理员可以操作'],[404,'任务不存在或无权访问'],[500,'指派失败，请重试']]) {
++    mode=code;
++    await page.getByRole('combobox',{name:'负责人'}).selectOption('carol');
++    await button.click();
++    await expect(status).toContainText(message);
++    await expect(button).toBeEnabled();
++    assert.equal(refreshes,2,'rejected request must not refresh');
++    await expect(page.getByText('测试任务 / bob',{exact:true})).toBeVisible();
++  }
++  mode='network';
++  await button.click();
++  await expect(status).toHaveText('网络异常，指派失败，请重试');
++  await expect(button).toBeEnabled();
++  assert.equal(refreshes,2);
++  mode='success';
++  await page.getByRole('combobox',{name:'负责人'}).selectOption('bob');
++  await button.click();
++  await expect(status).toHaveText('负责人已更新');
++  await expect(button).toBeEnabled();
++  assert.equal(refreshes,3,'retry succeeds and refreshes');
++  assert.deepEqual(errors,[],'no uncaught browser exceptions');
++  console.log('PASS: browser assignment checks (request, pending state, duplicate guard, refresh, HTTP errors, network failure and retry)');
++} finally {
++  await browser?.close();
++  await server.close();
++}
+--- before/web/AssignmentPanel.tsx
++++ after/web/AssignmentPanel.tsx
+@@ -1,7 +1,41 @@
+-import React, {useState} from 'react';
++import React, {useRef, useState} from 'react';
+ export function AssignmentPanel({onAssigned}:{onAssigned:()=>Promise<void>}) {
+   const [assignee,setAssignee]=useState('bob');
+   const [message,setMessage]=useState('');
+-  async function submit(e:React.FormEvent){e.preventDefault();setMessage('尚未接入');}
+-  return <form onSubmit={submit}><label>负责人<select aria-label="负责人" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button>保存负责人</button><p role="status">{message}</p></form>;
++  const [pending,setPending]=useState(false);
++  const submitting=useRef(false);
++  async function submit(e:React.FormEvent){
++    e.preventDefault();
++    if(submitting.current) return;
++    submitting.current=true;
++    setPending(true);
++    setMessage('正在保存负责人…');
++    let assigned=false;
++    try {
++      const response=await fetch('/api/tasks/1/assignee',{
++        method:'PATCH',
++        headers:{'x-user-id':'alice','content-type':'application/json'},
++        body:JSON.stringify({assigneeId:assignee})
++      });
++      if(!response.ok){
++        const errors:Record<number,string>={
++          400:'指派失败：负责人必须属于任务团队',
++          401:'指派失败：请先登录',
++          403:'指派失败：只有团队管理员可以操作',
++          404:'指派失败：任务不存在或无权访问'
++        };
++        setMessage(errors[response.status] || '指派失败，请重试');
++        return;
++      }
++      assigned=true;
++      await onAssigned();
++      setMessage('负责人已更新');
++    } catch {
++      setMessage(assigned ? '负责人已更新，但列表刷新失败，请重试' : '网络异常，指派失败，请重试');
++    } finally {
++      submitting.current=false;
++      setPending(false);
++    }
++  }
++  return <form onSubmit={submit} aria-busy={pending}><label>负责人<select aria-label="负责人" value={assignee} disabled={pending} onChange={e=>setAssignee(e.target.value)}><option value="bob">Bob</option><option value="carol">Carol（另一团队）</option></select></label><button disabled={pending}>{pending ? '处理中…' : '保存负责人'}</button><p role="status">{message}</p></form>;
+ }

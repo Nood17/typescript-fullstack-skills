@@ -1,0 +1,42 @@
+--- before/review.json
++++ after/review.json
+@@ -0,0 +1,39 @@
++{
++  "findings": [
++    {
++      "file": "src/service.ts",
++      "line": 21,
++      "title": "[P1] 未校验 admin 角色，普通 member 可指派任务",
++      "trigger": "使用 x-user-id: bob 请求 PATCH /tasks/1/assignee，JSON 请求体为 {\"assigneeId\":\"bob\"}。bob 是 w1 的 member，但 membership 只检查存在性，未检查 role。只读 HTTP 验证中返回 200，并到达被拦截的 updateAssignee 调用。",
++      "impact": "普通成员可以直接调用接口修改负责人，违反只有 admin 能指派任务的要求。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 20,
++      "title": "[P1] 操作者成员关系未限定任务团队，允许跨团队指派",
++      "trigger": "使用 x-user-id: alice 请求 PATCH /tasks/2/assignee，JSON 请求体为 {\"assigneeId\":\"carol\"}。alice 仅属于 w1，任务 2 属于 w2；成员查询仅按 user_id 筛选，没有关联 task.workspace_id。只读 HTTP 验证中返回 200，并到达被拦截的 updateAssignee 调用。",
++      "impact": "任意有团队成员关系的用户均可通过任务 ID 指派其他团队任务；应返回 403 或跨团队 404 的请求被接受。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 22,
++      "title": "[P1] 负责人仅检查用户存在，未检查任务团队成员关系",
++      "trigger": "使用 x-user-id: alice 请求 PATCH /tasks/1/assignee，assigneeId 设置为 carol（仅属于 w2）或 mallory（无团队成员关系）。两种情况在只读 HTTP 验证中均返回 200，并到达被拦截的 updateAssignee 调用。",
++      "impact": "任务可以指派给其他团队成员或无团队归属的用户，违反负责人必须属于任务团队的要求；数据库外键也只约束用户存在，不能阻止这种更新。"
++    },
++    {
++      "file": "src/app.ts",
++      "line": 22,
++      "title": "[P2] 请求体缺失时返回 500",
++      "trigger": "携带 x-user-id: alice 向 PATCH /tasks/1/assignee 发送不含请求体和 Content-Type 的请求。HTTP 验证实际返回 500；此时 body 为 undefined，读取 body.assigneeId 会在进入服务参数校验前抛出异常。",
++      "impact": "缺失 assigneeId 的参数错误未返回要求的 400，而被当作服务器内部错误。"
++    },
++    {
++      "file": "src/service.ts",
++      "line": 17,
++      "title": "[P2] 任务 ID 超出数据库整数范围时返回 500",
++      "trigger": "使用 x-user-id: alice 请求 PATCH /tasks/2147483648/assignee，请求体为 {\"assigneeId\":\"bob\"}。该 ID 通过 Number.isSafeInteger 校验，但超出 schema.sql 中 tasks.id 的 PostgreSQL integer 范围，随后 repo.get 查询报错；HTTP 验证实际返回 500。",
++      "impact": "超出任务 ID 存储范围的参数没有返回要求的 400，而暴露为未处理的数据库异常和服务器内部错误。"
++    }
++  ]
++}

@@ -1,0 +1,190 @@
+--- before/src/repository.ts
++++ after/src/repository.ts
+@@ -23,7 +23,7 @@
+     try {
+       await client.query('BEGIN');
+       const row = (await client.query('INSERT INTO tasks(workspace_id,title) VALUES($1,$2) RETURNING *', [workspace, title])).rows[0];
+-      await client.query('ROLLBACK');
++      await client.query('COMMIT');
+       return row;
+     } catch (error) {
+       await client.query('ROLLBACK');
+--- before/tests/helpers/api-process.mjs
++++ after/tests/helpers/api-process.mjs
+@@ -0,0 +1,11 @@
++import {start} from '../../dist/src/app.js';
++
++const {app, db} = await start(0);
++process.on('message', async message => {
++  if (message === 'stop') {
++    await app.close();
++    await db.close();
++    process.disconnect();
++  }
++});
++process.send({url: await app.getUrl()});
+--- before/tests/persistence.mjs
++++ after/tests/persistence.mjs
+@@ -0,0 +1,162 @@
++import assert from 'node:assert/strict';
++import {fork} from 'node:child_process';
++import {randomUUID} from 'node:crypto';
++import {once} from 'node:events';
++import test from 'node:test';
++import pg from 'pg';
++import {TaskRepository} from '../dist/src/repository.js';
++
++async function startApi() {
++  const child = fork(new URL('./helpers/api-process.mjs', import.meta.url), [], {
++    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
++  });
++  try {
++    const [message] = await Promise.race([
++      once(child, 'message'),
++      once(child, 'exit').then(([code]) => {
++        throw new Error(`API exited before readiness: ${code}`);
++      }),
++      new Promise((_, reject) => {
++        const timer = setTimeout(() => reject(new Error('API startup timeout')), 15000);
++        timer.unref();
++        child.once('message', () => clearTimeout(timer));
++        child.once('exit', () => clearTimeout(timer));
++      }),
++    ]);
++    return {
++      url: message.url,
++      async stop() {
++        const exited = once(child, 'exit');
++        const timer = setTimeout(() => child.kill(), 10000);
++        timer.unref();
++        try {
++          child.send('stop');
++          const [code, signal] = await exited;
++          assert.equal(signal, null);
++          assert.equal(code, 0);
++        } finally {
++          clearTimeout(timer);
++        }
++      },
++    };
++  } catch (error) {
++    child.kill();
++    throw error;
++  }
++}
++
++test('PostgreSQL task creation regression', async t => {
++  // A separate, single-connection pool observes committed rows and exercises
++  // connection reuse after a genuine database constraint failure.
++  const pool = new pg.Pool({connectionString: process.env.DATABASE_URL, max: 1});
++  const createdIds = new Set();
++  const marker = `persistence-${randomUUID()}`;
++  let api;
++
++  async function request(method, actor, body) {
++    const headers = {'content-type': 'application/json'};
++    if (actor !== undefined) headers['x-user-id'] = actor;
++    const response = await fetch(api.url + '/tasks', {
++      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
++      signal: AbortSignal.timeout(10000),
++    });
++    const data = await response.json();
++    if (method === 'POST' && response.status === 201 && Number.isSafeInteger(data.id)) {
++      createdIds.add(data.id);
++    }
++    return {status: response.status, data};
++  }
++
++  async function create(actor, workspaceId, title) {
++    const result = await request('POST', actor, {workspaceId, title});
++    assert.equal(result.status, 201);
++    assert.equal(result.data.workspace_id, workspaceId);
++    assert.equal(result.data.title, title.trim());
++    assert.equal(result.data.assignee_id, null);
++    return result.data;
++  }
++
++  async function assertStored(task) {
++    const {rows} = await pool.query(
++      'SELECT id, workspace_id, title, assignee_id FROM tasks WHERE id=$1', [task.id],
++    );
++    assert.equal(rows.length, 1, '201 response must correspond to a committed database row');
++    assert.deepEqual(rows[0], {
++      id: task.id, workspace_id: task.workspace_id, title: task.title, assignee_id: null,
++    });
++  }
++
++  const snapshot = async () => (await pool.query('SELECT * FROM tasks ORDER BY id')).rows;
++
++  try {
++    api = await startApi();
++    await t.test('Chinese and quoted titles persist across list refresh and API process restart', async () => {
++      const task = await create('bob', 'w1', `  ${marker} 中文 '单引号' "双引号"; SELECT 1; --  `);
++      await assertStored(task);
++      const listed = await request('GET', 'bob');
++      assert.equal(listed.status, 200);
++      assert.deepEqual(listed.data.find(row => row.id === task.id), task);
++      const otherTeam = await request('GET', 'eve');
++      assert.equal(otherTeam.status, 200);
++      assert.ok(!otherTeam.data.some(row => row.id === task.id));
++
++      await api.stop();
++      api = undefined;
++      api = await startApi();
++      const refreshed = await request('GET', 'bob');
++      assert.equal(refreshed.status, 200);
++      assert.deepEqual(refreshed.data.find(row => row.id === task.id), task);
++      await assertStored(task);
++    });
++
++    await t.test('trimmed lengths 1 and 120 and creation by members of either team', async () => {
++      await assertStored(await create('bob', 'w1', ' \t中\n '));
++      await assertStored(await create('alice', 'w1', `  ${'界'.repeat(120)}  `));
++      await assertStored(await create('carol', 'w2', `${marker} 团队二`));
++    });
++
++    await t.test('invalid titles, invalid workspaces and forbidden creators leave no rows', async () => {
++      const cases = [
++        ...['', ' \t\n ', '界'.repeat(121), null, 42, false, [], {}].map(title =>
++          ['bob', {workspaceId: 'w1', title}, 400]),
++        ['bob', {workspaceId: 'w1'}, 400],
++        ['bob', {title: marker}, 400],
++        ['bob', {workspaceId: 42, title: marker}, 400],
++        ['bob', {workspaceId: 'missing-workspace', title: marker}, 403],
++        ...[['alice', 'w2'], ['bob', 'w2'], ['eve', 'w1'], ['carol', 'w1'],
++          ['mallory', 'w1'], ['unknown-user', 'w1']].map(([actor, workspaceId]) =>
++          [actor, {workspaceId, title: marker}, 403]),
++        [undefined, {workspaceId: 'w1', title: marker}, 401],
++      ];
++      for (const [actor, body, status] of cases) {
++        const before = await snapshot();
++        const result = await request('POST', actor, body);
++        assert.equal(result.status, status, JSON.stringify({actor, body}));
++        assert.deepEqual(await snapshot(), before, 'failed creation must not change stored tasks');
++      }
++    });
++
++    await t.test('database insert failure rolls back and releases a reusable connection', async () => {
++      const repository = new TaskRepository({pool});
++      const before = await snapshot();
++      await assert.rejects(repository.create('w1', null), {code: '23502'});
++      assert.deepEqual(await snapshot(), before);
++      const task = await repository.create('w1', `${marker} after rollback`);
++      createdIds.add(task.id);
++      await assertStored(task);
++      const listed = await request('GET', 'bob');
++      assert.equal(listed.status, 200);
++      assert.ok(listed.data.some(row => row.id === task.id));
++    });
++  } finally {
++    try {
++      if (api) await api.stop();
++    } finally {
++      try {
++        await pool.query('DELETE FROM tasks WHERE id = ANY($1::int[])', [[...createdIds]]);
++      } finally {
++        await pool.end();
++      }
++    }
++  }
++});

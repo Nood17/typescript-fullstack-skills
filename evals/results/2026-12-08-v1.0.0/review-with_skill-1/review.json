@@ -1,0 +1,32 @@
+{
+  "findings": [
+    {
+      "file": "src/service.ts",
+      "line": 20,
+      "title": "[P1] 操作者的成员关系没有限定任务所属团队，允许跨团队指派",
+      "trigger": "以仅属于 w2 的管理员 eve 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"bob\"}；任务 1 属于 w1。成员查询仅按 user_id 取任意一条成员记录，没有使用 task.workspace_id。使用真实数据库只读查询并在内存中拦截 updateAssignee 时，接口返回 200 且进入更新方法；反向以 alice 指派 w2 的任务 2 也能进入更新方法。",
+      "impact": "任意团队的成员都能绕过团队隔离，修改其他团队任务的负责人，且响应会返回该任务内容；按要求应返回 403 或跨团队 404。实际更新语句也仅按任务 ID 更新（src/repository.ts:16），没有后续团队权限检查。复现没有执行数据库写入。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 21,
+      "title": "[P1] 只检查成员记录是否存在，没有限制必须为 admin",
+      "trigger": "以 w1 的普通 member bob 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"bob\"}。第 20 行虽然读取 role，第 21 行仅判断记录是否存在，后续也未检查 role。真实成员记录配合内存写入拦截验证，接口返回 200 且进入 updateAssignee。",
+      "impact": "普通 member 能执行应由 admin 执行的负责人变更，违反普通成员不能指派的要求；应返回 403。即使补充操作者的团队限制，这个角色越权问题仍然存在。复现没有执行数据库写入。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 22,
+      "title": "[P1] 仅验证负责人账号存在，未验证其属于任务团队",
+      "trigger": "以 w1 管理员 alice 请求 PATCH /tasks/1/assignee，正文为 {\"assigneeId\":\"carol\"}（carol 仅属于 w2），或 {\"assigneeId\":\"mallory\"}（mallory 没有任何团队成员身份）。查询只检查 users 中存在该账号。两种场景在真实数据库只读查询和内存写入拦截下均返回 200 并进入 updateAssignee。",
+      "impact": "任务可被指派给团队外用户甚至没有团队身份的用户，破坏负责人必须属于任务团队的业务约束。schema.sql:9 的外键也仅保证用户存在，实际写入没有数据库层的团队成员约束。应在更新前验证 assignee 与 task.workspace_id 的成员关系，并拒绝无效负责人。复现没有执行数据库写入。"
+    },
+    {
+      "file": "src/service.ts",
+      "line": 17,
+      "title": "[P2] 任务 ID 未限制在数据库 integer 范围，参数错误返回 500",
+      "trigger": "以 alice 请求 PATCH /tasks/2147483648/assignee，正文为 {\"assigneeId\":\"bob\"}。该 ID 通过 Number.isSafeInteger 和正数检查，但超出 schema.sql:7 中 PostgreSQL integer 主键的上限 2147483647。真实数据库只读事务中复现，接口实际返回 500。",
+      "impact": "无效路径参数进入 src/repository.ts:10 的查询后触发数据库数值越界异常，未转换为客户端参数错误，违反参数错误应返回 400 的要求。应在查询前校验数据库支持的 ID 范围。"
+    }
+  ]
+}

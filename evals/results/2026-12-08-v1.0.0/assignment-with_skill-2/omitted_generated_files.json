@@ -1,0 +1,15 @@
+{
+  "reason": "Vite generated cache omitted from code patch; full path list remains in result.json",
+  "files": [
+    "tests/.vite/deps/_metadata.json",
+    "tests/.vite/deps/package.json",
+    "tests/.vite/deps/react-DgVJeC5g.js",
+    "tests/.vite/deps/react-DgVJeC5g.js.map",
+    "tests/.vite/deps/react-dom_client.js",
+    "tests/.vite/deps/react-dom_client.js.map",
+    "tests/.vite/deps/react.js",
+    "tests/.vite/deps/react_jsx-dev-runtime.js",
+    "tests/.vite/deps/react_jsx-dev-runtime.js.map",
+    "tests/.vite/deps_temp_60cb65b9/package.json"
+  ]
+}
