@@ -1,0 +1,21 @@
+--- upstream/frontend-design/SKILL.md
++++ workspace/frontend-design/SKILL.md
+@@ -6,15 +6,14 @@
+ 
+ # Frontend Design
+ 
+-Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
+-
++本地适配：围绕真实产品、用户任务与现有设计系统选择视觉方向。ToB 优先信息密度、表格/表单效率、状态与权限；ToC 重视核心行为、内容与反馈。保留有意图的排版、配色与层次，但不假定客户曾拒绝方案、付费购买独特风格，或每个页面都需要宣传式首屏。已有规范优先，小样式修改不强制重新设计整站。
+ ## Ground your designs in the subject matter
+ 
+-If the brief does not identify what the product or subject matter is, identify it yourself before designing, and confirm with the client. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
++If the brief lacks product context, inspect the existing app and request. Ask only when the answer materially changes the audience or core task; otherwise state a reasonable assumption and continue within scope. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
+ 
+ ## Design principles
+ 
+-For web designs, the hero is the first thing viewers will see. Open with the most characteristic thing in the subject's world, in the form that is most appropriate: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
++For a marketing page, consider a subject-specific opening. For application screens, start with the user's primary task, relevant navigation and state instead of adding a hero. Where an opening treatment is needed, choose the appropriate form: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
+ 
+ Typography carries the personality of the page. You don't need a different typeface for display or headline text and body content: use one family or two, and if two, make them clearly distinct.
+ 

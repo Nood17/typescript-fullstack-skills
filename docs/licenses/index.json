@@ -49,5 +49,10 @@
     "repo": "microsoft/playwright-cli",
     "path": "docs/licenses/microsoft--playwright-cli--LICENSE.txt",
     "source_file": "LICENSE"
+  },
+  {
+    "repo": "currents-dev/playwright-best-practices-skill",
+    "path": "docs/licenses/currents-dev--playwright-best-practices-skill--LICENSE.md",
+    "source_file": "LICENSE.md"
   }
 ]

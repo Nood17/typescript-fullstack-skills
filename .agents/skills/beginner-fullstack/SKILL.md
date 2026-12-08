@@ -15,7 +15,7 @@ description: 帮助新手按阶段完成 TypeScript ToB/ToC 项目的需求、�
 
 ## 已有项目的小任务
 
-已有规格和依赖时，先确定允许修改的文件及可观察验收，再直接处理当前缺口；仅在技术事实不确定时读相应专项参考。只读复查直接进入 code-review，已定位范围的故障进入 systematic-debugging，避免把完整产品规划重复套在小任务上。
+已有规格和依赖时，先确定允许修改的文件及可观察验收，再直接处理当前缺口；按实际改动选择下表的专项 Skill；涉及 PostgreSQL、鉴权、框架版本约束时，即使自认为熟悉也先核对相应指导。只读复查直接进入 code-review，已定位范围的故障进入 systematic-debugging，避免把完整产品规划重复套在小任务上。
 
 检查已经通过且后续改动未影响它时，复用该证据；关键业务变更后重跑受影响检查。浏览器、依赖路径或沙箱启动失败，先区分环境和产品错误；同一障碍经一次针对性诊断确认后，记录未验证项，完成其余可执行检查并交付。只有环境或输入发生变化时重试该路径。
 
@@ -36,18 +36,27 @@ description: 帮助新手按阶段完成 TypeScript ToB/ToC 项目的需求、�
 
 只读取相关文件。当前项目副本在 `.agents/skills/`；若同名全局 Skill 不一致，使用本项目路径。
 
-| 任务 | 相邻 Skill 目录 |
+| 当前任务 | 主读入口；其他仅在确实涉及时读取 |
 | --- | --- |
-| 核对技术事实/调研 | ../research/SKILL.md |
-| 业务术语与领域关系 | ../domain-modeling/SKILL.md |
-| 模块接口与测试边界 | ../codebase-design/SKILL.md |
-| React/Next 性能 | ../react-best-practices/SKILL.md |
-| UI 视觉/主题/复查 | ../frontend-design/SKILL.md、../tailwind-design-system/SKILL.md、../web-design-guidelines/SKILL.md |
-| Nest 基础/接口/鉴权/数据库/测试/生产 | ../nestjs/SKILL.md、../nestjs-feature/SKILL.md、../nestjs-auth/SKILL.md、../nestjs-data/SKILL.md、../nestjs-testing/SKILL.md、../nestjs-production/SKILL.md |
-| PostgreSQL Schema/SQL/迁移 | ../supabase-postgres-best-practices/SKILL.md |
-| Vite/Vitest/WXT | ../vite/SKILL.md、../vitest/SKILL.md、../wxt-docs/SKILL.md |
-| TDD/排错/完成前验证 | ../test-driven-development/SKILL.md、../systematic-debugging/SKILL.md、../verification-before-completion/SKILL.md |
-| 浏览器与复查 | ../playwright-cli/SKILL.md、../code-review/SKILL.md |
+| 技术选型、API 事实 | ../research/SKILL.md |
+| 业务术语、领域规则、ADR | ../domain-modeling/SKILL.md |
+| 复杂模块边界与可测试接口 | ../codebase-design/SKILL.md |
+| Next 路由、RSC、缓存、构建 | ../nextjs-docs/SKILL.md |
+| React 渲染、请求、性能 | ../react-best-practices/SKILL.md；区分 Next 与 SPA/WXT |
+| 新视觉方向 / Tailwind 主题组件 / UI 验收 | 分别选 ../frontend-design/SKILL.md、../tailwind-design-system/SKILL.md、../web-design-guidelines/SKILL.md |
+| Nest 初始化、模块与依赖注入 | ../nestjs/SKILL.md |
+| Nest HTTP、DTO 与错误响应 | ../nestjs-feature/SKILL.md |
+| Nest 身份、会话、角色与资源权限 | ../nestjs-auth/SKILL.md |
+| Nest ORM、事务和迁移集成 | ../nestjs-data/SKILL.md；已有原生 pg 项目沿用现有仓储 |
+| PostgreSQL 表、SQL、迁移、隔离和性能 | ../supabase-postgres-best-practices/SKILL.md；与 ORM 集成分工 |
+| Nest 测试 / 上线配置 | 分别选 ../nestjs-testing/SKILL.md、../nestjs-production/SKILL.md |
+| 独立前端 Vite 构建 / Vitest 测试 / WXT 扩展 | 分别选 ../vite/SKILL.md、../vitest/SKILL.md、../wxt-docs/SKILL.md |
+| 业务 TDD / 排错 / 完成前验证 | 分别选 ../test-driven-development/SKILL.md、../systematic-debugging/SKILL.md、../verification-before-completion/SKILL.md |
+| 保存到仓库的 TypeScript 浏览器测试 | ../playwright-best-practices/SKILL.md |
+| 交互式浏览器操作，已具备对应 CLI | ../playwright-cli/SKILL.md；不作为持久化测试默认入口 |
+| 需求与工程复查 | ../code-review/SKILL.md |
+
+阶段、主责、产物和团队交接见 [全流程 Skill 分工](../../../docs/全流程Skill分工.md)。TypeScript 契约的运行时校验、OpenAPI 客户端和类型检查按该文档核对。不要一次加载整张表。
 
 Superpowers 文内 `superpowers:` 前缀在本项目映射到同名本地 Skill；未安装全套插件。默认单 Agent，独立完成需求与工程两个复查视角；用户要求并行且工具可用时再分工。Skill 是指导，不会自动安装框架、连接数据库或发布项目。
 

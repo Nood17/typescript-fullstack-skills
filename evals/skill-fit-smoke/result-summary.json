@@ -1,0 +1,59 @@
+{
+  "normal": {
+    "exit_code": 0,
+    "cases": [
+      {
+        "title": "semantic submit works with multiple buttons and real HTTP",
+        "status": "passed"
+      },
+      {
+        "title": "invalid input returns 400, displays feedback and makes no accepted write",
+        "status": "passed"
+      },
+      {
+        "title": "two browser contexts do not share local storage",
+        "status": "passed"
+      }
+    ],
+    "stats": {
+      "expected": 3,
+      "unexpected": 0,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "broken": {
+    "exit_code": 1,
+    "cases": [
+      {
+        "title": "semantic submit works with multiple buttons and real HTTP",
+        "status": "passed"
+      },
+      {
+        "title": "invalid input returns 400, displays feedback and makes no accepted write",
+        "status": "failed"
+      },
+      {
+        "title": "two browser contexts do not share local storage",
+        "status": "passed"
+      }
+    ],
+    "stats": {
+      "expected": 2,
+      "unexpected": 1,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "date": "2026-12-08",
+  "node": "v26.14.0",
+  "playwright": "1.65.2",
+  "browser": "installed Microsoft Edge",
+  "scope": "Synthetic browser + local Node HTTP, no database/framework/LLM comparison",
+  "source_sha256": {
+    "package.json": "58c85869612f9e1c95695c08a3ea0e4a813fb7ab3cc995e70b3696943e368266",
+    "playwright.config.ts": "6318dc8cd5be31605eb11841bf013ac3245a0e5ca8bdb1106c44610656c9613f",
+    "README.md": "d8116d330a608b4fc7a5339c52eb92a0f11e106d09ff60b5165976ecc9013329",
+    "tests/form.spec.ts": "fe961138f4d1b3ecdd7b72b15c8fc6847fa35fd0dfafb2e4b030e980232a4ed4"
+  }
+}

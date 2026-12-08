@@ -1,0 +1,11 @@
+--- upstream/codebase-design/SKILL.md
++++ workspace/codebase-design/SKILL.md
+@@ -9,7 +9,7 @@
+ 
+ ## Glossary
+ 
+-Use these terms exactly: don't substitute "component," "service," "API," or "boundary." Consistent language is the whole point.
++本地适配：以下术语用于讨论深模块（小接口封装足够行为），不要求重命名已有代码。沿用 Nest Controller/Service、React Component、API 和 DDD 边界等团队术语；必要时解释其与 Module/Interface/Seam 的对应。先解决可观察的职责或测试困难，不为了词汇、目录或层数重构简单 CRUD。原文中的 Avoid 仅提示讨论概念时的歧义，不禁止框架常用名称。
+ 
+ **Module**: anything with an interface and an implementation. Deliberately scale-agnostic: a function, class, package, or tier-spanning slice. _Avoid_: unit, component, service.
+ 

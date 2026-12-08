@@ -20,15 +20,17 @@ Copyright and attribution statements in vendored files are retained.
 | [wxt-dev/wxt](https://github.com/wxt-dev/wxt) | wxt-docs | [MIT](docs/licenses/wxt-dev--wxt--LICENSE.txt) |
 | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) | playwright-cli skill and references | [Apache-2.0](docs/licenses/microsoft--playwright-cli--LICENSE.txt) |
 
+| [currents-dev/playwright-best-practices-skill](https://github.com/currents-dev/playwright-best-practices-skill) | Playwright Test guidance and references | [MIT](docs/licenses/currents-dev--playwright-best-practices-skill--LICENSE.md) |
+
 ## Modified files
 
-Two upstream entrypoints are adapted for this workspace: `research/SKILL.md`
-and `code-review/SKILL.md`. They support local specifications and sequential
-single-agent work, without requiring an external issue tracker or parallel
-agents. The modified files identify the adaptation. Their original hashes
+Eight upstream entrypoints are adapted: research, code-review, codebase-design,
+frontend-design, test-driven-development, nestjs, nestjs-production and
+playwright-best-practices. Adaptations scope lifecycle routing, validation,
+terminology, visual briefs and optional services to this toolkit. The modified files identify the adaptation. Their original hashes
 and changes are retained in `skills.lock.json` and `docs/skill-patches/`.
 
-The `beginner-fullstack` entrypoint, Chinese project manuals, packaging and
-installation scripts are toolkit-authored. Other vendored skills are kept
+The `beginner-fullstack` and `nextjs-docs` entrypoints, Chinese project manuals, packaging and
+installation scripts are toolkit-authored. Other vendored files are kept
 at their pinned upstream snapshots. Framework documentation references can
 have their own terms; retain those attributions when reusing their contents.

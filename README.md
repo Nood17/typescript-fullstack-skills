@@ -2,13 +2,17 @@
 
 面向新手与实习生的中文 TypeScript 全栈开发 Skills 工具包，覆盖 **调研 → 需求 → 设计 → 开发 → 测试 → 复查 → 上线交付**。
 
-[完整使用手册](docs/使用手册.md) · [团队协作](docs/团队协作.md) · [最新实测](docs/第二轮实测报告.md) · [发布包](https://github.com/Nood17/typescript-fullstack-skills/releases) · [来源与许可证](THIRD_PARTY_NOTICES.md)
+[完整使用手册](docs/使用手册.md) · [团队协作](docs/团队协作.md) · [全流程 Skill 分工](docs/全流程Skill分工.md) · [最新实测](docs/第二轮实测报告.md) · [发布包](https://github.com/Nood17/typescript-fullstack-skills/releases) · [来源与许可证](THIRD_PARTY_NOTICES.md)
 
 这里是项目内的 Skills 与开发手册，示例项目名为 **TaskDesk**。它从个人任务清单（ToC）起步，再扩展为团队任务看板（ToB）。目前交付的是开发工具包，尚未生成 TaskDesk 应用、数据库或线上服务。
 
+## v1.3.0 选型与优化
+
+从 skills.sh、SkillsMP 和原仓库筛选后，新增 TypeScript Playwright Test 适配入口与本地 nextjs-docs，共 25 个 Skills；细化框架/阶段分工，修正测试范围、视觉预设及可选监控接入。见 [候选取舍](docs/research/Skills选型更新-2026-12-08.md)、[验证记录](docs/Skill选型验证.md) 和 [阶段职责表](docs/全流程Skill分工.md)。本次没有重跑完整对照，下面的历史结果不代表本次改进效果。
+
 ## 已有实测
 
-最新一轮使用 18 个双对话任务、36 个独立会话，旧／优化 Skills 都不限时。已知复查命中由 **12/16 到 15/16**；功能实现耗时中位数下降约 27%，原题复查耗时上升约 47%，仍有遗漏。详见 [第二轮实测报告](docs/第二轮实测报告.md) 与 [首轮报告](docs/实测报告.md)，不承诺全面提效。
+v1.2.0 的一轮使用 18 个双对话任务、36 个独立会话，旧／优化 Skills 都不限时。已知复查命中由 **12/16 到 15/16**；功能实现耗时中位数下降约 27%，原题复查耗时上升约 47%，仍有遗漏。详见 [第二轮实测报告](docs/第二轮实测报告.md) 与 [首轮报告](docs/实测报告.md)，不承诺全面提效。
 
 实验代码与证据在 evals/，安装到已有团队项目时不会复制。两个角色的日常操作见 [使用手册](docs/使用手册.md#用两个独立对话协作)。
 

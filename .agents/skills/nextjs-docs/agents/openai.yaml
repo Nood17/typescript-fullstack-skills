@@ -1,0 +1,4 @@
+interface:
+  display_name: "Next.js 版本匹配文档"
+  short_description: "按项目安装版本定位 Next.js 官方文档并核对运行行为"
+  default_prompt: "使用 $nextjs-docs，先定位当前 Web 包的 Next.js 版本和官方文档，再处理本次任务。"

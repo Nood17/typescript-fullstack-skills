@@ -24,8 +24,7 @@ npx @nestjs/cli new . --skip-git --package-manager npm
 
 Without a TTY (an agent's shell) it asks nothing: it creates an ESM project with Vitest and installs dependencies. `--minimal` creates a one-file app (`src/main.ts`). `npm start` runs `nest start`, which compiles first.
 
-It also sets up `@nestjs/observe` (`--no-observe` skips it), which sends nothing until the project is linked. Once the project exists, tell the user to run `npx @nestjs/observe link` in it: they approve a code in the browser (signing up for free if needed), and it writes the key pair into `.env`. If they ask you to run it, run it with `--no-browser` in the background and pass on the address and the code it prints. Never write the keys yourself.
-
+本地适配：该版本脚手架可包含 @nestjs/observe；初始化前核对实际 CLI 的 --help 与当前文档，未选择外部 APM 时使用该版本支持的跳过选项（本快照为 --no-observe）。仅在项目已选择 Observe 时再按官方文档连接。普通开发任务不要求注册、全局配置 MCP 或把本地项目连接云服务；结构化日志、健康检查与停机行为仍须按部署需求实现。
 Write modules, controllers and services as files yourself (`nestjs-feature` shows the shape); register each in its module. `nest generate` is optional: `npx nest g module|controller|service <name> --no-spec` creates a stub and registers it, which helps when you're unsure where it goes. `nest g resource` makes a CRUD scaffold of stubs, DTOs and an entity class; use it only when you want exactly that, and pass `--type rest --crud` so it doesn't prompt.
 
 The scaffold comes with an `AGENTS.md`; read it in an existing project, along with `package.json` and `nest-cli.json`.
