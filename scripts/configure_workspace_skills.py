@@ -24,6 +24,16 @@ description: 帮助新手按阶段完成 TypeScript ToB/ToC 项目的需求、�
 
 用简体中文。首次出现术语用一句话解释；推荐一个默认方案并说明理由。只追问会改变业务结果、数据模型、权限、预算或部署目标的信息，常规本地实现选择继续完成。用户只要求调研、设计或复查时，交付该结果，不转为业务开发。
 
+## 已有项目的小任务
+
+已有规格和依赖时，先确定允许修改的文件及可观察验收，再直接处理当前缺口；仅在技术事实不确定时读相应专项参考。只读复查直接进入 code-review，已定位范围的故障进入 systematic-debugging，避免把完整产品规划重复套在小任务上。
+
+检查已经通过且后续改动未影响它时，复用该证据；关键业务变更后重跑受影响检查。浏览器、依赖路径或沙箱启动失败，先区分环境和产品错误；同一障碍经一次针对性诊断确认后，记录未验证项，完成其余可执行检查并交付。只有环境或输入发生变化时重试该路径。
+
+结束条件是范围内实现或复查完成、关键验收逐项有证据或明确阻塞、改动和生成文件已核对、交付说明已给出。工具仍在运行或必需验证阻塞时，明确状态和下一步；不以反复增加相同检查替代收尾。用户未给时间上限时不自行计时终止，仍按此结束条件交付。
+
+用户明确要求需求方与执行方两个对话时，读取 [双角色交付](references/two-role-delivery.md)。
+
 ## 从零到阶段交付
 
 1. **核对起点。** 检查实际 Node、包管理器、项目脚本和数据库连接条件。空目录先给初始化计划；工具存在不代表服务可用。依赖选择核对当前官方支持版本，固定到锁文件。完成条件是明确哪些步骤可执行、哪些被环境阻塞。
@@ -96,12 +106,34 @@ description: 复查代码或阶段交付，分别检查需求符合性和工程�
 1. **需求符合性**：每项验收是否真正实现、是否遗漏边界、是否出现范围外行为。引用需求与对应代码。
 2. **工程正确性**：输入验证、业务不变量、身份/权限/数据隔离、事务与并发、错误处理、迁移兼容性、UI 状态、测试有效性及模块职责。重复规则、过度抽象和职责散落是线索，不自动构成缺陷。
 
+复查 HTTP／数据库功能时，沿请求解析、controller、业务规则、持久化的实际调用链检查；即使服务方法内校验正确，也要确认入口能把异常输入送到该校验。读取 [请求与数据边界](references/request-boundaries.md)，按真实参数类型和 Schema 推导检查，不依赖固定示例值。
+
 问题优先记录能够说明触发条件与影响的缺陷。每条给出文件/行、触发场景、影响、建议；证据不足标为待验证，不把风格偏好冒充 Bug。静态分析不能替代运行证据。
 
 ## 收尾
 
 只读复查只报告；用户授权修复或开发收尾时，修复可复现缺陷并运行匹配检查。分别报告两个视角的发现、已执行检查和未验证事项；需要记录时使用 docs/templates/阶段复查.md。没有发现问题不等于已执行所有测试，也不等于已部署。
-'''
+''',
+    'beginner-fullstack/references/two-role-delivery.md': '''# 双角色交付
+
+仅在用户要求双角色协作时使用两个独立对话；一个对话内模拟两人不算独立复核。
+
+- 需求方持有业务目标、验收与范围；提出本次需求，核对执行方的产出和运行证据。反馈指出未满足的具体行为，保持原验收稳定；新增需求单独标注，不悄悄扩大范围。
+- 执行方持有代码与实现上下文；按需求实施或只读复查，回复修改、实际检查、阻塞和需要的业务决策。收到反馈后只处理对应缺口，保留已经成立的证据。
+- 对话间传递原始需求、代码版本／文件范围、执行结果和可复现反馈；各自保留历史。需求方不只凭“已完成”接受，执行方不凭对方接受声称独立检查全过。
+- 需求方确认验收后，执行方交付最终状态；未解决的环境阻塞和范围外问题分别列出。用户给定时间预算时遵守预算，无时间上限时以验收完成结束；同一阻塞没有新信息时报告原因，避免无进展循环。
+''',
+    'code-review/references/request-boundaries.md': '''# 请求与数据边界
+
+用于有 HTTP 输入或数据库约束的复查。先看真实解析器、参数类型和 Schema，再选能区分正确与错误实现的输入；不为每个接口堆相同模板测试。
+
+1. **到达校验之前。** 整个请求体缺失或为 null 时，controller 的属性读取、解构、trim／类型转换能否先抛异常？字段缺失、null、标量、数组和对象分别如何进入规则？只看字段级 DTO 或 service 校验可能遗漏入口异常。
+2. **跨层取值范围。** 路径／查询参数经 JavaScript 转换后，是否仍符合目标数据库列、枚举和业务范围？从实际列类型推导上下界、离散值与空值。数据库拒绝坏输入不等于 API 已正确返回参数错误。
+3. **权限与写入顺序。** 身份、角色和资源归属都要约束到目标资源；拒绝路径不能先写入。SQL 约束保证的数据关系与业务权限分别核对。
+4. **形成证据。** 对疑点给位置、具体请求、预期与实际影响；真实 HTTP 或 SQL 证据优于“可能有问题”。只读任务使用只读事务或内存写入拦截，核对数据不变；不得为复现而改变业务数据。
+
+收尾前核对：请求入口已覆盖，数据类型范围已核对，每项需求和已确认问题有依据。静态推断、已运行验证和环境阻塞分别报告；已有清单通过不代表其外没有缺陷。
+''',
 }
 
 
@@ -115,21 +147,25 @@ def apply() -> None:
         target = ROOT / ".agents/skills" / rel
         if target.exists() and target.read_bytes() != body.encode("utf-8"):
             key = target.relative_to(ROOT).as_posix()
-            if key not in upstream or hashlib.sha256(target.read_bytes()).hexdigest() != upstream[key]:
+            if hashlib.sha256(target.read_bytes()).hexdigest() not in {upstream.get(key), lock.get("files", {}).get(key)}:
                 raise SystemExit(f"Refusing to overwrite locally edited file: {target}")
     for rel, body in FILES.items():
         target = ROOT / ".agents/skills" / rel
         key = target.relative_to(ROOT).as_posix()
         if key in upstream:
             if target.read_bytes() != body.encode("utf-8"):
-                patch = ''.join(difflib.unified_diff(target.read_text(encoding="utf-8").splitlines(True),
+                original = ROOT / "docs/skill-patches/upstream" / rel
+                source = original if original.is_file() else target
+                if hashlib.sha256(source.read_bytes()).hexdigest() != upstream[key]:
+                    raise SystemExit(f"Missing verified upstream original for patch: {rel}")
+                patch = ''.join(difflib.unified_diff(source.read_text(encoding="utf-8").splitlines(True),
                                                     body.splitlines(True), fromfile="upstream/" + rel,
                                                     tofile="workspace/" + rel))
                 p = ROOT / "docs/skill-patches" / (rel.split('/')[0] + ".patch")
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(patch, encoding="utf-8")
             adaptations.append({"path": key, "upstream_sha256": upstream[key],
-                                "reason": "Local specs and single-agent beginner workflow; no tracker dependency"})
+                                "reason": "Local specs and scoped workflow; code review traces request/data boundaries; no tracker dependency"})
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8", newline="")
     lock["local_adaptations"] = adaptations

@@ -181,19 +181,21 @@
     {
       "path": ".agents/skills/research/SKILL.md",
       "upstream_sha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
-      "reason": "Local specs and single-agent beginner workflow; no tracker dependency"
+      "reason": "Local specs and scoped workflow; code review traces request/data boundaries; no tracker dependency"
     },
     {
       "path": ".agents/skills/code-review/SKILL.md",
       "upstream_sha256": "034f9ad06a221478f76139f907727782a4f30514142838136761c7b5446bb06d",
-      "reason": "Local specs and single-agent beginner workflow; no tracker dependency"
+      "reason": "Local specs and scoped workflow; code review traces request/data boundaries; no tracker dependency"
     }
   ],
   "files": {
     ".agents/skills/beginner-fullstack/agents/openai.yaml": "7e0708413a712241bfed138f8a2c4572127c7c5515bb54aef0ae0de7c79efc32",
-    ".agents/skills/beginner-fullstack/SKILL.md": "8821b6f45f145fa4e66824a3c8f9d336d85dfbfd333a96a9a77155b77521e6e8",
+    ".agents/skills/beginner-fullstack/references/two-role-delivery.md": "e9951e0db3b365c7eda9f79c75b77ca089fcb48b1e6ef431f8ca34833be6b8c1",
+    ".agents/skills/beginner-fullstack/SKILL.md": "a712a4f7e1721a1628322616f373f064d8d0c40a403b813d4b26b2f2895e28ff",
     ".agents/skills/code-review/agents/openai.yaml": "8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352",
-    ".agents/skills/code-review/SKILL.md": "28c02e038f14c5d950d2c45adca60d0ed73cc7734a7bc2b3a766194d8c6010fd",
+    ".agents/skills/code-review/references/request-boundaries.md": "0e307291c6680cb124011f661394f52bbedfb3c124ff372970f3946ece4ad05a",
+    ".agents/skills/code-review/SKILL.md": "e8e001f499101c1fded9acbc90a161fb8f6e0046995476fe26733b67bda37778",
     ".agents/skills/codebase-design/agents/openai.yaml": "edebc9e4fcfe102114012575eaa9600b9b5fd08c311664f389c36e7bc717740f",
     ".agents/skills/codebase-design/DEEPENING.md": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1",
     ".agents/skills/codebase-design/DESIGN-IT-TWICE.md": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a",
