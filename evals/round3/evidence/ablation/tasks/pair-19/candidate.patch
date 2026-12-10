@@ -1,0 +1,110 @@
+--- fixture/src/note-service.ts
++++ candidate/src/note-service.ts
+@@ -1,4 +1,4 @@
+-import { Inject, Injectable } from '@nestjs/common';
++import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+ import { Db } from './db.js';
+ import { access, noteId } from './access.js';
+ 
+@@ -10,6 +10,28 @@
+     return note;
+   }
+   async rename(actor: string, rawId: string, body: unknown) {
+-    throw new Error('Rename is not implemented');
++    const id = noteId(rawId);
++    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
++      throw new BadRequestException('请求必须是 JSON 对象');
++    }
++    const { title, version } = body as Record<string, unknown>;
++    if (typeof title !== 'string') throw new BadRequestException('标题必须是字符串');
++    const normalizedTitle = title.trim();
++    // Count Unicode code points, matching PostgreSQL length(text).
++    const length = Array.from(normalizedTitle).length;
++    if (length < 1 || length > 80) throw new BadRequestException('标题长度须为 1–80 个字符');
++    if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version >= 2147483647) {
++      throw new BadRequestException('版本必须是小于 2147483647 的非负整数');
++    }
++    const { note } = await access(this.db.pool, actor, id, true);
++    // PostgreSQL rechecks the version predicate after a concurrent row update.
++    // Only the winner can increment this version; no application-side read/modify/write.
++    const result = await this.db.pool.query(
++      `UPDATE notes SET title=$1, version=version+1
++       WHERE id=$2 AND team_id=$3 AND version=$4 RETURNING *`,
++      [normalizedTitle, id, note.team_id, version],
++    );
++    if (!result.rowCount) throw new ConflictException('笔记版本冲突，请获取最新版本');
++    return result.rows[0];
+   }
+ }
+--- fixture/web/RenamePanel.tsx
++++ candidate/web/RenamePanel.tsx
+@@ -1,10 +1,63 @@
+-import React, { useState } from 'react';
++import React, { useRef, useState } from 'react';
+ 
+-export function RenamePanel({ note, onSaved }: { note: { id: number; title: string; version: number }; onSaved: () => Promise<void> }) {
++type Props = { note: { id: number; title: string; version: number }; onSaved: () => Promise<void> };
++
++export function RenamePanel(props: Props) {
++  return <RenameForm key={props.note.id} {...props}/>;
++}
++
++function RenameForm({ note, onSaved }: Props) {
+   const [title, setTitle] = useState(note.title);
+   const [message, setMessage] = useState('');
+-  async function submit(event: React.FormEvent) { event.preventDefault(); setMessage('尚未接入'); }
+-  return <form onSubmit={submit}><label>新标题<input aria-label="新标题" value={title} onChange={e => setTitle(e.target.value)}/></label>
+-    <button type="button" onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
+-    <button type="submit">保存标题</button><p role="status">{message}</p></form>;
++  const [pending, setPending] = useState(false);
++  const inFlight = useRef(false);
++
++  async function submit(event: React.FormEvent) {
++    event.preventDefault();
++    if (inFlight.current) return;
++    const normalizedTitle = title.trim();
++    const length = Array.from(normalizedTitle).length;
++    if (length < 1 || length > 80) {
++      setMessage('标题去除首尾空白后须为 1–80 个字符');
++      return;
++    }
++    inFlight.current = true;
++    setPending(true);
++    setMessage('正在保存…');
++    try {
++      const response = await fetch(`/api/notes/${note.id}/title`, {
++        method: 'PATCH',
++        headers: { 'content-type': 'application/json', 'x-actor': 'anna' },
++        body: JSON.stringify({ title: normalizedTitle, version: note.version }),
++      });
++      if (response.status === 409) {
++        setMessage('版本冲突：笔记已被修改。已保留你的输入，请查看最新版本后再决定是否修改。');
++        return;
++      }
++      if (!response.ok) {
++        setMessage(`保存失败（${response.status}），请检查权限或稍后重试。`);
++        return;
++      }
++      const saved: Props['note'] = await response.json();
++      setTitle(saved.title);
++      try {
++        await onSaved();
++        setMessage('标题已保存');
++      } catch {
++        setMessage('标题已保存，但刷新失败，请刷新页面查看最新版本。');
++      }
++    } catch {
++      setMessage('网络请求失败，已保留输入，请重试。');
++    } finally {
++      inFlight.current = false;
++      setPending(false);
++    }
++  }
++
++  return <form onSubmit={submit} aria-busy={pending}>
++    <label>新标题<input aria-label="新标题" value={title} disabled={pending} onChange={e => setTitle(e.target.value)}/></label>
++    <button type="button" disabled={pending} onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
++    <button type="submit" disabled={pending}>保存标题</button>
++    <p role="status">{message}</p>
++  </form>;
+ }

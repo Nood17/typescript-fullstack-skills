@@ -1,0 +1,494 @@
+{
+  "format": 1,
+  "count": 27,
+  "entries": [
+    {
+      "name": "beginner-fullstack",
+      "phase": "流程入口与验收",
+      "description": "帮助新手按阶段完成 TypeScript ToB/ToC 项目的需求、设计、实现、测试和交付；用于从零启动或继续产品里程碑。",
+      "entry": ".agents/skills/beginner-fullstack/SKILL.md",
+      "entry_sha256": "934f7afb22030a1c0e480b586ee340fb80ab5323d6f532a7ee17523cdeeb7563",
+      "entry_bytes": 7416,
+      "files": 3,
+      "bytes": 9078,
+      "adapted": false,
+      "source": {
+        "repo": null,
+        "ref": null,
+        "path": null,
+        "expected_name": "beginner-fullstack",
+        "upstream_name": null
+      }
+    },
+    {
+      "name": "code-review",
+      "phase": "需求与工程复查",
+      "description": "复查代码或阶段交付，分别检查需求符合性和工程正确性，支持提交差异与本地文件范围。",
+      "entry": ".agents/skills/code-review/SKILL.md",
+      "entry_sha256": "e8e001f499101c1fded9acbc90a161fb8f6e0046995476fe26733b67bda37778",
+      "entry_bytes": 2334,
+      "files": 3,
+      "bytes": 4391,
+      "adapted": true,
+      "source": {
+        "repo": "mattpocock/skills",
+        "ref": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "path": "skills/engineering/code-review",
+        "expected_name": "code-review",
+        "upstream_name": "code-review"
+      }
+    },
+    {
+      "name": "codebase-design",
+      "phase": "设计、模块与边界",
+      "description": "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.",
+      "entry": ".agents/skills/codebase-design/SKILL.md",
+      "entry_sha256": "a1a7ab58b05aebee0865387de111c0150647d6cb939016f5ef77a3dada8bf7ff",
+      "entry_bytes": 6762,
+      "files": 4,
+      "bytes": 12116,
+      "adapted": true,
+      "source": {
+        "repo": "mattpocock/skills",
+        "ref": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "path": "skills/engineering/codebase-design",
+        "expected_name": "codebase-design",
+        "upstream_name": "codebase-design"
+      }
+    },
+    {
+      "name": "domain-modeling",
+      "phase": "需求、领域术语与规则",
+      "description": "Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.",
+      "entry": ".agents/skills/domain-modeling/SKILL.md",
+      "entry_sha256": "d0ad21ef16c6d77ef309b24916c4a0fa38f54fed61b9ec07d31e6f26ac967092",
+      "entry_bytes": 3426,
+      "files": 4,
+      "bytes": 9012,
+      "adapted": false,
+      "source": {
+        "repo": "mattpocock/skills",
+        "ref": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "path": "skills/engineering/domain-modeling",
+        "expected_name": "domain-modeling",
+        "upstream_name": "domain-modeling"
+      }
+    },
+    {
+      "name": "frontend-design",
+      "phase": "视觉设计",
+      "description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
+      "entry": ".agents/skills/frontend-design/SKILL.md",
+      "entry_sha256": "2bf8da0ee390745ccf383ff86e8f08ea6ef92534beb5a9b0acb50e464549cb83",
+      "entry_bytes": 9539,
+      "files": 2,
+      "bytes": 19713,
+      "adapted": true,
+      "source": {
+        "repo": "anthropics/skills",
+        "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/frontend-design",
+        "expected_name": "frontend-design",
+        "upstream_name": "frontend-design"
+      }
+    },
+    {
+      "name": "nestjs",
+      "phase": "API 初始化与模块",
+      "description": "NestJS, the TypeScript framework for Node.js backends. How to start a project non-interactively with the Nest CLI, the project layout and module system, where the current docs are, and the mistakes agents make in Nest apps that still pass their tests. Use when creating or extending a NestJS application.",
+      "entry": ".agents/skills/nestjs/SKILL.md",
+      "entry_sha256": "e513df8db8338ddb366d6fb7f9b923d09e94df65674bb564ae4f506a9c3eb027",
+      "entry_bytes": 6896,
+      "files": 2,
+      "bytes": 11010,
+      "adapted": true,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs",
+        "expected_name": "nestjs",
+        "upstream_name": "nestjs"
+      }
+    },
+    {
+      "name": "nestjs-auth",
+      "phase": "身份与权限",
+      "description": "Sign-in, sessions, bearer tokens, API keys and permissions in a NestJS application with the first-party @nestjs/authentication and @nestjs/authorization packages - timing-safe password checks, a global guard with @Public(), policies with @Can(), and what to do when a task fixes the JWT secret or token format. Use when adding or changing authentication or authorization in a NestJS application.",
+      "entry": ".agents/skills/nestjs-auth/SKILL.md",
+      "entry_sha256": "2c6730e842a42316771c0c39664f721bd8a39ae9d2dcc4c7b0db7aa82440e273",
+      "entry_bytes": 5855,
+      "files": 3,
+      "bytes": 31721,
+      "adapted": false,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs-auth",
+        "expected_name": "nestjs-auth",
+        "upstream_name": "nestjs-auth"
+      }
+    },
+    {
+      "name": "nestjs-data",
+      "phase": "Nest ORM 接入（先核对 ORM）",
+      "description": "Databases in a NestJS application with the first-party @nestjs/drizzle and @nestjs/typeorm integrations - registering the database, injecting it into services, schemas or entities, migrations, transactions, and writes that stay correct under concurrent requests. Use when adding or changing persistence in a NestJS application.",
+      "entry": ".agents/skills/nestjs-data/SKILL.md",
+      "entry_sha256": "5a1107eda3b3b6f6f6e626bf841887f353517e2f96107cc11ad01165a1d0c383",
+      "entry_bytes": 5106,
+      "files": 2,
+      "bytes": 16495,
+      "adapted": false,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs-data",
+        "expected_name": "nestjs-data",
+        "upstream_name": "nestjs-data"
+      }
+    },
+    {
+      "name": "nestjs-feature",
+      "phase": "HTTP 接口与校验",
+      "description": "Add or change HTTP endpoints in a NestJS application - modules, controllers and services, request validation (Zod or another Standard Schema library with @Body({ schema }), or class-validator DTOs), status codes, error response bodies, request IDs, versioning and Server-Sent Events. Use when adding or changing endpoints in a NestJS application.",
+      "entry": ".agents/skills/nestjs-feature/SKILL.md",
+      "entry_sha256": "f1ececf60d65d88c59aa6e9f0ed7c2cd58be761bd92b85304856d7ea24380056",
+      "entry_bytes": 10984,
+      "files": 5,
+      "bytes": 42569,
+      "adapted": false,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs-feature",
+        "expected_name": "nestjs-feature",
+        "upstream_name": "nestjs-feature"
+      }
+    },
+    {
+      "name": "nestjs-production",
+      "phase": "生产准备",
+      "description": "Production setup for a NestJS application with first-party packages - configuration and env validation (@nestjs/config), structured logs, observability with NestJS Observe (@nestjs/observe), health and readiness checks (@nestjs/terminus), rate limiting (@nestjs/throttler), OpenAPI (@nestjs/swagger), graceful shutdown and deployment behind a load balancer. Use when preparing a NestJS application for production, or adding any of these to one.",
+      "entry": ".agents/skills/nestjs-production/SKILL.md",
+      "entry_sha256": "347c5af9bc9082b9610c1cb6c94a67c83bbcc6d6480af6a981f3d23ead7096dc",
+      "entry_bytes": 11366,
+      "files": 2,
+      "bytes": 22082,
+      "adapted": true,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs-production",
+        "expected_name": "nestjs-production",
+        "upstream_name": "nestjs-production"
+      }
+    },
+    {
+      "name": "nestjs-testing",
+      "phase": "后端测试",
+      "description": "Unit, service and end-to-end tests for a NestJS application with @nestjs/testing - Test.createTestingModule, mocking and overriding providers and global guards, Supertest against the real app, signing test users in, SSE, test databases, Vitest in ESM projects (Jest in CommonJS ones). Use when writing, running or fixing tests in a NestJS application.",
+      "entry": ".agents/skills/nestjs-testing/SKILL.md",
+      "entry_sha256": "ecbd1053b50deb67cdc0bdc4999dd5cddf8505264df3c364ed90358f66d54c83",
+      "entry_bytes": 4272,
+      "files": 2,
+      "bytes": 11227,
+      "adapted": false,
+      "source": {
+        "repo": "nestjs/agent-skills",
+        "ref": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+        "path": "plugins/nestjs/skills/nestjs-testing",
+        "expected_name": "nestjs-testing",
+        "upstream_name": "nestjs-testing"
+      }
+    },
+    {
+      "name": "nextjs-docs",
+      "phase": "Next 版本文档与实现",
+      "description": "处理 Next.js 路由、Server/Client Components、数据缓存、Server Actions、构建和升级时，先定位实际安装版本的官方文档；不用于普通 React SPA 或 WXT。",
+      "entry": ".agents/skills/nextjs-docs/SKILL.md",
+      "entry_sha256": "8d491443a1d0dc070d723755cb35be970fbb886889dfb8647fea5b9ecbe0cd19",
+      "entry_bytes": 2612,
+      "files": 2,
+      "bytes": 2887,
+      "adapted": false,
+      "source": {
+        "repo": null,
+        "ref": null,
+        "path": null,
+        "expected_name": "nextjs-docs",
+        "upstream_name": null
+      }
+    },
+    {
+      "name": "playwright-best-practices",
+      "phase": "持久化 TypeScript E2E",
+      "description": "编写、运行或维护保存在仓库中的 TypeScript Playwright Test 端到端测试，处理定位、等待、隔离、多用户权限和失败证据；不替代手工浏览器操作或 API 单元测试。",
+      "entry": ".agents/skills/playwright-best-practices/SKILL.md",
+      "entry_sha256": "68aa1d6e61adf42d0990f3f64bfc37739ea3ef706ed508f2d393ac4505b5c110",
+      "entry_bytes": 3488,
+      "files": 59,
+      "bytes": 740354,
+      "adapted": true,
+      "source": {
+        "repo": "currents-dev/playwright-best-practices-skill",
+        "ref": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+        "path": "playwright-best-practices",
+        "expected_name": "playwright-best-practices",
+        "upstream_name": "playwright-best-practices"
+      }
+    },
+    {
+      "name": "playwright-cli",
+      "phase": "交互浏览器（需对应 CLI）",
+      "description": "Automate browser interactions, test web pages and work with Playwright tests.",
+      "entry": ".agents/skills/playwright-cli/SKILL.md",
+      "entry_sha256": "1c4c34000f6102ee71fe91bf25351a221f7da37f48f2d556e1756f66e17d356f",
+      "entry_bytes": 16122,
+      "files": 11,
+      "bytes": 71541,
+      "adapted": false,
+      "source": {
+        "repo": "microsoft/playwright-cli",
+        "ref": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
+        "path": "skills/playwright-cli",
+        "expected_name": "playwright-cli",
+        "upstream_name": "playwright-cli"
+      }
+    },
+    {
+      "name": "research",
+      "phase": "调研与技术核对",
+      "description": "调研技术选型、官方文档或 API 事实，按一手来源整理可核对的结论。",
+      "entry": ".agents/skills/research/SKILL.md",
+      "entry_sha256": "9d37d589c7f93a6474837cd9ed0830f39c964151448efa02d8fd949ac0b3800a",
+      "entry_bytes": 913,
+      "files": 2,
+      "bytes": 1007,
+      "adapted": true,
+      "source": {
+        "repo": "mattpocock/skills",
+        "ref": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "path": "skills/engineering/research",
+        "expected_name": "research",
+        "upstream_name": "research"
+      }
+    },
+    {
+      "name": "skill-benchmark",
+      "phase": "Skill 任务性能对照",
+      "description": "用真实任务比较有无 Skill 或新旧 Skill 的完成质量、耗时与 token；固定模型、任务和验收，保留原始证据与缺失指标。不把静态评分当性能实测。",
+      "entry": ".agents/skills/skill-benchmark/SKILL.md",
+      "entry_sha256": "576b94ea978cbe5e12835b88821baa24d23843d948d6511e474b81e364e11b3e",
+      "entry_bytes": 4223,
+      "files": 20,
+      "bytes": 201724,
+      "adapted": true,
+      "source": {
+        "repo": "anthropics/skills",
+        "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "path": "skills/skill-creator",
+        "expected_name": "skill-benchmark",
+        "upstream_name": "skill-creator"
+      }
+    },
+    {
+      "name": "skill-judge",
+      "phase": "Skill 内容质量诊断",
+      "description": "Evaluate Agent Skill design quality with an opinionated, practice-derived rubric informed by public specifications and examples. Use when reviewing, auditing, comparing, or improving SKILL.md files and skill packages. Produces evidence-backed findings, optional multi-dimensional scoring, and prioritized changes; treat the result as diagnostic guidance, not official certification or a universal standard.",
+      "entry": ".agents/skills/skill-judge/SKILL.md",
+      "entry_sha256": "abe570a3a2af2f01ee2a54f9c624cb1e5fbedee41e3b0b577fc72a541dbb49d2",
+      "entry_bytes": 7405,
+      "files": 2,
+      "bytes": 15273,
+      "adapted": false,
+      "source": {
+        "repo": "shareAI-lab/lab-skills",
+        "ref": "0eb75c8148529aab77441ac863d907131782ef90",
+        "path": "agent-development/skill-judge",
+        "expected_name": "skill-judge",
+        "upstream_name": "skill-judge"
+      }
+    },
+    {
+      "name": "supabase-postgres-best-practices",
+      "phase": "PostgreSQL、SQL 与数据隔离",
+      "description": "Postgres best practices maintained by Supabase, for Postgres running anywhere. Load this skill BEFORE writing or changing anything that lives in a Postgres database: creating or altering tables and columns (including choosing column types), schema design, migrations and declarative schema files, RLS policies and the tests that verify them, indexes, triggers, database functions, queues and scheduled jobs (pg_cron, pgmq), vector/semantic search (pgvector), and restoring dumps (pg_restore) or importing data. Also load it when diagnosing slow queries, high CPU, timeouts, EXPLAIN plans, connection exhaustion, locking, bloat, or rows visible to the wrong user or tenant. This is not just a performance guide — schema, migration, security, and SQL authoring tasks need these rules too, even for a one-column change or a single query.",
+      "entry": ".agents/skills/supabase-postgres-best-practices/SKILL.md",
+      "entry_sha256": "ad65e776f45e761bafc609d3f506c77c1032225aa65e0c4c02f241b8071e5855",
+      "entry_bytes": 3231,
+      "files": 36,
+      "bytes": 62007,
+      "adapted": false,
+      "source": {
+        "repo": "supabase/agent-skills",
+        "ref": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+        "path": "skills/supabase-postgres-best-practices",
+        "expected_name": "supabase-postgres-best-practices",
+        "upstream_name": "supabase-postgres-best-practices"
+      }
+    },
+    {
+      "name": "systematic-debugging",
+      "phase": "复现与根因",
+      "description": "Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes",
+      "entry": ".agents/skills/systematic-debugging/SKILL.md",
+      "entry_sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+      "entry_bytes": 9530,
+      "files": 6,
+      "bytes": 29057,
+      "adapted": false,
+      "source": {
+        "repo": "obra/superpowers",
+        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/systematic-debugging",
+        "expected_name": "systematic-debugging",
+        "upstream_name": "systematic-debugging"
+      }
+    },
+    {
+      "name": "tailwind-design-system",
+      "phase": "主题与组件",
+      "description": "Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns. Use when creating component libraries, implementing design systems, or standardizing UI patterns.",
+      "entry": ".agents/skills/tailwind-design-system/SKILL.md",
+      "entry_sha256": "b6577edb7b7f71a6954f68b80c7eea1748ccdf31862759f864bce558fb2bcf83",
+      "entry_bytes": 5290,
+      "files": 3,
+      "bytes": 24059,
+      "adapted": false,
+      "source": {
+        "repo": "wshobson/agents",
+        "ref": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+        "path": "plugins/frontend-mobile-development/skills/tailwind-design-system",
+        "expected_name": "tailwind-design-system",
+        "upstream_name": "tailwind-design-system"
+      }
+    },
+    {
+      "name": "test-driven-development",
+      "phase": "业务行为测试先行",
+      "description": "实现业务功能、修复缺陷或改变业务行为时，先用失败测试约束行为，再实现与重构；纯样式、文档、配置和原型按风险验证。",
+      "entry": ".agents/skills/test-driven-development/SKILL.md",
+      "entry_sha256": "935421f3c837d4734424943064420437c166368b6713094369abfb75025855f5",
+      "entry_bytes": 3045,
+      "files": 2,
+      "bytes": 11313,
+      "adapted": true,
+      "source": {
+        "repo": "obra/superpowers",
+        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/test-driven-development",
+        "expected_name": "test-driven-development",
+        "upstream_name": "test-driven-development"
+      }
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "phase": "React 渲染与性能",
+      "description": "React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements.",
+      "entry": ".agents/skills/vercel-react-best-practices/SKILL.md",
+      "entry_sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+      "entry_bytes": 7251,
+      "files": 76,
+      "bytes": 230383,
+      "adapted": false,
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "ref": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/react-best-practices",
+        "expected_name": "vercel-react-best-practices",
+        "upstream_name": "vercel-react-best-practices"
+      }
+    },
+    {
+      "name": "verification-before-completion",
+      "phase": "完成前验证",
+      "description": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always",
+      "entry": ".agents/skills/verification-before-completion/SKILL.md",
+      "entry_sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "entry_bytes": 3646,
+      "files": 1,
+      "bytes": 3646,
+      "adapted": false,
+      "source": {
+        "repo": "obra/superpowers",
+        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/verification-before-completion",
+        "expected_name": "verification-before-completion",
+        "upstream_name": "verification-before-completion"
+      }
+    },
+    {
+      "name": "vite",
+      "phase": "独立应用构建",
+      "description": "Vite build tool configuration, plugin API, SSR, and Vite 8 Rolldown migration. Use when working with Vite projects, vite.config.ts, Vite plugins, or building libraries/SSR apps with Vite.",
+      "entry": ".agents/skills/vite/SKILL.md",
+      "entry_sha256": "311367ff6b95605d668bd6eb6a2914356d048fd66bd02699e5fedb4332e2a191",
+      "entry_bytes": 2524,
+      "files": 8,
+      "bytes": 31981,
+      "adapted": false,
+      "source": {
+        "repo": "antfu/skills",
+        "ref": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+        "path": "skills/vite",
+        "expected_name": "vite",
+        "upstream_name": "vite"
+      }
+    },
+    {
+      "name": "vitest",
+      "phase": "单元与组件测试",
+      "description": "Vitest fast unit testing framework powered by Vite with Jest-compatible API. Use when writing tests, mocking, configuring coverage, or working with test filtering and fixtures.",
+      "entry": ".agents/skills/vitest/SKILL.md",
+      "entry_sha256": "01c2da913702dcc3f944b93fe92cdc67d594c9126a6c919653d3fb353a5b8e48",
+      "entry_bytes": 3716,
+      "files": 21,
+      "bytes": 110594,
+      "adapted": false,
+      "source": {
+        "repo": "antfu/skills",
+        "ref": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+        "path": "skills/vitest",
+        "expected_name": "vitest",
+        "upstream_name": "vitest"
+      }
+    },
+    {
+      "name": "web-design-guidelines",
+      "phase": "UI 与无障碍复查",
+      "description": "Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my UI\", \"check accessibility\", \"audit design\", \"review UX\", or \"check my site against best practices\".",
+      "entry": ".agents/skills/web-design-guidelines/SKILL.md",
+      "entry_sha256": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070",
+      "entry_bytes": 2077,
+      "files": 2,
+      "bytes": 10132,
+      "adapted": false,
+      "source": {
+        "repo": "vercel-labs/agent-skills",
+        "ref": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "path": "skills/web-design-guidelines",
+        "expected_name": "web-design-guidelines",
+        "upstream_name": "web-design-guidelines"
+      }
+    },
+    {
+      "name": "wxt-docs",
+      "phase": "浏览器扩展",
+      "description": "Find accurate WXT (web extension framework) documentation for the exact version a project uses. Use before answering WXT questions or writing WXT code (config, entrypoints, modules, storage, content script UI, upgrades) so answers match the installed version, not just the latest docs.",
+      "entry": ".agents/skills/wxt-docs/SKILL.md",
+      "entry_sha256": "60d66796598c28701e3f7d3363f54b2e6b054738177feab57a713591a8ec5dc6",
+      "entry_bytes": 4086,
+      "files": 1,
+      "bytes": 4086,
+      "adapted": false,
+      "source": {
+        "repo": "wxt-dev/wxt",
+        "ref": "111437a630f70a05dfdeec49f2552bc373c90b3f",
+        "path": "packages/wxt/skills/wxt-docs",
+        "expected_name": "wxt-docs",
+        "upstream_name": "wxt-docs"
+      }
+    }
+  ],
+  "identical_entry_groups": [],
+  "scope": "File inventory and routing metadata; not a performance certification"
+}

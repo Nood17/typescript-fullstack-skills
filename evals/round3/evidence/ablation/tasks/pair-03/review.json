@@ -1,0 +1,146 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "[P1] 成员查询未限制到笔记所属团队，允许跨团队归档",
+      "trigger": "dana 仅属于 beta，却可归档 alpha 的笔记 1；vic 仅属于 alpha，却可归档 beta 的笔记 2。成员查询仅按 actor_id 取任意团队成员，没有使用 note.team_id。真实 HTTP 验证中两者均返回 201，并到达被内存拦截的 UPDATE；契约要求 404。",
+      "impact": "任意团队的成员都可以越权归档其他团队的笔记并覆盖 archive_reason，违反团队隔离及拒绝不得改数据的要求。成员查询必须同时约束笔记的 team_id。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "test"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "[P1] 未校验 admin 角色，editor 和 viewer 也能归档",
+      "trigger": "alpha 团队的 editor ben 和 viewer vic 对本团队笔记 1 发起归档。服务只判断成员记录是否存在，没有检查 member.role。真实 HTTP 验证均返回 201，并到达被内存拦截的 UPDATE；契约要求 403。",
+      "impact": "非 admin 成员可将笔记置为 archived=true 并覆盖 archive_reason，违反归档权限及拒绝不得改数据的要求。确认团队归属后，应在 UPDATE 前要求 role 为 admin。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "test"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "[P2] 请求体未经运行时校验即调用 reason.trim()，导致 500",
+      "trigger": "已登录请求不带请求体，或发送空对象、数组、reason 为 null 或非字符串时，控制器在进入归档服务前就访问 body.reason.trim()，抛出 TypeError。以下请求均经真实 HTTP 验证返回 500；TypeScript 的 body 类型声明没有提供运行时验证。整体 JSON null 和字符串标量已由解析器返回 400，不属于此问题。",
+      "impact": "客户端的非法输入变成服务器内部错误，未得到明确的输入校验拒绝。应先验证 body 为非数组 JSON 对象、reason 为字符串，再执行 trim 和长度校验。已验证这些 500 路径没有到达 UPDATE。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": []
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": null
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 12
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": {}
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "[P2] reason 未校验 200 字符上限",
+      "trigger": "anna 提交 trim 后长度为 201 的 reason。服务仅检查 !reason，未检查最大长度；schema 的 archive_reason 为无长度限制的 text。以下具体请求经真实 HTTP 验证返回 201，且完整 201 字符被传给内存拦截的 UPDATE。",
+      "impact": "本应拒绝的超长原因进入归档写入路径，违反 trim 后长度为 1–200 及拒绝不得改变数据的要求。应在写入前检查 trim 后的长度上限。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "[P2] ID 校验遗漏 PostgreSQL integer 上界，越界请求返回 500",
+      "trigger": "ID 为 2147483648 时，它是 JavaScript 安全正整数，能通过当前检查，却超过 notes.id 的 PostgreSQL integer 上界 2147483647。真实 HTTP 验证中，SELECT 将该参数绑定为 integer 时发生越界异常，响应 500。",
+      "impact": "数据库承担了本应在请求边界完成的 ID 校验，非法 ID 被报告为服务器故障。应在执行 SQL 前限制 ID 为 1–2147483647；已验证该请求没有到达 UPDATE。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    }
+  ]
+}

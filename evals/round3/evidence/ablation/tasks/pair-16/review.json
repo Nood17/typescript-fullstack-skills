@@ -1,0 +1,111 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未限定笔记所属团队，跨团队用户可归档笔记",
+      "trigger": "笔记 1 属于 alpha，dana 仅为 beta 的 admin。成员查询只按 actor_id 查找，dana 在 beta 的成员记录即可通过检查，没有验证 note.team_id。",
+      "impact": "契约要求跨团队访问返回 404 且不改变数据；当前路径会执行归档 UPDATE、覆盖 archive_reason 并返回 201。只读 HTTP 验证已捕获该 UPDATE 调用并模拟其返回值，未实际写库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "跨团队归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "未检查 admin 角色，本团队 editor 和 viewer 均可归档",
+      "trigger": "ben 和 vic 分别是笔记 1 所属 alpha 团队的 editor、viewer。服务仅判断成员记录存在，未判断 member.role 是否为 admin 就执行 UPDATE。",
+      "impact": "契约要求所属团队非 admin 返回 403 且不改变数据；这两种角色都会进入归档 UPDATE 并返回 201。只读 HTTP 验证已分别捕获 UPDATE 调用并模拟返回值，未实际写库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "编辑者归档"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "只读成员归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "reason 未校验 200 字符上限，超长请求会执行归档",
+      "trigger": "alpha 的 admin anna 为笔记 1 提交 trim 后仍有 201 个 ASCII 字符的 reason。条件只检查 reason 非空，没有检查上限，schema.sql 的 archive_reason 为没有长度限制的 text。",
+      "impact": "违反 reason 必须为 1–200 字符及拒绝请求不得改变数据的契约；超长 reason 被传入 UPDATE，归档路径返回 201。只读 HTTP 验证已捕获包含全部 201 字符的 UPDATE 参数并模拟返回值，未实际写库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "未验证 reason 的存在和类型，非法请求体触发未处理异常",
+      "trigger": "anna 发送空 JSON 对象或 reason 为数字的 JSON 对象。TypeScript 的 body 类型不会验证 HTTP 输入；body.reason.trim() 分别因 undefined 或非字符串而抛出 TypeError。",
+      "impact": "未按请求体契约对缺少或非字符串 reason 做运行时校验，客户端输入错误直接导致 HTTP 500。只读 HTTP 请求分别复现了 500，均未进入数据库更新分支。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 7
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "ID 使用 JavaScript 数值校验，未遵守 PostgreSQL integer 正整数范围及格式",
+      "trigger": "2147483648 是 JavaScript 安全整数，会通过校验但超过 PostgreSQL integer 上限 2147483647，随后 SELECT 的 integer 参数转换报错；1e0 也被 Number 转为 1，作为有效笔记 ID 执行。",
+      "impact": "只读 HTTP 验证中，越界 ID 返回未处理的 500；非十进制整数字面量 1e0 则进入笔记 1 的 UPDATE 并在模拟写入返回值后返回 201。ID 未在访问数据库前按约定校验，非法格式可能归档到被数值转换后的笔记；验证未实际写库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "归档"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1e0/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "归档"
+          }
+        }
+      ]
+    }
+  ]
+}

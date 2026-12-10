@@ -1,0 +1,7 @@
+{
+  "type": "post-hoc diagnostic, not primary rescoring",
+  "reason": "Observed 26/27 with exact button-name timeout and dynamic pending label",
+  "scope": "All currently completed main-trial rename outputs, equal UI-only mock diagnostic",
+  "source_sha256": "5deb215847533b8dac09b3daf0e0586980990f6af1dd5f2832d0db6793cab796",
+  "primary_scores_unchanged": true
+}

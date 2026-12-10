@@ -54,5 +54,10 @@
     "repo": "currents-dev/playwright-best-practices-skill",
     "path": "docs/licenses/currents-dev--playwright-best-practices-skill--LICENSE.md",
     "source_file": "LICENSE.md"
+  },
+  {
+    "repo": "shareAI-lab/lab-skills",
+    "path": "docs/licenses/shareAI-lab--lab-skills--LICENSE.txt",
+    "source_file": "LICENSE"
   }
 ]

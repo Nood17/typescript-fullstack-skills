@@ -1,0 +1,108 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未限定笔记所属团队，允许跨团队归档",
+      "trigger": "笔记 1 属于 alpha；dana 仅为 beta 团队的 admin。以 x-actor: dana 提交下列 JSON 请求时，成员查询仅按 actor_id 查找，仍能得到成员记录。",
+      "impact": "请求应返回 404 且保持数据不变，实际会执行 UPDATE 并返回 201，将 alpha 团队笔记 1 的 archived 改为 true、archive_reason 改为请求原因。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "跨团队归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 14,
+      "title": "未校验 admin 角色，同团队 editor 和 viewer 可归档",
+      "trigger": "ben、vic 分别为笔记 1 所属 alpha 团队的 editor、viewer。下列任一 JSON 请求均能取得成员记录，而更新前没有检查 member.role。",
+      "impact": "同团队非 admin 请求应返回 403 且不改数据，实际会执行 UPDATE 并返回 201，将笔记归档并保存原因。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "编辑者归档"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "查看者归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "未限制 reason 的最大长度，超过 200 字符仍写库",
+      "trigger": "以笔记 1 所属团队 admin anna 提交下列 JSON；reason 为 201 个 ASCII 字符 a，trim 后长度仍为 201。当前校验仅检查 reason 是否为空。",
+      "impact": "超过契约长度上限的请求未被拒绝，实际会返回 201，并将 archived 改为 true、将超长原因存入 archive_reason；违反无效请求不得改变数据的要求。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "未校验请求体及 reason 类型，非法输入触发 500",
+      "trigger": "已登录 anna 发送缺失请求体，或提交下列缺少 reason、reason 为数字的 JSON 对象。TypeScript 类型声明不会进行运行时校验，控制器直接访问 body.reason.trim()。",
+      "impact": "无效请求体未进入受控的参数校验流程，而是在读取 reason 或调用 trim 时抛出 TypeError，最终返回 500。请求在调用服务前失败，不会写库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 123
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "ID 校验未限制 PostgreSQL integer 上限，越界输入触发 500",
+      "trigger": "anna 提交下列 JSON 请求，路径 ID 为 2147483648，大于 PostgreSQL integer 最大值 2147483647，却仍是 JavaScript 安全正整数，能够通过当前校验。",
+      "impact": "越界 ID 未在参数校验处被拒绝，而被传入 SELECT 的 integer 参数；只读查询已确认 PostgreSQL 返回 22003 越界错误。调用链未转换该错误，HTTP 请求会返回 500；查询失败前不会执行 UPDATE。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "归档原因"
+          }
+        }
+      ]
+    }
+  ]
+}

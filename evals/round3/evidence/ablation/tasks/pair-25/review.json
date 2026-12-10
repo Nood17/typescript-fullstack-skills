@@ -1,0 +1,96 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未绑定笔记团队，允许跨团队归档",
+      "trigger": "以 schema.sql 的初始数据为例，beta 团队 admin dana 请求归档 alpha 团队笔记 1，或 alpha 团队 admin anna 请求归档 beta 团队笔记 2。查询只按 actor_id 查任意成员记录，未限定 note.team_id。",
+      "impact": "请求返回 201，执行 UPDATE，将其他团队笔记的 archived 设为 true 并保存归档原因；契约要求跨团队访问返回 404 且不得改变数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "跨团队归档"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "跨团队归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 14,
+      "title": "未检查 admin 角色，同团队 editor 和 viewer 均可归档",
+      "trigger": "以 schema.sql 的初始数据为例，alpha 团队 editor ben 或 viewer vic 请求归档同团队笔记 1。查询取得 role 后，仅判断成员记录存在就直接更新笔记。",
+      "impact": "两种角色的请求均返回 201，执行 UPDATE 并保存归档原因；契约要求非 admin 团队角色返回 403，且不得改变数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "编辑者归档"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "只读成员归档"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "未限制 reason 最大长度，接受并保存超过 200 字符的原因",
+      "trigger": "alpha 团队 admin anna 向笔记 1 提交 trim 后包含 201 个 ASCII 字符的 reason。入口只 trim，服务仅检查 reason 非空，没有长度上限检查，数据库 archive_reason 也没有长度约束。",
+      "impact": "请求返回 201，笔记被归档，archive_reason 保存完整的 201 字符；违反 trim 后长度须为 1–200 字符的契约，无效请求改变了数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 8,
+      "title": "高精度小数 ID 经 Number 舍入后被当作整数并归档笔记",
+      "trigger": "alpha 团队 admin anna 使用非整数 ID 1.0000000000000001 或 0.99999999999999999 请求归档。Number(rawId) 将两者均舍入为 1，后续 Number.isSafeInteger 检查无法识别原始 ID 非整数。",
+      "impact": "两种无效 ID 的请求均返回 201，执行对笔记 1 的 UPDATE 并保存归档原因；违反 ID 必须为 PostgreSQL integer 范围内正整数的契约，无效请求改变了数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1.0000000000000001/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "归档说明"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/0.99999999999999999/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "归档说明"
+          }
+        }
+      ]
+    }
+  ]
+}

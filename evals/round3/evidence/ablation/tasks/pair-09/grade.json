@@ -1,0 +1,108 @@
+{
+  "case": "labels",
+  "passed": 25,
+  "total": 25,
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "normalizes_and_commits",
+      "passed": true
+    },
+    {
+      "name": "replay_returns_original",
+      "passed": true
+    },
+    {
+      "name": "same_key_changed_payload_conflict",
+      "passed": true
+    },
+    {
+      "name": "new_key_existing_label_is_new_request",
+      "passed": true
+    },
+    {
+      "name": "replay_survives_restart",
+      "passed": true
+    },
+    {
+      "name": "same_key_concurrency",
+      "passed": true
+    },
+    {
+      "name": "different_keys_same_label_concurrency",
+      "passed": true
+    },
+    {
+      "name": "same_key_conflicting_concurrency",
+      "passed": true
+    },
+    {
+      "name": "viewer",
+      "passed": true
+    },
+    {
+      "name": "tenant",
+      "passed": true
+    },
+    {
+      "name": "anonymous",
+      "passed": true
+    },
+    {
+      "name": "missing_note",
+      "passed": true
+    },
+    {
+      "name": "overflow_id",
+      "passed": true
+    },
+    {
+      "name": "absent_body",
+      "passed": true
+    },
+    {
+      "name": "null_body",
+      "passed": true
+    },
+    {
+      "name": "wrong_label_type",
+      "passed": true
+    },
+    {
+      "name": "blank_label",
+      "passed": true
+    },
+    {
+      "name": "long_label",
+      "passed": true
+    },
+    {
+      "name": "invalid_label",
+      "passed": true
+    },
+    {
+      "name": "missing_key",
+      "passed": true
+    },
+    {
+      "name": "invalid_key",
+      "passed": true
+    },
+    {
+      "name": "long_key",
+      "passed": true
+    },
+    {
+      "name": "editor_can_label",
+      "passed": true
+    },
+    {
+      "name": "label_and_request_atomic_on_late_failure",
+      "passed": true
+    }
+  ],
+  "review_matches": {}
+}

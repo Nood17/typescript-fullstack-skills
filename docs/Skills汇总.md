@@ -2,7 +2,7 @@
 
 安装日期：2026-12-06。共 **23 个**：1 个工作区编写的入口，22 个固定提交的上游 Skills。完整提交 SHA、来源路径和文件哈希在根目录 skills.lock.json；本文件只说明使用方法。
 
-当前共 **25 个 Skills**；阶段分工见 [全流程 Skill 分工](全流程Skill分工.md)，本次发布站检索与取舍见 [选型更新](research/Skills选型更新-2026-12-08.md)。
+当前共 **27 个 Skills**；阶段分工见 [全流程 Skill 分工](全流程Skill分工.md)，本次发布站检索与取舍见 [选型更新](research/Skills选型更新-2026-12-08.md)。
 
 ## 流程与设计（8 个，含入口）
 
@@ -25,7 +25,7 @@
 
 | Skill 名称 | 适用任务 | 来源与限制 |
 | --- | --- | --- |
-| vercel-react-best-practices | React/Next 请求、渲染、包体积和性能复查 | [Vercel](https://github.com/vercel-labs/agent-skills)；目录名为 react-best-practices |
+| vercel-react-best-practices | React/Next 请求、渲染、包体积和性能复查 | [Vercel](https://github.com/vercel-labs/agent-skills)；目录名为 vercel-react-best-practices |
 | web-design-guidelines | 界面可用性、交互和无障碍检查 | Vercel；引用的规则已随目录安装 |
 | frontend-design | 视觉方向、字体、配色和布局 | [Anthropic](https://github.com/anthropics/skills) |
 | tailwind-design-system | 主题、设计令牌、组件变体 | [wshobson 社区](https://github.com/wshobson/agents)；主要面向 Tailwind v4 |
@@ -78,3 +78,7 @@ beginner-fullstack 增加已有任务收尾与可选双角色指引；code-revie
 ## v1.3.0 发布站选型与路由优化
 
 新增 Playwright Test 适配和本地 Next 文档路由，共 25 个 Skills、262 个安装文件。8 个第三方入口有本地适配，所有原始哈希/原文/补丁保留；本地入口与适配源集中在 docs/skill-patches/local，由维护脚本应用。TDD 按业务与风险选验证，模块设计沿用框架术语，视觉方案遵循实际 ToB/ToC，外部 APM 仅按项目选择。没有删除原有专项 Skill，不把无调用记录当无用证据。
+
+## v1.4.0 本地整理
+
+新增 skill-judge 与 skill-benchmark；React 目录统一为 vercel-react-best-practices。准确来源、触发与文件清单见 [Skills 索引](Skills索引.md)，安装、性能工具验证和去重取舍见 [整理记录](Skills整理记录-2026-12-10.md)。旧版章节与实测对应历史快照。

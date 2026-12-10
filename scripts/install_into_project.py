@@ -28,7 +28,7 @@ def plan(source: Path, target: Path) -> tuple[dict[Path, bytes], list[str]]:
             continue
         if rel.parts[0] == 'scripts' and rel.as_posix() not in {
             'scripts/workspace_skills.py', 'scripts/configure_workspace_skills.py',
-            'scripts/tests/test_workspace_skills.py'
+            'scripts/tests/test_workspace_skills.py', 'scripts/skill_index.py'
         }:
             continue
         if len(rel.parts) == 1:

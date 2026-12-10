@@ -1,0 +1,124 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未限定笔记所属团队，允许跨团队归档",
+      "trigger": "笔记 1 属于 alpha，而 dana 仅为 beta 的 admin；以 dana 请求归档笔记 1 时，成员查询仅匹配 actor_id，仍进入 UPDATE 并返回 201，而契约要求 404。反向使用 anna 归档 beta 的笔记 2 也成立。",
+      "impact": "任何团队的成员都可能归档其他团队的笔记并覆盖 archive_reason；本应拒绝的跨团队请求实际改变数据。真实数据库已只读确认身份和笔记归属，201 及 UPDATE 路径使用实际控制器、服务和内存数据库替身验证，未向实验数据库执行写入。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "test"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 14,
+      "title": "未检查 admin 角色，同团队 editor 和 viewer 均可归档",
+      "trigger": "alpha 团队的 ben 为 editor、vic 为 viewer。两者请求归档 alpha 的笔记 1 时，查询虽返回 role，但后续未检查其是否为 admin，均执行 UPDATE 并返回 201，而契约要求 403。",
+      "impact": "非管理员可将笔记 archived 设置为 true 并保存归档原因，本应拒绝的请求改变数据。身份由专用数据库只读核对；HTTP 状态和写入路径在内存数据库替身中验证。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "test"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "reason 缺少 200 字符上限校验，超长原因仍被保存",
+      "trigger": "anna 对笔记 1 提交下列由 201 个 a 组成的 reason。控制器 trim 后，服务仅检查非空，未检查长度，实际控制器和服务在内存数据库替身验证中返回 201，archive_reason 长度仍为 201。",
+      "impact": "违反 trim 后长度须为 1–200 字符的契约；超长输入进入 UPDATE，笔记被归档并保存不合约的原因。schema.sql 也没有归档原因长度约束。验证未写入真实数据库。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "未校验请求体便调用 trim，缺失或非字符串 reason 导致 500",
+      "trigger": "以 anna 请求笔记 1 的归档接口，不发送请求体、发送空对象或发送数字 reason，都会在 body.reason.trim() 处抛出 TypeError。实际控制器的 HTTP 验证中，下列请求均返回 500，尚未进入数据库查询。",
+      "impact": "请求体的对象结构和 reason 字符串类型没有运行时校验，普通无效输入触发未捕获的服务端异常，无法得到受控的参数校验响应。这些错误路径未触发写入。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 123
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 8,
+      "title": "ID 按 JavaScript Number 解析且未限制 PostgreSQL integer 范围",
+      "trigger": "2147483648 通过 Number.isSafeInteger 和正数检查，随后 PostgreSQL 按 notes.id 的 integer 类型处理参数，抛出 22003；该错误已在专用数据库只读事务中确认，HTTP 错误映射验证返回 500。另外 1e0 被 Number 转为 1，实际控制器和服务的内存数据库替身验证返回 201 并更新笔记 1，而 PostgreSQL integer 对原字符串 1e0 的只读转换验证抛出 22P02。",
+      "impact": "ID 未按契约校验：超出 int4 上限的输入造成数据库异常和 500；不符合 PostgreSQL integer 输入语法的 ID 则被转换为有效笔记 ID，进入 UPDATE。本应被拒绝的后一请求实际改变归档数据。所有写入路径仅在内存替身中验证。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "test"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1e0/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "test"
+          }
+        }
+      ]
+    }
+  ]
+}

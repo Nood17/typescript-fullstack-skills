@@ -17,7 +17,7 @@
 
 ## Skills 协作
 
-- 流程由 beginner-fullstack 组织；只读当前任务需要的专项 Skill。Skills 来源和版本限制见 `docs/Skills汇总.md`。
+- 流程由 beginner-fullstack 组织；只读当前任务需要的专项 Skill。按任务查找见 `docs/Skills索引.md`；来源和版本限制见 `docs/Skills汇总.md`。
 - 项目内 research、code-review 的本地适配支持本地文档和单 Agent；未获明确要求时顺序执行，避免额外调度成本。复查分别覆盖需求与代码质量。
 - 测试优先用于业务行为、权限和数据一致性；样式、文档和一次性原型按风险验证，不为走流程增加无效测试。
 - 依赖与测试命令可从文件读取，不在本文件缓存。已有项目先复用现有规范和工具。

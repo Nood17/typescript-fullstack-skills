@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "candidate": "with_skill",
+  "baseline": "without_skill",
+  "configurations": {
+    "without_skill": {
+      "runs": 3,
+      "statuses": {
+        "complete": 3
+      },
+      "pass_rate": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 1.0,
+        "median": 1.0,
+        "sample_stddev": 0.0
+      },
+      "elapsed_seconds": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 464.681,
+        "median": 435.432,
+        "sample_stddev": 91.0489844589164
+      },
+      "duration_seconds": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 464.681,
+        "median": 435.432,
+        "sample_stddev": 91.0489844589164
+      },
+      "total_tokens": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 523037,
+        "median": 508992,
+        "sample_stddev": 99629.76893981035
+      }
+    },
+    "with_skill": {
+      "runs": 3,
+      "statuses": {
+        "complete": 3
+      },
+      "pass_rate": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 0.9876543209876543,
+        "median": 1.0,
+        "sample_stddev": 0.021383343303319504
+      },
+      "elapsed_seconds": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 625.191,
+        "median": 613.793,
+        "sample_stddev": 58.42982032318774
+      },
+      "duration_seconds": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 625.191,
+        "median": 613.793,
+        "sample_stddev": 58.42982032318774
+      },
+      "total_tokens": {
+        "observed": 3,
+        "missing": 0,
+        "mean": 1427649.3333333333,
+        "median": 1337033,
+        "sample_stddev": 256187.0379475381
+      }
+    }
+  },
+  "delta_candidate_minus_baseline": {
+    "pass_rate": -0.012345679012345734,
+    "elapsed_seconds": 160.51000000000005,
+    "duration_seconds": 160.51000000000005,
+    "total_tokens": 904612.3333333333
+  },
+  "limitations": [
+    "Descriptive statistics only; no causal or significance claim",
+    "Missing metrics are unknown; tokens are never inferred from characters",
+    "Correctness and evidence must be checked independently"
+  ],
+  "metrics_scope": "Recorded normal-attempt wall time starts after fixture/database preparation and includes requester, executor and independent grading; tokens include both roles. Prior failures/queues/preparation are separate."
+}

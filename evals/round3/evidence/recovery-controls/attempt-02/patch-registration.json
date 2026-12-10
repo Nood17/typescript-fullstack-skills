@@ -1,0 +1,13 @@
+{
+  "runner_sha256": "efe586b2875165781dbdaac1b9f781b4489f5e574c953cdc7c76b073cb863de2",
+  "changes": [
+    "Original job IDs retained; only pending jobs selected",
+    "Sequential original worker limit and stop-on-infrastructure-error",
+    "Nonzero or empty CLI turn checked before JSON parsing",
+    "PID birth token and heartbeat; no task deadline added"
+  ],
+  "grader_changed": false,
+  "skills_changed": false,
+  "transport": "http",
+  "transport_config_source": "https://developers.openai.com/codex/config-reference/"
+}

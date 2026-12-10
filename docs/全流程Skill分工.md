@@ -1,12 +1,12 @@
 # 全流程 Skill 分工与调用方法
 
-适用：新手/实习生团队，TypeScript 全栈 ToC/ToB，React + Tailwind + Next.js，独立前端 Vite，可选 WXT 浏览器扩展，NestJS + PostgreSQL，按业务复杂度使用 DDD + MVC。用户原写 WTX，已确认指 WXT。本文对应工具包 v1.3.0。
+适用：新手/实习生团队，TypeScript 全栈 ToC/ToB，React + Tailwind + Next.js，独立前端 Vite，可选 WXT 浏览器扩展，NestJS + PostgreSQL，按业务复杂度使用 DDD + MVC。用户原写 WTX，已确认指 WXT。本文的开发阶段地图形成于 v1.3.0；当前新增评判能力与准确清单见 [Skills 索引](Skills索引.md)。
 
 Skill 是给 AI 的工作指导；框架、数据库、测试运行器和浏览器仍需实际安装、启动。只记住 `$beginner-fullstack` 作为阶段入口，专项按当前工作读取；不把下面所有 Skill 一次塞入每个对话。
 
 ## 按阶段选择
 
-“主责”负责该阶段产物；“按需配合”仅在任务确实触及该能力时读取。表内名称是 Skill 的 name；React Skill 目录名为 react-best-practices。
+“主责”负责该阶段产物；“按需配合”仅在任务确实触及该能力时读取。表内名称是 Skill 的 name；React Skill 目录名为 vercel-react-best-practices。
 
 | 阶段 / 任务 | 主责 Skill | 按需配合 | 应交付的结果与验收 |
 | --- | --- | --- | --- |
@@ -90,4 +90,4 @@ Skill 是给 AI 的工作指导；框架、数据库、测试运行器和浏览�
 
 ## 当前覆盖与限制
 
-当前 25 个 Skills：23 个第三方 Skill（部分入口适配）+ 2 个本地入口 beginner-fullstack、nextjs-docs。候选取舍、来源与验证见 [选型更新](research/Skills选型更新-2026-12-08.md)。此前两轮对照实验不覆盖本次新增 Skill，不能证明本次性能或漏检率改善。
+当前 27 个 Skills：25 个第三方 Skill（部分入口适配）+ 2 个本地入口 beginner-fullstack、nextjs-docs。候选取舍、来源与验证见 [选型更新](research/Skills选型更新-2026-12-08.md)。此前两轮对照实验不覆盖本次新增 Skill，不能证明本次性能或漏检率改善。

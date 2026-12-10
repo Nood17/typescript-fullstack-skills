@@ -1,0 +1,105 @@
+{
+  "registered_at_epoch": 1796881513.8256955,
+  "reason": "User-authorized recovery after CLI routing failure",
+  "selected_jobs": [
+    {
+      "id": "pair-13",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 3
+    },
+    {
+      "id": "pair-14",
+      "case": "labels",
+      "arm": "no_workflow",
+      "repeat": 3
+    },
+    {
+      "id": "pair-15",
+      "case": "labels",
+      "arm": "no_stack",
+      "repeat": 3
+    },
+    {
+      "id": "pair-16",
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "repeat": 3
+    },
+    {
+      "id": "pair-17",
+      "case": "archive_review",
+      "arm": "no_review",
+      "repeat": 3
+    },
+    {
+      "id": "pair-18",
+      "case": "archive_review",
+      "arm": "full_control",
+      "repeat": 3
+    },
+    {
+      "id": "pair-19",
+      "case": "rename",
+      "arm": "full_control",
+      "repeat": 1
+    },
+    {
+      "id": "pair-20",
+      "case": "rename",
+      "arm": "no_workflow",
+      "repeat": 1
+    },
+    {
+      "id": "pair-21",
+      "case": "rename",
+      "arm": "no_stack",
+      "repeat": 1
+    },
+    {
+      "id": "pair-22",
+      "case": "rename",
+      "arm": "no_stack",
+      "repeat": 3
+    },
+    {
+      "id": "pair-23",
+      "case": "rename",
+      "arm": "full_control",
+      "repeat": 3
+    },
+    {
+      "id": "pair-24",
+      "case": "rename",
+      "arm": "no_workflow",
+      "repeat": 3
+    },
+    {
+      "id": "pair-25",
+      "case": "archive_review",
+      "arm": "full_control",
+      "repeat": 2
+    },
+    {
+      "id": "pair-26",
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "repeat": 2
+    },
+    {
+      "id": "pair-27",
+      "case": "archive_review",
+      "arm": "no_review",
+      "repeat": 2
+    }
+  ],
+  "selection": "Only missing/interrupted/infrastructure-error tasks; no retry of failed quality checks",
+  "failed_attempt_policy": "Keep original files, fresh two-role sessions and fresh databases; first terminal non-infrastructure result retained",
+  "workers": 1,
+  "limitations": [
+    "Interrupted attempt repeated from fresh fixture; failure and resource usage remain separately reported",
+    "Recovery phase runs after main experiment; timing and resource conditions differ"
+  ],
+  "recovery_code_sha256": "f9eea42317f72920c8f76ee4133a48b0e4ae15c163c543e3f6902721d2e9142c",
+  "preserved_evidence_file_count": 3609
+}

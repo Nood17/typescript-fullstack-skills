@@ -1,0 +1,116 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未限定笔记所属团队，允许跨团队归档",
+      "trigger": "笔记 1 属于 alpha，dana 仅为 beta 的 admin；成员查询只按 actor_id 查找，未要求 team_id 等于笔记所属团队。反向访问也存在同样问题。",
+      "impact": "跨团队请求本应返回 404，却进入 UPDATE 并返回 201，将其他团队笔记设为 archived=true 并覆盖 archive_reason，违反资源隔离及拒绝请求不得修改数据的契约。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "approved"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "未检查成员的 admin 角色，editor 和 viewer 均可归档",
+      "trigger": "ben 和 vic 分别是笔记 1 所属 alpha 团队的 editor 和 viewer；代码只检查成员是否存在，未校验 member.role 是否为 admin。",
+      "impact": "同团队非 admin 请求本应返回 403，却执行 UPDATE 并返回 201，改变 archived 和 archive_reason。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "approved"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "缺少 reason 的 200 字符上限校验",
+      "trigger": "anna 向本团队笔记提交 trim 后长度为 201 的字符串；控制器 trim 后，服务仅检查 reason 是否为空。以下请求的 reason 为 201 个 ASCII 字符。",
+      "impact": "无效请求仍执行 UPDATE 并返回 201，保存超过契约上限的 archive_reason，同时将 archived 设为 true。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "未经运行时类型校验直接调用 trim，错误请求体触发 500",
+      "trigger": "已登录请求省略请求体、提交缺少 reason 的对象或提交非字符串 reason；TypeScript 类型标注不会验证 HTTP JSON，body.reason.trim() 会抛出 TypeError。",
+      "impact": "不符合请求体契约的输入未作为客户端校验错误处理，而是返回 500 Internal Server Error；这些路径在访问数据库前失败，不会修改数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 123
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "ID 校验未限制 PostgreSQL integer 上限",
+      "trigger": "ID 为 2147483648 时仍满足 Number.isSafeInteger 和 id >= 1，被传入 notes.id 的 integer 查询；只读 PostgreSQL 查询已确认该参数触发 SQLSTATE 22003。",
+      "impact": "超出 2147483647 上限的无效 ID 未在入口拒绝，数据库异常未被处理，HTTP 返回 500；查询阶段失败，不会修改数据。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "approved"
+          }
+        }
+      ]
+    }
+  ]
+}

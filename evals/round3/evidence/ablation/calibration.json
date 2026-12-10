@@ -1,0 +1,38 @@
+[
+  {
+    "case": "rename",
+    "mode": "seed",
+    "passed": 4,
+    "total": 27
+  },
+  {
+    "case": "rename",
+    "mode": "reference",
+    "passed": 27,
+    "total": 27
+  },
+  {
+    "case": "labels",
+    "mode": "seed",
+    "passed": 4,
+    "total": 25
+  },
+  {
+    "case": "labels",
+    "mode": "reference",
+    "passed": 25,
+    "total": 25
+  },
+  {
+    "case": "archive_review",
+    "mode": "seed",
+    "passed": 2,
+    "total": 8
+  },
+  {
+    "case": "archive_review",
+    "mode": "reference",
+    "passed": 8,
+    "total": 8
+  }
+]

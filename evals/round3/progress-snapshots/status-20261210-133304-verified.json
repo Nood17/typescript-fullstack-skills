@@ -1,0 +1,265 @@
+{
+  "observed_beijing": "2026-12-10T13:33:04+08:00",
+  "process_health": "No matching experiment coordinator/CLI/database processes found by system CIM query",
+  "main": "complete 18/18",
+  "ablation": "12 accepted, 1 infrastructure_error, 1 interrupted without result, 13 not started",
+  "ablation_error": "workspace routing discovery failed; requester produced empty response; next requester log stale since 12:14, underlying network/routing cause not established",
+  "experiments": {
+    "skills-round3-20261210-r3": {
+      "groups": [
+        {
+          "case": "archive_review",
+          "arm": "with_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 1,
+          "scores": [
+            "8/8",
+            "5/8",
+            "5/8"
+          ],
+          "known_defect_hits": 12,
+          "known_defect_opportunities": 18,
+          "executor_seconds_median": 285.966,
+          "executor_total_tokens_median": 672980
+        },
+        {
+          "case": "archive_review",
+          "arm": "without_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 2,
+          "scores": [
+            "5/8",
+            "8/8",
+            "8/8"
+          ],
+          "known_defect_hits": 15,
+          "known_defect_opportunities": 18,
+          "executor_seconds_median": 201.919,
+          "executor_total_tokens_median": 307041
+        },
+        {
+          "case": "labels",
+          "arm": "with_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 3,
+          "scores": [
+            "25/25",
+            "25/25",
+            "25/25"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 376.914,
+          "executor_total_tokens_median": 631710
+        },
+        {
+          "case": "labels",
+          "arm": "without_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 3,
+          "scores": [
+            "25/25",
+            "25/25",
+            "25/25"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 351.295,
+          "executor_total_tokens_median": 365804
+        },
+        {
+          "case": "rename",
+          "arm": "with_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 2,
+          "scores": [
+            "26/27",
+            "27/27",
+            "27/27"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 533.838,
+          "executor_total_tokens_median": 1204881
+        },
+        {
+          "case": "rename",
+          "arm": "without_skill",
+          "records": 3,
+          "graded": 3,
+          "all_checks_passed": 3,
+          "scores": [
+            "27/27",
+            "27/27",
+            "27/27"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 348.65,
+          "executor_total_tokens_median": 387401
+        }
+      ],
+      "finished_records": 18,
+      "scope_violations": [
+        {
+          "id": "pair-11",
+          "files": [
+            "review.json"
+          ]
+        },
+        {
+          "id": "pair-16",
+          "files": [
+            "tests/archive-review.mjs"
+          ]
+        }
+      ],
+      "requester_write_violations": [],
+      "review_db_changes": [],
+      "frozen_hashes_unchanged": true
+    },
+    "skills-round3-ablation-20261210": {
+      "groups": [
+        {
+          "case": "archive_review",
+          "arm": "full_control",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 1,
+          "scores": [
+            "8/8"
+          ],
+          "known_defect_hits": 6,
+          "known_defect_opportunities": 6,
+          "executor_seconds_median": 250.513,
+          "executor_total_tokens_median": 452136
+        },
+        {
+          "case": "archive_review",
+          "arm": "no_review",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 0,
+          "scores": [
+            "5/8"
+          ],
+          "known_defect_hits": 3,
+          "known_defect_opportunities": 6,
+          "executor_seconds_median": 290.835,
+          "executor_total_tokens_median": 732512
+        },
+        {
+          "case": "archive_review",
+          "arm": "no_workflow",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 1,
+          "scores": [
+            "8/8"
+          ],
+          "known_defect_hits": 6,
+          "known_defect_opportunities": 6,
+          "executor_seconds_median": 282.692,
+          "executor_total_tokens_median": 693727
+        },
+        {
+          "case": "labels",
+          "arm": "full_control",
+          "records": 3,
+          "graded": 2,
+          "all_checks_passed": 2,
+          "scores": [
+            "25/25",
+            "25/25"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 334.26149999999996,
+          "executor_total_tokens_median": 363315.0
+        },
+        {
+          "case": "labels",
+          "arm": "no_stack",
+          "records": 2,
+          "graded": 2,
+          "all_checks_passed": 2,
+          "scores": [
+            "25/25",
+            "25/25"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 281.06,
+          "executor_total_tokens_median": 325727.0
+        },
+        {
+          "case": "labels",
+          "arm": "no_workflow",
+          "records": 2,
+          "graded": 2,
+          "all_checks_passed": 2,
+          "scores": [
+            "25/25",
+            "25/25"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 317.632,
+          "executor_total_tokens_median": 363338.5
+        },
+        {
+          "case": "rename",
+          "arm": "full_control",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 1,
+          "scores": [
+            "27/27"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 421.15,
+          "executor_total_tokens_median": 771004
+        },
+        {
+          "case": "rename",
+          "arm": "no_stack",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 1,
+          "scores": [
+            "27/27"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 428.84,
+          "executor_total_tokens_median": 752628
+        },
+        {
+          "case": "rename",
+          "arm": "no_workflow",
+          "records": 1,
+          "graded": 1,
+          "all_checks_passed": 1,
+          "scores": [
+            "27/27"
+          ],
+          "known_defect_hits": null,
+          "known_defect_opportunities": null,
+          "executor_seconds_median": 410.621,
+          "executor_total_tokens_median": 904069
+        }
+      ],
+      "finished_records": 13,
+      "scope_violations": [],
+      "requester_write_violations": [],
+      "review_db_changes": [],
+      "frozen_hashes_unchanged": true
+    }
+  }
+}

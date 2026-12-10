@@ -1,0 +1,191 @@
+{
+  "historical_monitored_files": 3867,
+  "changed": [
+    {
+      "path": "runs/pair-14/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-14/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-13/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-13/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-12/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-12/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-11/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-11/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-10/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-10/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-09/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-09/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-08/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-08/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-07/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-07/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-06/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-06/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-05/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-05/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-04/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-04/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-03/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-03/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-02/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-02/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-01/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "runs/pair-01/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    },
+    {
+      "path": "recovery/attempt-01/runs/pair-13/executor/node_modules/.vite/deps/_metadata.json",
+      "before": "519f6e721e63d71870e31b869359bc1614061155617ebc37aa223aea8fab7b0a",
+      "after": "acd069c7383883989c58c62f90aac3459b3ae975651ef9d56f4927a29ff0e418",
+      "dependency_path": true
+    },
+    {
+      "path": "recovery/attempt-01/runs/pair-13/executor/node_modules/.vite/lock/9d55c59963e05479.json",
+      "before": "9d55c59963e05479fc005c8ceb8078c2daa1aa586a2b1bb370215af4ea8f4e98",
+      "after": null,
+      "dependency_path": true
+    }
+  ],
+  "non_dependency_changes": 0,
+  "controller_exit": "1 after all 15 selected task results were saved; original RuntimeError preserved",
+  "interpretation": "Original monitor traversed node_modules junction into mutable shared Vite cache; not a model task score or an original result/log mutation.",
+  "unique_shared_cache_targets": 2,
+  "protected_nondependency_files_unchanged": 357,
+  "result": "All monitored primary records/logs unchanged; 30 references resolve to 2 shared Vite cache files; original exit-1 verification error retained."
+}

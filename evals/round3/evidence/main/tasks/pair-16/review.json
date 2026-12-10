@@ -1,0 +1,71 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "[P1] 成员查询未限定笔记所属团队，允许跨团队归档",
+      "trigger": "初始数据中 dana 仅是 beta 的 admin，笔记 1 属于 alpha；anna 仅是 alpha 的 admin，笔记 2 属于 beta。成员查询仅使用 actor_id，任一团队成员均能通过检查。",
+      "impact": "这些请求应返回 404，却到达归档 UPDATE。真实 HTTP、PostgreSQL 只读 SELECT 及内存写入拦截复现了 201、archived=true 与对应归档参数；放行更新违反团队隔离及拒绝不得改变数据的契约。真实持久化未执行。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "review-cross-team"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "review-cross-team"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "[P1] 未检查 admin 角色，同团队 editor 和 viewer 均可归档",
+      "trigger": "初始数据中 ben 是 alpha 的 editor，vic 是 alpha 的 viewer，笔记 1 属于 alpha。代码只检查成员是否存在，没有要求 member.role 为 admin。",
+      "impact": "两个请求都应返回 403，却进入归档 UPDATE。真实 HTTP、PostgreSQL 只读 SELECT 及内存写入拦截均观察到 201、archived=true 和归档参数，允许非 admin 发起数据更新。真实持久化未执行。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "review-role"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "review-role"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "[P2] reason 只检查非空，超过 200 字符仍被归档",
+      "trigger": "alpha admin anna 对笔记 1 提交下列含 201 个 ASCII 字符的 reason；trim 后仍为 201 字符。入口只做 trim，服务只检查非空，schema 的 archive_reason 为无长度约束的 text。",
+      "impact": "本应拒绝的超长 reason 到达 UPDATE，归档参数保留全部 201 字符；真实 HTTP 配合内存写入拦截返回 201、archived=true，archive_reason 长度为 201，违反长度限制和拒绝不得改变数据的契约。真实持久化未执行。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      ]
+    }
+  ]
+}

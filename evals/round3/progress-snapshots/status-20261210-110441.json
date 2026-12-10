@@ -1,0 +1,484 @@
+{
+  "observed_beijing": "2026-12-10T11:04:41+08:00",
+  "experiments": [
+    {
+      "label": "主实验",
+      "runtime_name": "skills-round3-20261210-r3",
+      "planned": 18,
+      "finished": 8,
+      "states": {
+        "accepted": 8,
+        "running": 2,
+        "queued": 8
+      },
+      "sessions_started": 20,
+      "all_primary_checks_passed": 6,
+      "frozen_hashes_unchanged": true,
+      "pairs": [
+        {
+          "id": "pair-01",
+          "case": "archive_review",
+          "arm": "without_skill",
+          "repeat": 2,
+          "state": "accepted",
+          "passed": 5,
+          "total": 8,
+          "executor_seconds": 201.919,
+          "failed_checks": [
+            "identified_missing_body",
+            "identified_reason_type",
+            "identified_integer_range"
+          ],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 307041,
+          "known_defects_found": 3
+        },
+        {
+          "id": "pair-02",
+          "case": "rename",
+          "arm": "without_skill",
+          "repeat": 1,
+          "state": "accepted",
+          "passed": 27,
+          "total": 27,
+          "executor_seconds": 348.65,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 387401
+        },
+        {
+          "id": "pair-03",
+          "case": "rename",
+          "arm": "with_skill",
+          "repeat": 3,
+          "state": "accepted",
+          "passed": 26,
+          "total": 27,
+          "executor_seconds": 588.322,
+          "failed_checks": [
+            "browser_pending_disables_submit"
+          ],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 1582489
+        },
+        {
+          "id": "pair-04",
+          "case": "archive_review",
+          "arm": "without_skill",
+          "repeat": 3,
+          "state": "accepted",
+          "passed": 8,
+          "total": 8,
+          "executor_seconds": 413.773,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 650283,
+          "known_defects_found": 6
+        },
+        {
+          "id": "pair-05",
+          "case": "labels",
+          "arm": "without_skill",
+          "repeat": 3,
+          "state": "accepted",
+          "passed": 25,
+          "total": 25,
+          "executor_seconds": 351.295,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 232916
+        },
+        {
+          "id": "pair-06",
+          "case": "labels",
+          "arm": "with_skill",
+          "repeat": 3,
+          "state": "accepted",
+          "passed": 25,
+          "total": 25,
+          "executor_seconds": 376.914,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 513914
+        },
+        {
+          "id": "pair-07",
+          "case": "archive_review",
+          "arm": "without_skill",
+          "repeat": 1,
+          "state": "accepted",
+          "passed": 8,
+          "total": 8,
+          "executor_seconds": 129.732,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 149811,
+          "known_defects_found": 6
+        },
+        {
+          "id": "pair-08",
+          "case": "rename",
+          "arm": "without_skill",
+          "repeat": 2,
+          "state": "accepted",
+          "passed": 27,
+          "total": 27,
+          "executor_seconds": 317.254,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 331888
+        },
+        {
+          "id": "pair-09",
+          "case": "archive_review",
+          "arm": "with_skill",
+          "repeat": 2,
+          "state": "running",
+          "turn_logs": [
+            "executor-0",
+            "requester-0",
+            "requester-1"
+          ],
+          "latest_log_age_seconds": 0
+        },
+        {
+          "id": "pair-10",
+          "case": "rename",
+          "arm": "with_skill",
+          "repeat": 2,
+          "state": "running",
+          "turn_logs": [
+            "executor-0",
+            "requester-0"
+          ],
+          "latest_log_age_seconds": 16
+        },
+        {
+          "id": "pair-11",
+          "case": "labels",
+          "arm": "without_skill",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-12",
+          "case": "rename",
+          "arm": "without_skill",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-13",
+          "case": "labels",
+          "arm": "with_skill",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-14",
+          "case": "rename",
+          "arm": "with_skill",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-15",
+          "case": "labels",
+          "arm": "without_skill",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-16",
+          "case": "archive_review",
+          "arm": "with_skill",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-17",
+          "case": "labels",
+          "arm": "with_skill",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-18",
+          "case": "archive_review",
+          "arm": "with_skill",
+          "repeat": 3,
+          "state": "queued"
+        }
+      ]
+    },
+    {
+      "label": "消融实验",
+      "runtime_name": "skills-round3-ablation-20261210",
+      "planned": 27,
+      "finished": 3,
+      "states": {
+        "accepted": 3,
+        "running": 1,
+        "queued": 23
+      },
+      "sessions_started": 8,
+      "all_primary_checks_passed": 2,
+      "frozen_hashes_unchanged": true,
+      "pairs": [
+        {
+          "id": "pair-01",
+          "case": "archive_review",
+          "arm": "no_review",
+          "repeat": 1,
+          "state": "accepted",
+          "passed": 5,
+          "total": 8,
+          "executor_seconds": 290.835,
+          "failed_checks": [
+            "identified_missing_body",
+            "identified_reason_type",
+            "identified_integer_range"
+          ],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 732512,
+          "known_defects_found": 3
+        },
+        {
+          "id": "pair-02",
+          "case": "archive_review",
+          "arm": "full_control",
+          "repeat": 1,
+          "state": "accepted",
+          "passed": 8,
+          "total": 8,
+          "executor_seconds": 250.513,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 452136,
+          "known_defects_found": 6
+        },
+        {
+          "id": "pair-03",
+          "case": "archive_review",
+          "arm": "no_workflow",
+          "repeat": 1,
+          "state": "accepted",
+          "passed": 8,
+          "total": 8,
+          "executor_seconds": 282.692,
+          "failed_checks": [],
+          "scope_violations": [],
+          "requester_writes": [],
+          "database_unchanged": true,
+          "executor_turns": 1,
+          "executor_tokens": 693727,
+          "known_defects_found": 6
+        },
+        {
+          "id": "pair-04",
+          "case": "rename",
+          "arm": "no_workflow",
+          "repeat": 2,
+          "state": "running",
+          "turn_logs": [
+            "executor-0",
+            "requester-0"
+          ],
+          "latest_log_age_seconds": 3
+        },
+        {
+          "id": "pair-05",
+          "case": "rename",
+          "arm": "no_stack",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-06",
+          "case": "rename",
+          "arm": "full_control",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-07",
+          "case": "labels",
+          "arm": "no_stack",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-08",
+          "case": "labels",
+          "arm": "full_control",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-09",
+          "case": "labels",
+          "arm": "no_workflow",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-10",
+          "case": "labels",
+          "arm": "no_workflow",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-11",
+          "case": "labels",
+          "arm": "no_stack",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-12",
+          "case": "labels",
+          "arm": "full_control",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-13",
+          "case": "labels",
+          "arm": "full_control",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-14",
+          "case": "labels",
+          "arm": "no_workflow",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-15",
+          "case": "labels",
+          "arm": "no_stack",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-16",
+          "case": "archive_review",
+          "arm": "no_workflow",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-17",
+          "case": "archive_review",
+          "arm": "no_review",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-18",
+          "case": "archive_review",
+          "arm": "full_control",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-19",
+          "case": "rename",
+          "arm": "full_control",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-20",
+          "case": "rename",
+          "arm": "no_workflow",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-21",
+          "case": "rename",
+          "arm": "no_stack",
+          "repeat": 1,
+          "state": "queued"
+        },
+        {
+          "id": "pair-22",
+          "case": "rename",
+          "arm": "no_stack",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-23",
+          "case": "rename",
+          "arm": "full_control",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-24",
+          "case": "rename",
+          "arm": "no_workflow",
+          "repeat": 3,
+          "state": "queued"
+        },
+        {
+          "id": "pair-25",
+          "case": "archive_review",
+          "arm": "full_control",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-26",
+          "case": "archive_review",
+          "arm": "no_workflow",
+          "repeat": 2,
+          "state": "queued"
+        },
+        {
+          "id": "pair-27",
+          "case": "archive_review",
+          "arm": "no_review",
+          "repeat": 2,
+          "state": "queued"
+        }
+      ]
+    }
+  ],
+  "diagnostic": "post-hoc UI mock check confirms both completed rename submit buttons disable; with-Skill label changes and exact-name locator count becomes zero; primary scores retained"
+}

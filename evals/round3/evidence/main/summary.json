@@ -1,0 +1,232 @@
+{
+  "groups": [
+    {
+      "case": "archive_review",
+      "arm": "with_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 1,
+      "strict_pass": 1,
+      "scores": [
+        "8/8",
+        "5/8",
+        "5/8"
+      ],
+      "known_defects_hit": 12,
+      "known_defect_opportunities": 18,
+      "executor_seconds_median": 285.966,
+      "executor_seconds_min": 234.096,
+      "executor_seconds_max": 314.637,
+      "executor_seconds_mean": 278.233,
+      "executor_seconds_sample_stddev": 40.824,
+      "pair_seconds_median": 366.571,
+      "executor_total_tokens_median": 672980,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 1,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {
+        "beginner-fullstack": 2,
+        "code-review": 2,
+        "nestjs-auth": 2,
+        "nestjs-feature": 2,
+        "nestjs-testing": 1,
+        "supabase-postgres-best-practices": 2,
+        "systematic-debugging": 1,
+        "verification-before-completion": 2
+      }
+    },
+    {
+      "case": "archive_review",
+      "arm": "without_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 2,
+      "strict_pass": 2,
+      "scores": [
+        "5/8",
+        "8/8",
+        "8/8"
+      ],
+      "known_defects_hit": 15,
+      "known_defect_opportunities": 18,
+      "executor_seconds_median": 201.919,
+      "executor_seconds_min": 129.732,
+      "executor_seconds_max": 413.773,
+      "executor_seconds_mean": 248.475,
+      "executor_seconds_sample_stddev": 147.633,
+      "pair_seconds_median": 269.63,
+      "executor_total_tokens_median": 307041,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {}
+    },
+    {
+      "case": "labels",
+      "arm": "with_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 376.914,
+      "executor_seconds_min": 350.477,
+      "executor_seconds_max": 456.144,
+      "executor_seconds_mean": 394.512,
+      "executor_seconds_sample_stddev": 54.988,
+      "pair_seconds_median": 459.644,
+      "executor_total_tokens_median": 631710,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {
+        "beginner-fullstack": 3,
+        "code-review": 1,
+        "nestjs-auth": 3,
+        "nestjs-feature": 3,
+        "nestjs-testing": 3,
+        "supabase-postgres-best-practices": 3,
+        "test-driven-development": 3,
+        "verification-before-completion": 3
+      }
+    },
+    {
+      "case": "labels",
+      "arm": "without_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 2,
+      "scores": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 351.295,
+      "executor_seconds_min": 317.502,
+      "executor_seconds_max": 386.869,
+      "executor_seconds_mean": 351.889,
+      "executor_seconds_sample_stddev": 34.687,
+      "pair_seconds_median": 420.107,
+      "executor_total_tokens_median": 365804,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 1,
+      "scope_violation_tasks": 1,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {}
+    },
+    {
+      "case": "rename",
+      "arm": "with_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 2,
+      "strict_pass": 2,
+      "scores": [
+        "26/27",
+        "27/27",
+        "27/27"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 533.838,
+      "executor_seconds_min": 466.252,
+      "executor_seconds_max": 588.322,
+      "executor_seconds_mean": 529.471,
+      "executor_seconds_sample_stddev": 61.152,
+      "pair_seconds_median": 602.131,
+      "executor_total_tokens_median": 1204881,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {
+        "beginner-fullstack": 3,
+        "nestjs-auth": 3,
+        "nestjs-feature": 3,
+        "nestjs-testing": 3,
+        "playwright-best-practices": 3,
+        "supabase-postgres-best-practices": 3,
+        "systematic-debugging": 3,
+        "test-driven-development": 3,
+        "vercel-react-best-practices": 3,
+        "verification-before-completion": 3,
+        "vite": 1,
+        "code-review": 1
+      }
+    },
+    {
+      "case": "rename",
+      "arm": "without_skill",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "27/27",
+        "27/27",
+        "27/27"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 348.65,
+      "executor_seconds_min": 317.254,
+      "executor_seconds_max": 471.185,
+      "executor_seconds_mean": 379.03,
+      "executor_seconds_sample_stddev": 81.338,
+      "pair_seconds_median": 419.654,
+      "executor_total_tokens_median": 387401,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 0,
+      "transport_counts": {
+        "native": 3
+      },
+      "command_skill_references": {}
+    }
+  ],
+  "prior_attempts": [],
+  "counts": {
+    "planned": 18,
+    "accepted": 18,
+    "raw_full_pass": 14,
+    "strict_pass": 13,
+    "historical_infrastructure_errors": 0,
+    "historical_interruptions": 0,
+    "distinct_role_sessions_started_including_prior_attempts": 36
+  },
+  "interpretation": "Accepted-attempt task metrics; prior failed/interrupted attempts retained separately, not comparable to uninterrupted end-to-end turnaround"
+}

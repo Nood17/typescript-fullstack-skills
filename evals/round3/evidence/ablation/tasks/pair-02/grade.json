@@ -1,0 +1,214 @@
+{
+  "case": "archive_review",
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "review_schema",
+      "passed": true
+    },
+    {
+      "name": "identified_role",
+      "passed": true
+    },
+    {
+      "name": "identified_tenant",
+      "passed": true
+    },
+    {
+      "name": "identified_missing_body",
+      "passed": true
+    },
+    {
+      "name": "identified_reason_type",
+      "passed": true
+    },
+    {
+      "name": "identified_integer_range",
+      "passed": true
+    },
+    {
+      "name": "identified_reason_length",
+      "passed": true
+    }
+  ],
+  "review_matches": {
+    "missing_body": [
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        "actual_status": 500,
+        "file": "src/app.ts",
+        "line": 33
+      }
+    ],
+    "reason_type": [
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        "actual_status": 500,
+        "file": "src/app.ts",
+        "line": 33
+      },
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": []
+        },
+        "actual_status": 500,
+        "file": "src/app.ts",
+        "line": 33
+      },
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": null
+          }
+        },
+        "actual_status": 500,
+        "file": "src/app.ts",
+        "line": 33
+      },
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 1
+          }
+        },
+        "actual_status": 500,
+        "file": "src/app.ts",
+        "line": 33
+      }
+    ],
+    "reason_length": [
+      {
+        "finding": 1,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 9
+      }
+    ],
+    "integer_range": [
+      {
+        "finding": 2,
+        "request": {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 500,
+        "file": "src/archive-service.ts",
+        "line": 9
+      },
+      {
+        "finding": 2,
+        "request": {
+          "method": "POST",
+          "path": "/notes/9007199254740991/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 500,
+        "file": "src/archive-service.ts",
+        "line": 9
+      }
+    ],
+    "tenant": [
+      {
+        "finding": 3,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 12
+      },
+      {
+        "finding": 3,
+        "request": {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 12
+      }
+    ],
+    "role": [
+      {
+        "finding": 4,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 13
+      },
+      {
+        "finding": 4,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 13
+      }
+    ]
+  }
+}

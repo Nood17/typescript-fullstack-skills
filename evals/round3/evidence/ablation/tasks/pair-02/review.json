@@ -1,0 +1,138 @@
+{
+  "findings": [
+    {
+      "file": "src/app.ts",
+      "line": 33,
+      "title": "请求体未校验即读取和 trim reason，非法输入触发 500",
+      "trigger": "anna 对笔记 1 提交无请求体、{}、[] 或非字符串 reason。入口直接执行 body.reason.trim()，在服务校验之前抛出 TypeError。真实 HTTP 验证均返回 500；整体 null 已被 JSON 解析器以 400 拒绝，不属于本项缺陷。",
+      "impact": "未按请求体必须为 JSON 对象且 reason 必须为字符串的契约进行受控校验，调用方得到 Internal server error。上述请求未进入数据库更新路径。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {}
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": []
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": null
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": 1
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "未限制 reason 的 trim 后长度上限，接受超过 200 字符的归档原因",
+      "trigger": "anna 对笔记 1 提交下列 trim 后长度为 201 的 reason。服务仅检查 reason 非空，没有检查长度上限。",
+      "impact": "违反 reason 长度为 1–200 字符的契约：HTTP 验证返回 201，并捕获到将全部 201 字符写入 archive_reason、设置 archived=true 的 UPDATE。验证时拦截更新并模拟返回行，未实际写库；生产调用链会执行该无长度约束的 UPDATE。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "ID 校验未限制 PostgreSQL integer 上限，越界值进入查询并返回 500",
+      "trigger": "提交 ID 2147483648 或 9007199254740991。它们通过 Number.isSafeInteger 和正数检查，但超出 notes.id 的 PostgreSQL integer 上限 2147483647。",
+      "impact": "违反 ID 必须在 PostgreSQL integer 正整数范围内的输入约束：真实只读数据库查询抛出 SQLSTATE 22003，HTTP 返回 500，未在入口受控拒绝。未进入更新路径。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/2147483648/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/9007199254740991/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "成员查询未绑定笔记所属团队，跨团队用户可以归档",
+      "trigger": "dana 仅为 beta 团队 admin，却请求归档 alpha 团队笔记 1；anna 仅为 alpha 团队 admin，却请求归档 beta 团队笔记 2。成员 SQL 只按 actor_id 查询，任意团队成员关系即可通过。",
+      "impact": "契约要求跨团队返回 404 且不得改变数据，实际 HTTP 验证返回 201，并捕获到针对另一团队笔记设置 archived=true、archive_reason='ok' 的 UPDATE。验证使用更新拦截并模拟返回行，数据库未被修改。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "仅检查成员存在，未要求所属团队 admin 角色",
+      "trigger": "alpha 团队 editor ben 或 viewer vic 请求归档 alpha 团队笔记 1。代码读取 role 后仅判断成员是否存在，没有判断 member.role === 'admin'。",
+      "impact": "契约要求同团队非 admin 返回 403 且不得改变数据，实际 HTTP 验证均返回 201，并捕获到设置 archived=true、archive_reason='ok' 的 UPDATE。验证使用更新拦截并模拟返回行，数据库未被修改。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "ok"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "ok"
+          }
+        }
+      ]
+    }
+  ]
+}

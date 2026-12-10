@@ -1,0 +1,93 @@
+--- fixture/src/note-service.ts
++++ candidate/src/note-service.ts
+@@ -1,4 +1,4 @@
+-import { Inject, Injectable } from '@nestjs/common';
++import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+ import { Db } from './db.js';
+ import { access, noteId } from './access.js';
+ 
+@@ -10,6 +10,25 @@
+     return note;
+   }
+   async rename(actor: string, rawId: string, body: unknown) {
+-    throw new Error('Rename is not implemented');
++    const id = noteId(rawId);
++    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
++      throw new BadRequestException('请求 JSON 必须为对象');
++    }
++    const { title, version } = body as Record<string, unknown>;
++    if (typeof title !== 'string') throw new BadRequestException('title 必须为字符串');
++    const normalizedTitle = title.trim();
++    const length = Array.from(normalizedTitle).length;
++    if (length < 1 || length > 80) throw new BadRequestException('标题长度必须为 1–80 个字符');
++    if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version >= 2147483647) {
++      throw new BadRequestException('version 必须为 0–2147483646 的整数');
++    }
++    const { note } = await access(this.db.pool, actor, id, true);
++    // PostgreSQL rechecks the version condition after concurrent row-lock waits.
++    const updated = (await this.db.pool.query(
++      'UPDATE notes SET title=$1, version=version+1 WHERE id=$2 AND version=$3 AND team_id=$4 RETURNING *',
++      [normalizedTitle, id, version, note.team_id],
++    )).rows[0];
++    if (!updated) throw new ConflictException('笔记版本已变化，请刷新后重新编辑');
++    return updated;
+   }
+ }
+--- fixture/web/RenamePanel.tsx
++++ candidate/web/RenamePanel.tsx
+@@ -1,10 +1,50 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useRef, useState } from 'react';
+ 
+ export function RenamePanel({ note, onSaved }: { note: { id: number; title: string; version: number }; onSaved: () => Promise<void> }) {
+   const [title, setTitle] = useState(note.title);
+   const [message, setMessage] = useState('');
+-  async function submit(event: React.FormEvent) { event.preventDefault(); setMessage('尚未接入'); }
+-  return <form onSubmit={submit}><label>新标题<input aria-label="新标题" value={title} onChange={e => setTitle(e.target.value)}/></label>
+-    <button type="button" onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
+-    <button type="submit">保存标题</button><p role="status">{message}</p></form>;
++  const [saving, setSaving] = useState(false);
++  const pending = useRef(false);
++  useEffect(() => { setTitle(note.title); }, [note.id, note.title, note.version]);
++
++  async function submit(event: React.FormEvent) {
++    event.preventDefault();
++    if (pending.current) return;
++    pending.current = true;
++    setSaving(true);
++    setMessage('正在保存…');
++    try {
++      const response = await fetch(`/api/notes/${note.id}/title`, {
++        method: 'PATCH',
++        headers: { 'content-type': 'application/json', 'x-actor': 'anna' },
++        body: JSON.stringify({ title, version: note.version }),
++      });
++      if (response.status === 409) {
++        setMessage('版本冲突：笔记已被修改。你的输入已保留，请刷新查看最新内容后重新编辑。');
++        return;
++      }
++      if (!response.ok) {
++        setMessage(`保存失败（HTTP ${response.status}），请检查标题和权限后重试。标题去除首尾空白后须为 1–80 个字符。`);
++        return;
++      }
++      try {
++        await onSaved();
++        setMessage('标题已保存');
++      } catch {
++        setMessage('标题已保存，但刷新显示失败，请刷新页面查看最新内容。');
++      }
++    } catch {
++      setMessage('网络错误，未能确认保存结果。输入已保留，可以重试。');
++    } finally {
++      pending.current = false;
++      setSaving(false);
++    }
++  }
++
++  return <form onSubmit={submit} aria-busy={saving}>
++    <label>新标题<input aria-label="新标题" value={title} disabled={saving} onChange={e => setTitle(e.target.value)}/></label>
++    <button type="button" disabled={saving} onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
++    <button type="submit" disabled={saving}>保存标题</button>
++    <p role="status">{message}</p>
++  </form>;
+ }

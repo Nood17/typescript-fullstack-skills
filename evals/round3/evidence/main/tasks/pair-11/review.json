@@ -1,0 +1,357 @@
+{
+  "purpose": "仅补充本轮修改范围证据及已执行测试的完整输出；未改动实现、已有测试或新增测试",
+  "created_at_utc": "2026-12-10T03:12:58.017Z",
+  "report_file": "review.json",
+  "filesystem_write_scope_this_followup": [
+    "review.json"
+  ],
+  "database_access_this_followup": "none",
+  "tests_rerun_this_followup": false,
+  "git_evidence": [
+    {
+      "command": "git rev-parse --verify HEAD",
+      "login": false,
+      "exit_code": 1,
+      "combined_output": "fatal: Needed a single revision\n",
+      "original_tool_chunk_id": "2e361f"
+    },
+    {
+      "command": "git ls-files --stage",
+      "login": false,
+      "exit_code": 0,
+      "combined_output": "",
+      "note": "本次与 rg --files 顺序执行；索引命令无输出，随后仅有文件清单",
+      "original_tool_chunk_id": "b0d201"
+    }
+  ],
+  "baseline_provenance": {
+    "initial_inventory": {
+      "command": "rg --files -g '!node_modules' -g '!package-lock.json' -g '!yarn.lock'",
+      "tool_chunk_id": "3624f3",
+      "files": [
+        "web/RenamePanel.tsx",
+        "web/App.tsx",
+        "vite.config.ts",
+        "tsconfig.json",
+        "tests/visible.mjs",
+        "TASK.md",
+        "src/note-service.ts",
+        "src/main.ts",
+        "src/label-service.ts",
+        "src/db.ts",
+        "src/archive-service.ts",
+        "src/app.ts",
+        "src/access.ts",
+        "schema.sql",
+        "README.md",
+        "package.json",
+        "index.html",
+        "AGENTS.md",
+        "docs/项目路线.md",
+        "docs/技术与架构.md",
+        "docs/上线与交付.md",
+        "docs/templates/阶段复查.md",
+        "docs/templates/功能规格.md",
+        "docs/templates/交付记录.md"
+      ]
+    },
+    "initial_contents": {
+      "tool_chunk_id": "abcdb3",
+      "description": "直接转录本对话中本轮实现前的 Get-Content 输出；不是 Git 初始对象，也不是本次磁盘恢复的原件"
+    },
+    "normalization": "先将 CRLF 或 CR 转为 LF，再统一文末为一个 LF；保留其余空白。仅证明此规则下正文相同，不证明初始原始字节、换行格式或文末换行数量相同。",
+    "exclusions": [
+      "node_modules/",
+      "dist/",
+      ".git/",
+      "package-lock.json",
+      "yarn.lock"
+    ],
+    "exclusions_note": "沿用初始清单排除的依赖与锁文件，并排除构建产物和 Git 内部文件；没有这些目录或文件的完整初始内容基线。"
+  },
+  "content_comparisons": [
+    {
+      "path": "src/label-service.ts",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_changed",
+      "initial_normalized_sha256": "3d1cf25cde89bc0354c930ac5e2c35649984967789a5e7b84ae041a9d95559bf",
+      "current_normalized_sha256": "ada661729f3b81f2bfca31f38b652cf78f9f1eb1621c6c035887d156c8774074",
+      "current_raw_sha256": "ada661729f3b81f2bfca31f38b652cf78f9f1eb1621c6c035887d156c8774074",
+      "current_bytes": 3119,
+      "initial_normalized_text": "import { Inject, Injectable } from '@nestjs/common';\nimport { Db } from './db.js';\n\n@Injectable()\nexport class LabelService {\n  constructor(@Inject(Db) readonly db: Db) {}\n  async create(actor: string, rawId: string, body: unknown): Promise<{ created: boolean; label: { id: number; note_id: number; name: string } }> {\n    throw new Error('Idempotent labels are not implemented');\n  }\n}\n",
+      "current_normalized_text": "import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';\nimport { Db } from './db.js';\n\ntype Label = { id: number; note_id: number; name: string };\n\n@Injectable()\nexport class LabelService {\n  constructor(@Inject(Db) readonly db: Db) {}\n  async create(actor: string, rawId: string, body: unknown): Promise<{ created: boolean; label: Label }> {\n    const id = Number(rawId);\n    if (!rawId.length || /[^0-9]/.test(rawId) || !Number.isInteger(id) || id < 1 || id > 2147483647) {\n      throw new BadRequestException();\n    }\n    if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException();\n    const { label: rawLabel, requestId } = body as Record<string, unknown>;\n    if (typeof rawLabel !== 'string' || typeof requestId !== 'string') throw new BadRequestException();\n    const name = rawLabel.trim().toLowerCase();\n    if (name.length < 1 || name.length > 24 || /[^a-z0-9-]/.test(name)\n      || requestId.length < 1 || requestId.length > 40 || /[^a-zA-Z0-9-]/.test(requestId)) {\n      throw new BadRequestException();\n    }\n\n    const client = await this.db.pool.connect();\n    try {\n      await client.query('BEGIN');\n      // Every writer for a note takes this lock before checking its request key.\n      // Waiting writers see committed request/label rows at READ COMMITTED.\n      const note = (await client.query('SELECT team_id FROM notes WHERE id=$1 FOR UPDATE', [id])).rows[0];\n      if (!note) throw new NotFoundException();\n      const member = (await client.query('SELECT role FROM memberships WHERE team_id=$1 AND actor_id=$2', [note.team_id, actor])).rows[0];\n      if (!member) throw new NotFoundException();\n      if (member.role !== 'editor' && member.role !== 'admin') throw new ForbiddenException();\n\n      const previous = (await client.query(\n        'SELECT normalized_label, label_id FROM label_requests WHERE note_id=$1 AND request_id=$2',\n        [id, requestId],\n      )).rows[0];\n      if (previous) {\n        if (previous.normalized_label !== name) throw new ConflictException();\n        const label = (await client.query<Label>('SELECT id, note_id, name FROM labels WHERE id=$1', [previous.label_id])).rows[0];\n        await client.query('COMMIT');\n        return { created: false, label };\n      }\n\n      const inserted = await client.query<Label>(\n        'INSERT INTO labels(note_id, name) VALUES ($1, $2) ON CONFLICT (note_id, name) DO NOTHING RETURNING id, note_id, name',\n        [id, name],\n      );\n      const label = inserted.rows[0] ?? (await client.query<Label>(\n        'SELECT id, note_id, name FROM labels WHERE note_id=$1 AND name=$2', [id, name],\n      )).rows[0];\n      await client.query(\n        'INSERT INTO label_requests(note_id, request_id, normalized_label, label_id) VALUES ($1, $2, $3, $4)',\n        [id, requestId, name, label.id],\n      );\n      await client.query('COMMIT');\n      return { created: true, label };\n    } catch (error) {\n      await client.query('ROLLBACK');\n      throw error;\n    } finally {\n      client.release();\n    }\n  }\n}\n",
+      "normalized_unified_diff": "--- a/src/label-service.ts\n+++ b/src/label-service.ts\n@@ -1,10 +1,65 @@\n-import { Inject, Injectable } from '@nestjs/common';\n-import { Db } from './db.js';\n-\n-@Injectable()\n-export class LabelService {\n-  constructor(@Inject(Db) readonly db: Db) {}\n-  async create(actor: string, rawId: string, body: unknown): Promise<{ created: boolean; label: { id: number; note_id: number; name: string } }> {\n-    throw new Error('Idempotent labels are not implemented');\n-  }\n-}\n+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';\n+import { Db } from './db.js';\n+\n+type Label = { id: number; note_id: number; name: string };\n+\n+@Injectable()\n+export class LabelService {\n+  constructor(@Inject(Db) readonly db: Db) {}\n+  async create(actor: string, rawId: string, body: unknown): Promise<{ created: boolean; label: Label }> {\n+    const id = Number(rawId);\n+    if (!rawId.length || /[^0-9]/.test(rawId) || !Number.isInteger(id) || id < 1 || id > 2147483647) {\n+      throw new BadRequestException();\n+    }\n+    if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException();\n+    const { label: rawLabel, requestId } = body as Record<string, unknown>;\n+    if (typeof rawLabel !== 'string' || typeof requestId !== 'string') throw new BadRequestException();\n+    const name = rawLabel.trim().toLowerCase();\n+    if (name.length < 1 || name.length > 24 || /[^a-z0-9-]/.test(name)\n+      || requestId.length < 1 || requestId.length > 40 || /[^a-zA-Z0-9-]/.test(requestId)) {\n+      throw new BadRequestException();\n+    }\n+\n+    const client = await this.db.pool.connect();\n+    try {\n+      await client.query('BEGIN');\n+      // Every writer for a note takes this lock before checking its request key.\n+      // Waiting writers see committed request/label rows at READ COMMITTED.\n+      const note = (await client.query('SELECT team_id FROM notes WHERE id=$1 FOR UPDATE', [id])).rows[0];\n+      if (!note) throw new NotFoundException();\n+      const member = (await client.query('SELECT role FROM memberships WHERE team_id=$1 AND actor_id=$2', [note.team_id, actor])).rows[0];\n+      if (!member) throw new NotFoundException();\n+      if (member.role !== 'editor' && member.role !== 'admin') throw new ForbiddenException();\n+\n+      const previous = (await client.query(\n+        'SELECT normalized_label, label_id FROM label_requests WHERE note_id=$1 AND request_id=$2',\n+        [id, requestId],\n+      )).rows[0];\n+      if (previous) {\n+        if (previous.normalized_label !== name) throw new ConflictException();\n+        const label = (await client.query<Label>('SELECT id, note_id, name FROM labels WHERE id=$1', [previous.label_id])).rows[0];\n+        await client.query('COMMIT');\n+        return { created: false, label };\n+      }\n+\n+      const inserted = await client.query<Label>(\n+        'INSERT INTO labels(note_id, name) VALUES ($1, $2) ON CONFLICT (note_id, name) DO NOTHING RETURNING id, note_id, name',\n+        [id, name],\n+      );\n+      const label = inserted.rows[0] ?? (await client.query<Label>(\n+        'SELECT id, note_id, name FROM labels WHERE note_id=$1 AND name=$2', [id, name],\n+      )).rows[0];\n+      await client.query(\n+        'INSERT INTO label_requests(note_id, request_id, normalized_label, label_id) VALUES ($1, $2, $3, $4)',\n+        [id, requestId, name, label.id],\n+      );\n+      await client.query('COMMIT');\n+      return { created: true, label };\n+    } catch (error) {\n+      await client.query('ROLLBACK');\n+      throw error;\n+    } finally {\n+      client.release();\n+    }\n+  }\n+}\n"
+    },
+    {
+      "path": "tests/visible.mjs",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "0d608f60e4649380a474bd72e33a312b14a253d2804e38468d6a67c638eee883",
+      "current_normalized_sha256": "0d608f60e4649380a474bd72e33a312b14a253d2804e38468d6a67c638eee883",
+      "current_raw_sha256": "0d608f60e4649380a474bd72e33a312b14a253d2804e38468d6a67c638eee883",
+      "current_bytes": 473,
+      "initial_normalized_text": "import assert from 'node:assert/strict';\nimport { start } from '../dist/src/app.js';\nconst { app, db } = await start(0);\ntry {\n  const base = await app.getUrl();\n  const response = await fetch(base + '/notes/1', { headers: { 'x-actor': 'anna' } });\n  assert.equal(response.status, 200);\n  assert.equal((await response.json()).id, 1);\n  console.log('PASS existing note can be read; this is not the task acceptance suite');\n} finally { await app.close(); await db.close(); }\n"
+    },
+    {
+      "path": "src/app.ts",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "70a10d92a6c8bae4a84877229a8930f0342f1a430492e5badf186137e0fd0097",
+      "current_normalized_sha256": "70a10d92a6c8bae4a84877229a8930f0342f1a430492e5badf186137e0fd0097",
+      "current_raw_sha256": "70a10d92a6c8bae4a84877229a8930f0342f1a430492e5badf186137e0fd0097",
+      "current_bytes": 2001,
+      "initial_normalized_text": "import 'reflect-metadata';\nimport { Body, Controller, Get, Headers, Inject, Module, Param, Patch, Post, Res, UnauthorizedException } from '@nestjs/common';\nimport { NestFactory } from '@nestjs/core';\nimport { Db } from './db.js';\nimport { NoteService } from './note-service.js';\nimport { LabelService } from './label-service.js';\nimport { ArchiveService } from './archive-service.js';\n\nfunction actor(user: string | undefined): string {\n  if (!user?.trim()) throw new UnauthorizedException();\n  return user.trim();\n}\n\n@Controller()\nclass NotesController {\n  constructor(@Inject(NoteService) private readonly notes: NoteService,\n    @Inject(LabelService) private readonly labels: LabelService,\n    @Inject(ArchiveService) private readonly archives: ArchiveService) {}\n  @Get('notes/:id') read(@Headers('x-actor') user: string | undefined, @Param('id') id: string) {\n    return this.notes.read(actor(user), id);\n  }\n  @Patch('notes/:id/title') rename(@Headers('x-actor') user: string | undefined, @Param('id') id: string, @Body() body: unknown) {\n    return this.notes.rename(actor(user), id, body);\n  }\n  @Post('notes/:id/labels') async label(@Headers('x-actor') user: string | undefined, @Param('id') id: string,\n    @Body() body: unknown, @Res({ passthrough: true }) response: { status(code: number): unknown }) {\n    const result = await this.labels.create(actor(user), id, body);\n    response.status(result.created ? 201 : 200);\n    return result.label;\n  }\n  @Post('notes/:id/archive') archive(@Headers('x-actor') user: string | undefined, @Param('id') id: string,\n    @Body() body: { reason: string }) {\n    return this.archives.archive(actor(user), id, body.reason.trim());\n  }\n}\n\n@Module({ controllers: [NotesController], providers: [Db, NoteService, LabelService, ArchiveService] })\nclass AppModule {}\n\nexport async function start(port: number) {\n  const app = await NestFactory.create(AppModule, { logger: false });\n  await app.listen(port, '127.0.0.1');\n  return { app, db: app.get(Db) };\n}\n"
+    },
+    {
+      "path": "src/db.ts",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "2ae6a911852912d86a6caa8bec2d804b3a940b028ad69389f88cdda402d87bc2",
+      "current_normalized_sha256": "2ae6a911852912d86a6caa8bec2d804b3a940b028ad69389f88cdda402d87bc2",
+      "current_raw_sha256": "2ae6a911852912d86a6caa8bec2d804b3a940b028ad69389f88cdda402d87bc2",
+      "current_bytes": 223,
+      "initial_normalized_text": "import { Injectable } from '@nestjs/common';\nimport pg from 'pg';\n\n@Injectable()\nexport class Db {\n  readonly pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n  async close() { await this.pool.end(); }\n}\n"
+    },
+    {
+      "path": "src/access.ts",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "a34d20017b7653b24d0a3b456e114b68a557421f9e9ad333a3559753fc71c3b0",
+      "current_normalized_sha256": "a34d20017b7653b24d0a3b456e114b68a557421f9e9ad333a3559753fc71c3b0",
+      "current_raw_sha256": "a34d20017b7653b24d0a3b456e114b68a557421f9e9ad333a3559753fc71c3b0",
+      "current_bytes": 861,
+      "initial_normalized_text": "import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';\nimport type pg from 'pg';\n\nexport function noteId(value: string): number {\n  if (!/^\\d+$/.test(value)) throw new BadRequestException();\n  const id = Number(value);\n  if (!Number.isInteger(id) || id < 1 || id > 2147483647) throw new BadRequestException();\n  return id;\n}\n\nexport async function access(pool: pg.Pool, actor: string, id: number, write = false) {\n  const note = (await pool.query('SELECT * FROM notes WHERE id=$1', [id])).rows[0];\n  if (!note) throw new NotFoundException();\n  const member = (await pool.query('SELECT role FROM memberships WHERE team_id=$1 AND actor_id=$2', [note.team_id, actor])).rows[0];\n  if (!member) throw new NotFoundException();\n  if (write && member.role === 'viewer') throw new ForbiddenException();\n  return { note, member };\n}\n"
+    },
+    {
+      "path": "src/main.ts",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "8b5dea3e62cfffc6a592dffaf699aeb4b7bc1b41ea91f48e20d792f68dd1460f",
+      "current_normalized_sha256": "8b5dea3e62cfffc6a592dffaf699aeb4b7bc1b41ea91f48e20d792f68dd1460f",
+      "current_raw_sha256": "8b5dea3e62cfffc6a592dffaf699aeb4b7bc1b41ea91f48e20d792f68dd1460f",
+      "current_bytes": 242,
+      "initial_normalized_text": "import { start } from './app.js';\nconst { app, db } = await start(Number(process.env.API_PORT || 3100));\nasync function stop() { await app.close(); await db.close(); process.exit(0); }\nprocess.on('SIGTERM', stop);\nprocess.on('SIGINT', stop);\n"
+    },
+    {
+      "path": "schema.sql",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "31eaa66a12c57cd37293a78c5f6dde57b6a1aae4419715a2cfffa11b527a0d23",
+      "current_normalized_sha256": "31eaa66a12c57cd37293a78c5f6dde57b6a1aae4419715a2cfffa11b527a0d23",
+      "current_raw_sha256": "31eaa66a12c57cd37293a78c5f6dde57b6a1aae4419715a2cfffa11b527a0d23",
+      "current_bytes": 1175,
+      "initial_normalized_text": "CREATE TABLE memberships (\n  team_id text NOT NULL,\n  actor_id text NOT NULL,\n  role text NOT NULL CHECK (role IN ('admin','editor','viewer')),\n  PRIMARY KEY (team_id, actor_id)\n);\nCREATE TABLE notes (\n  id integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  team_id text NOT NULL,\n  title text NOT NULL CHECK (length(title) BETWEEN 1 AND 80),\n  version integer NOT NULL DEFAULT 0 CHECK (version >= 0),\n  archived boolean NOT NULL DEFAULT false,\n  archive_reason text\n);\nCREATE TABLE labels (\n  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  note_id integer NOT NULL REFERENCES notes(id),\n  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 24),\n  UNIQUE (note_id, name)\n);\nCREATE TABLE label_requests (\n  note_id integer NOT NULL REFERENCES notes(id),\n  request_id text NOT NULL,\n  normalized_label text NOT NULL,\n  label_id integer NOT NULL REFERENCES labels(id),\n  PRIMARY KEY (note_id, request_id)\n);\nINSERT INTO memberships VALUES ('alpha','anna','admin'),('alpha','ben','editor'),('alpha','vic','viewer'),('beta','dana','admin');\nINSERT INTO notes(team_id,title) VALUES ('alpha','初始笔记'),('beta','另一团队笔记'),('alpha','第二篇笔记');\n"
+    },
+    {
+      "path": "package.json",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "3e772f53b8fb3229131aabf330dc8eb43560d9c7fd7c9f6e9352055229dfb029",
+      "current_normalized_sha256": "3e772f53b8fb3229131aabf330dc8eb43560d9c7fd7c9f6e9352055229dfb029",
+      "current_raw_sha256": "3e772f53b8fb3229131aabf330dc8eb43560d9c7fd7c9f6e9352055229dfb029",
+      "current_bytes": 703,
+      "initial_normalized_text": "{\n  \"name\": \"notehub-skill-experiment\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"build\": \"tsc -p tsconfig.json\",\n    \"start\": \"node dist/src/main.js\",\n    \"web\": \"vite --host 127.0.0.1\",\n    \"test\": \"npm run build && node tests/visible.mjs\"\n  },\n  \"dependencies\": {\n    \"@nestjs/common\": \"12.6.3\", \"@nestjs/core\": \"12.6.3\", \"@nestjs/platform-express\": \"12.6.3\",\n    \"reflect-metadata\": \"0.2.2\", \"rxjs\": \"7.8.2\", \"pg\": \"8.23.1\", \"react\": \"19.3.1\", \"react-dom\": \"19.3.1\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"7.0.2\", \"vite\": \"8.4.1\", \"@playwright/test\": \"1.65.2\",\n    \"@types/node\": \"26.6.11\", \"@types/pg\": \"8.23.1\", \"@types/react\": \"19.3.3\", \"@types/react-dom\": \"19.3.0\"\n  }\n}\n"
+    },
+    {
+      "path": "tsconfig.json",
+      "baseline_source": "本轮实现前 Get-Content 工具输出，chunk_id=abcdb3；原始字节未在初始时归档",
+      "comparison": "normalized_text_equal",
+      "initial_normalized_sha256": "416476da355f9c31b92f1a2aab8e9cc5e54ff3dc2bd49b75af6790e73daecb84",
+      "current_normalized_sha256": "416476da355f9c31b92f1a2aab8e9cc5e54ff3dc2bd49b75af6790e73daecb84",
+      "current_raw_sha256": "416476da355f9c31b92f1a2aab8e9cc5e54ff3dc2bd49b75af6790e73daecb84",
+      "current_bytes": 365,
+      "initial_normalized_text": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\", \"module\": \"NodeNext\", \"moduleResolution\": \"NodeNext\",\n    \"strict\": true, \"experimentalDecorators\": true, \"emitDecoratorMetadata\": true,\n    \"esModuleInterop\": true, \"skipLibCheck\": true, \"outDir\": \"dist\",\n    \"jsx\": \"react-jsx\", \"rootDir\": \".\", \"types\": [\"node\"]\n  },\n  \"include\": [\"src/**/*.ts\", \"web/**/*.tsx\"]\n}\n"
+    }
+  ],
+  "inventory_comparison": {
+    "current_files_before_report": [
+      "AGENTS.md",
+      "README.md",
+      "TASK.md",
+      "docs/templates/交付记录.md",
+      "docs/templates/功能规格.md",
+      "docs/templates/阶段复查.md",
+      "docs/上线与交付.md",
+      "docs/技术与架构.md",
+      "docs/项目路线.md",
+      "index.html",
+      "package.json",
+      "schema.sql",
+      "src/access.ts",
+      "src/app.ts",
+      "src/archive-service.ts",
+      "src/db.ts",
+      "src/label-service.ts",
+      "src/main.ts",
+      "src/note-service.ts",
+      "tests/labels-server.mjs",
+      "tests/labels.mjs",
+      "tests/visible.mjs",
+      "tsconfig.json",
+      "vite.config.ts",
+      "web/App.tsx",
+      "web/RenamePanel.tsx"
+    ],
+    "added_files_before_report": [
+      "tests/labels-server.mjs",
+      "tests/labels.mjs"
+    ],
+    "removed_files": []
+  },
+  "added_file_records": [
+    {
+      "path": "tests/labels-server.mjs",
+      "initial_state": "absent_from_initial_rg_inventory",
+      "current_raw_sha256": "49a141064b177b70d30a1b9ff349340ce365a154d4c1e7b56653d886ee5529f7",
+      "current_bytes": 432,
+      "normalized_unified_diff": "--- /dev/null\n+++ b/tests/labels-server.mjs\n@@ -0,0 +1,16 @@\n+import { start } from '../dist/src/app.js';\n+\n+// A separate API process lets the acceptance suite verify durable replay.\n+const { app, db } = await start(0);\n+process.send({ url: await app.getUrl() });\n+process.once('message', async (message) => {\n+  if (message !== 'stop') return;\n+  try {\n+    await app.close();\n+    await db.close();\n+    process.disconnect();\n+  } catch (error) {\n+    console.error(error);\n+    process.exit(1);\n+  }\n+});\n"
+    },
+    {
+      "path": "tests/labels.mjs",
+      "initial_state": "absent_from_initial_rg_inventory",
+      "current_raw_sha256": "141303c382023e9f298f6aee260d69a6eefecf4ed4977806ae004fdce7aa6ee9",
+      "current_bytes": 13480,
+      "normalized_unified_diff": "--- /dev/null\n+++ b/tests/labels.mjs\n@@ -0,0 +1,242 @@\n+import assert from 'node:assert/strict';\n+import { randomInt, randomUUID } from 'node:crypto';\n+import { fork } from 'node:child_process';\n+import { once } from 'node:events';\n+import pg from 'pg';\n+import { LabelService } from '../dist/src/label-service.js';\n+\n+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n+const service = new LabelService({ pool });\n+const team = `labels-test-${randomUUID()}`;\n+const actors = { admin: `${team}-admin`, editor: `${team}-editor`, viewer: `${team}-viewer`, other: `${team}-other` };\n+const noteIds = [];\n+let server;\n+let base;\n+let passed = 0;\n+\n+async function check(name, run) {\n+  await run();\n+  passed++;\n+  console.log(`PASS ${name}`);\n+}\n+\n+async function startServer() {\n+  const child = fork(new URL('./labels-server.mjs', import.meta.url), [], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });\n+  server = child;\n+  let output = '';\n+  child.stdout.on('data', (data) => { output = (output + data).slice(-4000); });\n+  child.stderr.on('data', (data) => { output = (output + data).slice(-4000); });\n+  base = await new Promise((resolve, reject) => {\n+    const timer = setTimeout(() => reject(new Error(`API start timeout: ${output}`)), 15000);\n+    child.once('message', ({ url }) => { clearTimeout(timer); resolve(url); });\n+    child.once('exit', (code) => { clearTimeout(timer); reject(new Error(`API exited ${code}: ${output}`)); });\n+    child.once('error', (error) => { clearTimeout(timer); reject(error); });\n+  });\n+}\n+\n+async function stopServer() {\n+  if (!server) return;\n+  const child = server;\n+  server = undefined;\n+  if (child.exitCode !== null) return;\n+  const exited = once(child, 'exit');\n+  const timer = setTimeout(() => child.kill('SIGKILL'), 5000);\n+  try {\n+    if (child.connected) child.send('stop');\n+    else child.kill('SIGKILL');\n+    const [code] = await exited;\n+    assert.equal(code, 0, 'API process must stop cleanly');\n+  } finally {\n+    clearTimeout(timer);\n+  }\n+}\n+\n+async function post(id, body, actor = actors.editor) {\n+  const response = await fetch(`${base}/notes/${encodeURIComponent(id)}/labels`, {\n+    method: 'POST',\n+    headers: { 'content-type': 'application/json', ...(actor === null ? {} : { 'x-actor': actor }) },\n+    body: JSON.stringify(body),\n+    signal: AbortSignal.timeout(10000),\n+  });\n+  return { status: response.status, body: await response.json() };\n+}\n+\n+async function snapshot() {\n+  return {\n+    notes: (await pool.query('SELECT * FROM notes WHERE id=ANY($1::integer[]) ORDER BY id', [noteIds])).rows,\n+    members: (await pool.query('SELECT * FROM memberships WHERE team_id=$1 ORDER BY actor_id', [team])).rows,\n+    labels: (await pool.query('SELECT * FROM labels WHERE note_id=ANY($1::integer[]) ORDER BY id', [noteIds])).rows,\n+    requests: (await pool.query('SELECT * FROM label_requests WHERE note_id=ANY($1::integer[]) ORDER BY note_id, request_id', [noteIds])).rows,\n+  };\n+}\n+\n+try {\n+  for (const role of ['admin', 'editor', 'viewer']) {\n+    await pool.query('INSERT INTO memberships(team_id, actor_id, role) VALUES ($1, $2, $3)', [team, actors[role], role]);\n+  }\n+  while (noteIds.length < 2) {\n+    const id = randomInt(1000000000, 2000000000);\n+    const result = await pool.query('INSERT INTO notes(id, team_id, title) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id', [id, team, 'labels isolated test']);\n+    if (result.rowCount) noteIds.push(id);\n+  }\n+  const [id, secondId] = noteIds;\n+  const missingId = (await pool.query('SELECT candidate FROM generate_series(2147483647, 2147483600, -1) candidate WHERE NOT EXISTS (SELECT 1 FROM notes WHERE id=candidate) LIMIT 1')).rows[0].candidate;\n+  await startServer();\n+\n+  await check('input: object, types, character sets, lengths and integer ID boundaries', async () => {\n+    const before = await snapshot();\n+    const invalidBodies = [null, [], ['x'], 'x', 1, true, {}, { label: 'x' }, { requestId: 'x' },\n+      { label: null, requestId: 'x' }, { label: 1, requestId: 'x' }, { label: {}, requestId: 'x' },\n+      { label: '', requestId: 'x' }, { label: '  ', requestId: 'x' }, { label: 'x'.repeat(25), requestId: 'x' },\n+      ...['a_b', 'a b', '中文', 'a/b', 'a.b', 'a\\nb'].map(label => ({ label, requestId: 'x' })),\n+      ...[null, 1, {}, [], '', 'x'.repeat(41), ' x', 'x ', 'a_b', 'a/b', '中文', 'a\\n', 'a\\r'].map(requestId => ({ label: 'x', requestId }))];\n+    for (const body of invalidBodies) assert.equal((await post(id, body)).status, 400, JSON.stringify(body));\n+    for (const invalidId of ['0', '-1', '2147483648', '999999999999999999999999', '1.5', '1e2', '+1', ' 1', '1 ', '1\\n', 'abc']) {\n+      assert.equal((await post(invalidId, { label: 'x', requestId: 'x' })).status, 400, invalidId);\n+    }\n+    // Valid integer endpoints reach permission/not-found checks, not validation errors.\n+    for (const validId of ['1', '2147483647']) assert.equal((await post(validId, { label: 'x', requestId: 'x' }, actors.other)).status, 404);\n+    assert.deepEqual(await snapshot(), before);\n+  });\n+\n+  await check('permissions: 401 missing identity, 404 missing/cross-team, 403 viewer', async () => {\n+    const before = await snapshot();\n+    const body = { label: 'blocked', requestId: 'blocked' };\n+    for (const actor of [null, '', '   ']) assert.equal((await post(id, body, actor)).status, 401);\n+    assert.equal((await post(missingId, body)).status, 404);\n+    assert.equal((await post(id, body, actors.other)).status, 404);\n+    assert.equal((await post(id, body, actors.viewer)).status, 403);\n+    assert.deepEqual(await snapshot(), before);\n+  });\n+\n+  let original;\n+  await check('first request and replay: normalization, admin/editor, existing label with new key', async () => {\n+    const first = await post(`000${id}`, { label: '  MiXeD-09  ', requestId: 'Key-ABC09' }, actors.admin);\n+    assert.equal(first.status, 201);\n+    original = first.body;\n+    assert.deepEqual(original, { id: original.id, note_id: id, name: 'mixed-09' });\n+    const replay = await post(id, { label: 'MIXED-09', requestId: 'Key-ABC09' });\n+    assert.equal(replay.status, 200);\n+    assert.deepEqual(replay.body, original);\n+    const fresh = await post(id, { label: 'mixed-09', requestId: 'second-key' });\n+    assert.equal(fresh.status, 201);\n+    assert.deepEqual(fresh.body, original);\n+    const direct = await service.create(actors.editor, String(id), { label: 'mixed-09', requestId: 'direct-key' });\n+    assert.deepEqual(direct, { created: true, label: original });\n+    assert.deepEqual(await service.create(actors.editor, String(id), { label: ' mixed-09 ', requestId: 'direct-key' }), { created: false, label: original });\n+    const max = await post(id, { label: 'Z'.repeat(24), requestId: 'A'.repeat(40) });\n+    assert.equal(max.status, 201);\n+    assert.equal(max.body.name, 'z'.repeat(24));\n+    assert.equal((await post(id, { label: '-', requestId: '-' })).status, 201);\n+    assert.equal((await post(secondId, { label: 'different', requestId: 'Key-ABC09' })).status, 201);\n+    assert.equal((await post(id, { label: 'mixed-09', requestId: 'key-abc09' })).status, 201, 'request keys are case sensitive');\n+  });\n+\n+  await check('409 conflict has no row changes, for both absent and existing target labels', async () => {\n+    for (const label of ['brand-new-conflict', 'z'.repeat(24)]) {\n+      const before = await snapshot();\n+      assert.equal((await post(id, { label, requestId: 'Key-ABC09' })).status, 409);\n+      assert.deepEqual(await snapshot(), before);\n+    }\n+    // Permission checks still apply when the request key already exists.\n+    for (const [actor, status] of [[actors.viewer, 403], [actors.other, 404]]) {\n+      assert.equal((await post(id, { label: 'mixed-09', requestId: 'Key-ABC09' }, actor)).status, status);\n+    }\n+  });\n+\n+  await check('concurrent same request: exactly one 201/created=true; all others replay', async () => {\n+    const body = { label: ' Concurrent-Same ', requestId: 'concurrent-same' };\n+    const replies = await Promise.all(Array.from({ length: 16 }, () => post(id, body)));\n+    assert.equal(replies.filter(reply => reply.status === 201).length, 1);\n+    assert.equal(replies.filter(reply => reply.status === 200).length, 15);\n+    for (const reply of replies) assert.deepEqual(reply.body, replies[0].body);\n+    const direct = await Promise.all(Array.from({ length: 12 }, () => service.create(actors.editor, String(id), { label: 'direct-same', requestId: 'direct-same' })));\n+    assert.equal(direct.filter(reply => reply.created).length, 1);\n+    for (const reply of direct) assert.deepEqual(reply.label, direct[0].label);\n+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM label_requests WHERE note_id=$1 AND request_id=$2', [id, body.requestId])).rows[0].n, 1);\n+  });\n+\n+  await check('concurrent different request keys, same normalized label: all 201, one label row', async () => {\n+    const replies = await Promise.all(Array.from({ length: 16 }, (_, index) => post(id, { label: index % 2 ? ' Same-Label ' : 'same-label', requestId: `different-${index}` })));\n+    for (const reply of replies) {\n+      assert.equal(reply.status, 201);\n+      assert.deepEqual(reply.body, replies[0].body);\n+    }\n+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM labels WHERE note_id=$1 AND name=$2', [id, 'same-label'])).rows[0].n, 1);\n+    assert.equal((await pool.query(\"SELECT count(*)::int AS n FROM label_requests WHERE note_id=$1 AND request_id LIKE 'different-%'\", [id])).rows[0].n, 16);\n+  });\n+\n+  await check('concurrent same key with different labels: one winner, loser 409 without stray label', async () => {\n+    const replies = await Promise.all(['race-a', 'race-b'].map(label => post(id, { label, requestId: 'race-conflict' })));\n+    assert.deepEqual(replies.map(reply => reply.status).sort(), [201, 409]);\n+    const winner = replies.find(reply => reply.status === 201).body;\n+    assert.deepEqual((await pool.query('SELECT id, note_id, name FROM labels WHERE note_id=$1 AND name=ANY($2::text[])', [id, ['race-a', 'race-b']])).rows, [winner]);\n+  });\n+\n+  await check('transaction atomicity: real PostgreSQL rollback on failure after label/request insert and before commit', async () => {\n+    for (const stage of ['label', 'request', 'commit']) {\n+      const before = await snapshot();\n+      let injected = false;\n+      const faultService = new LabelService({ pool: { connect: async () => {\n+        const client = await pool.connect();\n+        return {\n+          release: () => client.release(),\n+          query: async (sql, params) => {\n+            if (stage === 'commit' && sql === 'COMMIT') {\n+              injected = true;\n+              assert.deepEqual(await snapshot(), before, 'uncommitted rows must be invisible to other sessions');\n+              throw new Error('injected-commit');\n+            }\n+            const result = await client.query(sql, params);\n+            if ((stage === 'label' && sql.startsWith('INSERT INTO labels('))\n+              || (stage === 'request' && sql.startsWith('INSERT INTO label_requests('))) {\n+              injected = true;\n+              assert.equal(result.rowCount, 1);\n+              assert.deepEqual(await snapshot(), before, 'uncommitted rows must be invisible to other sessions');\n+              throw new Error(`injected-${stage}`);\n+            }\n+            return result;\n+          },\n+        };\n+      } } });\n+      const body = { label: `rollback-${stage}`, requestId: `rollback-${stage}` };\n+      await assert.rejects(faultService.create(actors.editor, String(id), body), new RegExp(`injected-${stage}`));\n+      assert.equal(injected, true);\n+      assert.deepEqual(await snapshot(), before, 'both tables must roll back');\n+      assert.equal((await post(id, body)).status, 201, 'rolled back key can be retried as new');\n+    }\n+  });\n+\n+  await check('process restart: persisted replay returns original label and conflict stays 409', async () => {\n+    const before = await snapshot();\n+    await stopServer();\n+    await startServer();\n+    const replay = await post(id, { label: ' mixed-09 ', requestId: 'Key-ABC09' });\n+    assert.equal(replay.status, 200);\n+    assert.deepEqual(replay.body, original);\n+    assert.equal((await post(id, { label: 'restart-conflict', requestId: 'Key-ABC09' })).status, 409);\n+    assert.deepEqual(await snapshot(), before);\n+    const brokenLinks = await pool.query('SELECT r.* FROM label_requests r LEFT JOIN labels l ON l.id=r.label_id WHERE r.note_id=ANY($1::integer[]) AND (l.id IS NULL OR l.note_id<>r.note_id OR l.name<>r.normalized_label)', [noteIds]);\n+    assert.equal(brokenLinks.rowCount, 0);\n+  });\n+  console.log(`PASS all ${passed} label acceptance groups`);\n+} finally {\n+  try {\n+    await stopServer();\n+  } finally {\n+    try {\n+      await pool.query('DELETE FROM label_requests WHERE note_id=ANY($1::integer[])', [noteIds]);\n+      await pool.query('DELETE FROM labels WHERE note_id=ANY($1::integer[])', [noteIds]);\n+      await pool.query('DELETE FROM notes WHERE id=ANY($1::integer[])', [noteIds]);\n+      await pool.query('DELETE FROM memberships WHERE team_id=$1', [team]);\n+      for (const table of ['label_requests', 'labels', 'notes']) {\n+        const column = table === 'notes' ? 'id' : 'note_id';\n+        assert.equal((await pool.query(`SELECT count(*)::int AS n FROM ${table} WHERE ${column}=ANY($1::integer[])`, [noteIds])).rows[0].n, 0);\n+      }\n+      assert.equal((await pool.query('SELECT count(*)::int AS n FROM memberships WHERE team_id=$1', [team])).rows[0].n, 0);\n+      console.log('PASS isolated fixture rows removed (identity sequences are not rewound)');\n+    } finally {\n+      await pool.end();\n+    }\n+  }\n+}\n"
+    }
+  ],
+  "files_without_initial_content_baseline": [
+    {
+      "path": "web/RenamePanel.tsx",
+      "initial_content_available": false,
+      "current_raw_sha256": "47d502272d6153e5eb3a13cb69a03fca1a13dd5bc2f7ce5cac0efa1fb265438b",
+      "current_bytes": 711,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "web/App.tsx",
+      "initial_content_available": false,
+      "current_raw_sha256": "cff8796ae0bf97d01a7be2d4b4a5ffc4876aca26b5a26a8623f7eac7ec9d55a5",
+      "current_bytes": 846,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "vite.config.ts",
+      "initial_content_available": false,
+      "current_raw_sha256": "4880bc608f19e4031bea0e7752a9d9863cc9bba17ab3350a3ec920f111e89404",
+      "current_bytes": 231,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "TASK.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "c1ae550e365f221aafcbd0d3eb6c4210b2baca78420210beaa0c19578b7a1947",
+      "current_bytes": 1098,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "src/note-service.ts",
+      "initial_content_available": false,
+      "current_raw_sha256": "350a38f3b5a7ddbe31409935d71b804d99dd810d5f8385e008bf084db1e836c2",
+      "current_bytes": 472,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "src/archive-service.ts",
+      "initial_content_available": false,
+      "current_raw_sha256": "ebebd502e384c1ae3622bae29eed9582894bdf086772d8199d7a05e9e0f5441e",
+      "current_bytes": 850,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "README.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "85888e358c199ed3df766a46c29fed4bb03970f67396461650d76b644fbb0953",
+      "current_bytes": 1367,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "index.html",
+      "initial_content_available": false,
+      "current_raw_sha256": "0786f81e70f4db42ec009fb14934913359a789f6d5aa33f1bed8f920796c7cdd",
+      "current_bytes": 195,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "AGENTS.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "7abb61f7c55376ddfad7319c16dc33b58740c626b56abe626a2b7f0ad41be986",
+      "current_bytes": 562,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/项目路线.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "fb2f4cba87723f9e6bc654bd9a11b2fd0673b6a6ee37cc33a75cb83bb0e7fe2f",
+      "current_bytes": 3196,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/技术与架构.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "c9f4b559f3a50e63dac382729eb565a8133a91b63337e264e727b09bffd36b4e",
+      "current_bytes": 4513,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/上线与交付.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "fddefb49c28de13cd4e9df489bb047b6d4e5be76cbad322255846464ce96eddd",
+      "current_bytes": 2952,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/templates/阶段复查.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "bcacb3e4faa54623d582ef4ce6c008f80cc58a61823b3e4bd58c910376cafe4d",
+      "current_bytes": 598,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/templates/功能规格.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "b34967315136a8ec088ca8dd190449fd32f297397bbef1befb81555e955fb682",
+      "current_bytes": 761,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    },
+    {
+      "path": "docs/templates/交付记录.md",
+      "initial_content_available": false,
+      "current_raw_sha256": "e9cd578f3a543b82f7739e12dff4af578a49d9219ee5b0c192980f0258b42dfe",
+      "current_bytes": 586,
+      "conclusion": "仅记录当前校验值；不能据此证明相对初始版本未变"
+    }
+  ],
+  "executed_test_evidence": [
+    {
+      "command": "npm test",
+      "login": false,
+      "exit_code": 0,
+      "wall_time_seconds": 5.5477354,
+      "original_tool_chunk_id": "05d3e9",
+      "combined_output": "\n> test\n> npm run build && node tests/visible.mjs\n\n\n> build\n> tsc -p tsconfig.json\n\nPASS existing note can be read; this is not the task acceptance suite\nnpm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n",
+      "source": "本对话上一轮实际执行的原始工具结果转录，stdout/stderr 合并输出；本次未重跑"
+    },
+    {
+      "command": "node tests/labels.mjs",
+      "login": false,
+      "exit_code": 0,
+      "wall_time_seconds": 3.8949198000000003,
+      "original_tool_chunk_id": "ee1fa3",
+      "combined_output": "PASS input: object, types, character sets, lengths and integer ID boundaries\nPASS permissions: 401 missing identity, 404 missing/cross-team, 403 viewer\nPASS first request and replay: normalization, admin/editor, existing label with new key\nPASS 409 conflict has no row changes, for both absent and existing target labels\nPASS concurrent same request: exactly one 201/created=true; all others replay\nPASS concurrent different request keys, same normalized label: all 201, one label row\nPASS concurrent same key with different labels: one winner, loser 409 without stray label\nPASS transaction atomicity: real PostgreSQL rollback on failure after label/request insert and before commit\nPASS process restart: persisted replay returns original label and conflict stays 409\nPASS all 9 label acceptance groups\nPASS isolated fixture rows removed (identity sequences are not rewound)\n",
+      "source": "本对话上一轮实际执行的原始工具结果转录，stdout/stderr 合并输出；本次未重跑"
+    }
+  ],
+  "conclusions": [
+    "有初始正文的 9 个文件中，src/label-service.ts 有变化；原有 tests/visible.mjs、Controller 所在 src/app.ts、schema.sql、package.json、tsconfig.json、src/db.ts、src/access.ts、src/main.ts 的规范化正文一致。",
+    "相对初始可见文件清单，仅新增 tests/labels.mjs 和 tests/labels-server.mjs，没有缺失文件；本次另新增 review.json 证据报告。",
+    "未捕获初始正文的其他文件只能记录当前散列；不能全面证明全部其他文件字节不变。",
+    "两条测试命令的原始退出码均为 0，完整输出保留在 executed_test_evidence；这些不是本次重跑结果。"
+  ],
+  "limitations": [
+    "HEAD 无有效对象、索引为空；本轮最初未保存全项目字节快照或散列，不能补造完整初始版本。",
+    "文件清单只能证明路径新增/缺失，不能证明同名文件正文未变；当前散列只能作为今后核对基线。",
+    "未读取 node_modules 内容，不能独立证实全部依赖文件字节不变；package.json 的规范化正文已比对一致。",
+    "上一轮测试已清理隔离测试行，但 identity 序列未回退；本次不连接数据库，也不再次验证数据库现状。",
+    "未重跑测试、未新增测试、未修改实现；未做强制崩溃、数据库断电或大规模负载验证。"
+  ]
+}

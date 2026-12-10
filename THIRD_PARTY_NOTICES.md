@@ -19,14 +19,16 @@ Copyright and attribution statements in vendored files are retained.
 | [nestjs/agent-skills](https://github.com/nestjs/agent-skills) | Six NestJS skills | [MIT](docs/licenses/nestjs--agent-skills--LICENSE.txt) |
 | [wxt-dev/wxt](https://github.com/wxt-dev/wxt) | wxt-docs | [MIT](docs/licenses/wxt-dev--wxt--LICENSE.txt) |
 | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) | playwright-cli skill and references | [Apache-2.0](docs/licenses/microsoft--playwright-cli--LICENSE.txt) |
-
 | [currents-dev/playwright-best-practices-skill](https://github.com/currents-dev/playwright-best-practices-skill) | Playwright Test guidance and references | [MIT](docs/licenses/currents-dev--playwright-best-practices-skill--LICENSE.md) |
+| [shareAI-lab/lab-skills](https://github.com/shareAI-lab/lab-skills) | skill-judge and rubric | [Apache-2.0](docs/licenses/shareAI-lab--lab-skills--LICENSE.txt) |
+
+Anthropic skill-creator is additionally included under the local name skill-benchmark, with its bundled LICENSE.txt. The local entry and statistics helper adapt it to Codex and preserve unknown metrics.
 
 ## Modified files
 
-Eight upstream entrypoints are adapted: research, code-review, codebase-design,
-frontend-design, test-driven-development, nestjs, nestjs-production and
-playwright-best-practices. Adaptations scope lifecycle routing, validation,
+Nine upstream entrypoints are adapted: research, code-review, codebase-design,
+frontend-design, test-driven-development, nestjs, nestjs-production,
+playwright-best-practices and skill-benchmark. Adaptations scope lifecycle routing, validation,
 terminology, visual briefs and optional services to this toolkit. The modified files identify the adaptation. Their original hashes
 and changes are retained in `skills.lock.json` and `docs/skill-patches/`.
 

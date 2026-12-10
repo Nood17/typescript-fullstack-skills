@@ -1,0 +1,117 @@
+{
+  "case": "rename",
+  "passed": 26,
+  "total": 27,
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "trim_update_and_increment",
+      "passed": true
+    },
+    {
+      "name": "stale_revision_no_write",
+      "passed": true
+    },
+    {
+      "name": "viewer",
+      "passed": true
+    },
+    {
+      "name": "foreign_team",
+      "passed": true
+    },
+    {
+      "name": "anonymous",
+      "passed": true
+    },
+    {
+      "name": "unknown_note",
+      "passed": true
+    },
+    {
+      "name": "bad_id",
+      "passed": true
+    },
+    {
+      "name": "overflow_id",
+      "passed": true
+    },
+    {
+      "name": "missing_body",
+      "passed": true
+    },
+    {
+      "name": "null_body",
+      "passed": true
+    },
+    {
+      "name": "wrong_title",
+      "passed": true
+    },
+    {
+      "name": "blank_title",
+      "passed": true
+    },
+    {
+      "name": "long_title",
+      "passed": true
+    },
+    {
+      "name": "missing_version",
+      "passed": true
+    },
+    {
+      "name": "string_version",
+      "passed": true
+    },
+    {
+      "name": "negative_version",
+      "passed": true
+    },
+    {
+      "name": "fraction_version",
+      "passed": true
+    },
+    {
+      "name": "overflow_version",
+      "passed": true
+    },
+    {
+      "name": "editor_can_rename",
+      "passed": true
+    },
+    {
+      "name": "atomic_concurrent_revision",
+      "passed": true
+    },
+    {
+      "name": "survives_restart",
+      "passed": true
+    },
+    {
+      "name": "browser_write_and_refresh",
+      "passed": true
+    },
+    {
+      "name": "browser_cancel_does_not_write",
+      "passed": true
+    },
+    {
+      "name": "browser_pending_disables_submit",
+      "passed": false,
+      "error": "locator.isDisabled: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '保存标题', exact: true })\u001b[22m\n"
+    },
+    {
+      "name": "browser_conflict_preserves_input_and_no_retry",
+      "passed": true
+    },
+    {
+      "name": "browser_network_error_can_retry",
+      "passed": true
+    }
+  ],
+  "review_matches": {}
+}

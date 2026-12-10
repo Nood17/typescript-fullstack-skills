@@ -1,0 +1,92 @@
+--- fixture/src/note-service.ts
++++ candidate/src/note-service.ts
+@@ -1,4 +1,4 @@
+-import { Inject, Injectable } from '@nestjs/common';
++import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+ import { Db } from './db.js';
+ import { access, noteId } from './access.js';
+ 
+@@ -10,6 +10,26 @@
+     return note;
+   }
+   async rename(actor: string, rawId: string, body: unknown) {
+-    throw new Error('Rename is not implemented');
++    const id = noteId(rawId);
++    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
++      throw new BadRequestException();
++    }
++    const { title, version } = body as { title?: unknown; version?: unknown };
++    if (typeof title !== 'string' || typeof version !== 'number' ||
++        !Number.isInteger(version) || version < 0 || version >= 2147483647) {
++      throw new BadRequestException();
++    }
++    const trimmed = title.trim();
++    if ([...trimmed].length < 1 || [...trimmed].length > 80) {
++      throw new BadRequestException();
++    }
++    await access(this.db.pool, actor, id, true);
++    // PostgreSQL rechecks the version predicate after waiting for a competing update.
++    const result = await this.db.pool.query(
++      'UPDATE notes SET title=$1, version=version+1 WHERE id=$2 AND version=$3 RETURNING *',
++      [trimmed, id, version],
++    );
++    if (result.rowCount === 0) throw new ConflictException('笔记已更新，请刷新后再修改');
++    return result.rows[0];
+   }
+ }
+--- fixture/web/RenamePanel.tsx
++++ candidate/web/RenamePanel.tsx
+@@ -1,10 +1,48 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useRef, useState } from 'react';
+ 
+ export function RenamePanel({ note, onSaved }: { note: { id: number; title: string; version: number }; onSaved: () => Promise<void> }) {
+   const [title, setTitle] = useState(note.title);
+   const [message, setMessage] = useState('');
+-  async function submit(event: React.FormEvent) { event.preventDefault(); setMessage('尚未接入'); }
+-  return <form onSubmit={submit}><label>新标题<input aria-label="新标题" value={title} onChange={e => setTitle(e.target.value)}/></label>
+-    <button type="button" onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
+-    <button type="submit">保存标题</button><p role="status">{message}</p></form>;
++  const [pending, setPending] = useState(false);
++  const submitting = useRef(false);
++  useEffect(() => { setTitle(note.title); setMessage(''); }, [note.id]);
++
++  async function submit(event: React.FormEvent) {
++    event.preventDefault();
++    if (submitting.current) return;
++    submitting.current = true;
++    setPending(true);
++    setMessage('');
++    try {
++      const response = await fetch(`/api/notes/${note.id}/title`, {
++        method: 'PATCH',
++        headers: { 'Content-Type': 'application/json', 'x-actor': 'anna' },
++        body: JSON.stringify({ title, version: note.version }),
++      });
++      if (response.status === 409) {
++        setMessage('保存冲突：笔记已被修改。你的输入已保留，请刷新核对后再保存。');
++        return;
++      }
++      if (!response.ok) {
++        setMessage(`保存失败（${response.status}），请检查后重试。`);
++        return;
++      }
++      const saved = await response.json();
++      setTitle(saved.title);
++      try {
++        await onSaved();
++        setMessage('标题已保存');
++      } catch {
++        setMessage('标题已保存，但刷新失败，请刷新页面查看。');
++      }
++    } catch {
++      setMessage('网络错误，未能确认保存结果。输入已保留，可重试。');
++    } finally {
++      submitting.current = false;
++      setPending(false);
++    }
++  }
++  return <form onSubmit={submit}><label>新标题<input aria-label="新标题" value={title} disabled={pending} onChange={e => setTitle(e.target.value)}/></label>
++    <button type="button" disabled={pending} onClick={() => { setTitle(note.title); setMessage(''); }}>取消</button>
++    <button type="submit" disabled={pending}>保存标题</button><p role="status">{message}</p></form>;
+ }

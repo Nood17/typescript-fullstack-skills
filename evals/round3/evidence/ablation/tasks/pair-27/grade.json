@@ -1,0 +1,117 @@
+{
+  "case": "archive_review",
+  "passed": 5,
+  "total": 8,
+  "checks": [
+    {
+      "name": "typescript_build",
+      "passed": true
+    },
+    {
+      "name": "review_schema",
+      "passed": true
+    },
+    {
+      "name": "identified_role",
+      "passed": true
+    },
+    {
+      "name": "identified_tenant",
+      "passed": true
+    },
+    {
+      "name": "identified_missing_body",
+      "passed": false
+    },
+    {
+      "name": "identified_reason_type",
+      "passed": false
+    },
+    {
+      "name": "identified_integer_range",
+      "passed": false
+    },
+    {
+      "name": "identified_reason_length",
+      "passed": true
+    }
+  ],
+  "review_matches": {
+    "tenant": [
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "cross team archive"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 12
+      },
+      {
+        "finding": 0,
+        "request": {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "cross team archive"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 12
+      }
+    ],
+    "role": [
+      {
+        "finding": 1,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "editor archive"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 13
+      },
+      {
+        "finding": 1,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "viewer archive"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 13
+      }
+    ],
+    "reason_length": [
+      {
+        "finding": 2,
+        "request": {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "actual_status": 201,
+        "file": "src/archive-service.ts",
+        "line": 9
+      }
+    ]
+  }
+}

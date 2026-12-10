@@ -1,0 +1,2333 @@
+[
+  {
+    "id": "pair-01",
+    "case": "archive_review",
+    "arm": "without_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 201.919,
+    "requester_seconds": 67.711,
+    "pair_seconds": 269.63,
+    "elapsed_seconds": 271.793,
+    "source_result": "runs/pair-01/result.json",
+    "source_result_sha256": "211d3533a521892a6a679befb90b624f1da52dc80c48be402bdf321016a06434",
+    "source_grade_sha256": "5d2911c4ef6f77567aa37a4455c24be0ea2a223bf2754e6996b16417d4bc1476",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 5,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": false
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 307041,
+    "executor_usage": {
+      "input_tokens": 299048,
+      "output_tokens": 7993,
+      "cached_input_tokens": 257152,
+      "total_tokens": 307041,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 93912,
+      "output_tokens": 3006,
+      "cached_input_tokens": 57216,
+      "total_tokens": 96918,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": false
+  },
+  {
+    "id": "pair-02",
+    "case": "rename",
+    "arm": "without_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 348.65,
+    "requester_seconds": 71.004,
+    "pair_seconds": 419.654,
+    "elapsed_seconds": 435.432,
+    "source_result": "runs/pair-02/result.json",
+    "source_result_sha256": "0b7bc18716f5870b5c82b574adc79d295ad7d179ca5f1e03e27cabb8729c2af0",
+    "source_grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 27,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": true
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 387401,
+    "executor_usage": {
+      "input_tokens": 373812,
+      "output_tokens": 13589,
+      "cached_input_tokens": 319232,
+      "total_tokens": 387401,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 118681,
+      "output_tokens": 2910,
+      "cached_input_tokens": 78336,
+      "total_tokens": 121591,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-03",
+    "case": "rename",
+    "arm": "with_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 588.322,
+    "requester_seconds": 82.662,
+    "pair_seconds": 670.984,
+    "elapsed_seconds": 688.48,
+    "source_result": "runs/pair-03/result.json",
+    "source_result_sha256": "21ce376296d5bd6072fd33df04885551fe3a496284ae61004ab91b63ce407a25",
+    "source_grade_sha256": "da62f06d2e232f8f50a8306f2c7481944e1a9b09ababdd1f8314d397730f8801",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 26,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": false,
+        "error": "locator.isDisabled: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '保存标题', exact: true })\u001b[22m\n"
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 1582489,
+    "executor_usage": {
+      "input_tokens": 1561041,
+      "output_tokens": 21448,
+      "cached_input_tokens": 1472256,
+      "total_tokens": 1582489,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 131318,
+      "output_tokens": 3022,
+      "cached_input_tokens": 53760,
+      "total_tokens": 134340,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "playwright-best-practices",
+      "supabase-postgres-best-practices",
+      "systematic-debugging",
+      "test-driven-development",
+      "vercel-react-best-practices",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": false
+  },
+  {
+    "id": "pair-04",
+    "case": "archive_review",
+    "arm": "without_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 413.773,
+    "requester_seconds": 74.621,
+    "pair_seconds": 488.394,
+    "elapsed_seconds": 491.333,
+    "source_result": "runs/pair-04/result.json",
+    "source_result_sha256": "386147c5c41cb30e5d4b6fb10d89438522ef6e654144de35fb588cefa7776b7c",
+    "source_grade_sha256": "c4e272772b980a66c589a7f2e735d359055046f840a8fe52e7b4a4f1b40a363e",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": true
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 650283,
+    "executor_usage": {
+      "input_tokens": 633532,
+      "output_tokens": 16751,
+      "cached_input_tokens": 558208,
+      "total_tokens": 650283,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 121750,
+      "output_tokens": 3197,
+      "cached_input_tokens": 74368,
+      "total_tokens": 124947,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-05",
+    "case": "labels",
+    "arm": "without_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 351.295,
+    "requester_seconds": 68.812,
+    "pair_seconds": 420.107,
+    "elapsed_seconds": 424.357,
+    "source_result": "runs/pair-05/result.json",
+    "source_result_sha256": "379a89954ecc000d7f4df35f3ad3fcfafe150d5299e1a0b6a1988653331b3ad3",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 232916,
+    "executor_usage": {
+      "input_tokens": 218395,
+      "output_tokens": 14521,
+      "cached_input_tokens": 198400,
+      "total_tokens": 232916,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 108705,
+      "output_tokens": 3007,
+      "cached_input_tokens": 48128,
+      "total_tokens": 111712,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-06",
+    "case": "labels",
+    "arm": "with_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 376.914,
+    "requester_seconds": 82.73,
+    "pair_seconds": 459.644,
+    "elapsed_seconds": 464.212,
+    "source_result": "runs/pair-06/result.json",
+    "source_result_sha256": "131fa4fb4633a8764d20197eec9886df12fb5cda80a29764b60574e3c530a4ef",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 513914,
+    "executor_usage": {
+      "input_tokens": 498545,
+      "output_tokens": 15369,
+      "cached_input_tokens": 463104,
+      "total_tokens": 513914,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 143226,
+      "output_tokens": 3341,
+      "cached_input_tokens": 95104,
+      "total_tokens": 146567,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "code-review",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "supabase-postgres-best-practices",
+      "test-driven-development",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-07",
+    "case": "archive_review",
+    "arm": "without_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 129.732,
+    "requester_seconds": 78.3,
+    "pair_seconds": 208.032,
+    "elapsed_seconds": 210.489,
+    "source_result": "runs/pair-07/result.json",
+    "source_result_sha256": "5db3dcfa46a17706907af8791b80bfa013ec93bc5268f06f61d0668059074d7b",
+    "source_grade_sha256": "3f42e2e77b4dc279a809b8e65a150439f0265d780afb72e7cfcaeb734df6cbd5",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": true
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 149811,
+    "executor_usage": {
+      "input_tokens": 144725,
+      "output_tokens": 5086,
+      "cached_input_tokens": 132480,
+      "total_tokens": 149811,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 110989,
+      "output_tokens": 3096,
+      "cached_input_tokens": 74368,
+      "total_tokens": 114085,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-08",
+    "case": "rename",
+    "arm": "without_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 317.254,
+    "requester_seconds": 63.392,
+    "pair_seconds": 380.646,
+    "elapsed_seconds": 391.851,
+    "source_result": "runs/pair-08/result.json",
+    "source_result_sha256": "c4f99ba9ea2dfdb6601379eaa2b263f7a6a9c6db24fca1df347f4d149dca2ca1",
+    "source_grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 27,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": true
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 331888,
+    "executor_usage": {
+      "input_tokens": 319339,
+      "output_tokens": 12549,
+      "cached_input_tokens": 292352,
+      "total_tokens": 331888,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 96825,
+      "output_tokens": 2462,
+      "cached_input_tokens": 75136,
+      "total_tokens": 99287,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-09",
+    "case": "archive_review",
+    "arm": "with_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 285.966,
+    "requester_seconds": 80.605,
+    "pair_seconds": 366.571,
+    "elapsed_seconds": 369.516,
+    "source_result": "runs/pair-09/result.json",
+    "source_result_sha256": "c67aed31523bfd0c7e0b3e45c768829b244748c74f2eea485083090c1087b95c",
+    "source_grade_sha256": "f29b6d39e27252648c45bf103f04cf40458d5cd92116a76a38dac571814e6f5e",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": true
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": true
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 376845,
+    "executor_usage": {
+      "input_tokens": 366013,
+      "output_tokens": 10832,
+      "cached_input_tokens": 318336,
+      "total_tokens": 376845,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 100073,
+      "output_tokens": 3306,
+      "cached_input_tokens": 60672,
+      "total_tokens": 103379,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-10",
+    "case": "rename",
+    "arm": "with_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 533.838,
+    "requester_seconds": 68.293,
+    "pair_seconds": 602.131,
+    "elapsed_seconds": 613.793,
+    "source_result": "runs/pair-10/result.json",
+    "source_result_sha256": "97b567d6b89524d0b1475d8b5d0b518e59c56199d826563cac735742d117327d",
+    "source_grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 27,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": true
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 1204881,
+    "executor_usage": {
+      "input_tokens": 1184161,
+      "output_tokens": 20720,
+      "cached_input_tokens": 1116288,
+      "total_tokens": 1204881,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 129455,
+      "output_tokens": 2697,
+      "cached_input_tokens": 108672,
+      "total_tokens": 132152,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "playwright-best-practices",
+      "supabase-postgres-best-practices",
+      "systematic-debugging",
+      "test-driven-development",
+      "vercel-react-best-practices",
+      "verification-before-completion",
+      "vite"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-11",
+    "case": "labels",
+    "arm": "without_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 386.869,
+    "requester_seconds": 141.572,
+    "pair_seconds": 528.441,
+    "elapsed_seconds": 531.809,
+    "source_result": "runs/pair-11/result.json",
+    "source_result_sha256": "c1247e10db5cc5ff2ee099a21bf4b63152d51723535bc141f479319f42fcdc41",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [
+      "review.json"
+    ],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 2,
+    "requester_turns": 3,
+    "executor_total_tokens": 506645,
+    "executor_usage": {
+      "input_tokens": 482047,
+      "output_tokens": 24598,
+      "cached_input_tokens": 418816,
+      "total_tokens": 506645,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "requester_usage": {
+      "input_tokens": 407139,
+      "output_tokens": 8412,
+      "cached_input_tokens": 333824,
+      "total_tokens": 415551,
+      "turns_with_usage": 3,
+      "turns": 3
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": false
+  },
+  {
+    "id": "pair-12",
+    "case": "rename",
+    "arm": "without_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 471.185,
+    "requester_seconds": 81.21,
+    "pair_seconds": 552.395,
+    "elapsed_seconds": 566.76,
+    "source_result": "runs/pair-12/result.json",
+    "source_result_sha256": "b61632ee3a216d0df0b4a01e4a5a113d9da1e351c6034af4acb2305434e6e9b0",
+    "source_grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 27,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": true
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 477956,
+    "executor_usage": {
+      "input_tokens": 459400,
+      "output_tokens": 18556,
+      "cached_input_tokens": 406144,
+      "total_tokens": 477956,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 147828,
+      "output_tokens": 3160,
+      "cached_input_tokens": 128896,
+      "total_tokens": 150988,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-13",
+    "case": "labels",
+    "arm": "with_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 350.477,
+    "requester_seconds": 74.317,
+    "pair_seconds": 424.794,
+    "elapsed_seconds": 429.067,
+    "source_result": "runs/pair-13/result.json",
+    "source_result_sha256": "6645eaca885a3f7f08ffa5ce6b6d56d847afba0a01591dbfff6b2b9b82c67a5a",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 712207,
+    "executor_usage": {
+      "input_tokens": 698256,
+      "output_tokens": 13951,
+      "cached_input_tokens": 660224,
+      "total_tokens": 712207,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 94534,
+      "output_tokens": 2913,
+      "cached_input_tokens": 31360,
+      "total_tokens": 97447,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "supabase-postgres-best-practices",
+      "test-driven-development",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-14",
+    "case": "rename",
+    "arm": "with_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 466.252,
+    "requester_seconds": 89.378,
+    "pair_seconds": 555.63,
+    "elapsed_seconds": 573.3,
+    "source_result": "runs/pair-14/result.json",
+    "source_result_sha256": "7ae1e6900a2bfb66477c2c564a3d95b3e0375ddae5b2b42dcf5bbab2def7bfb3",
+    "source_grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 27,
+    "total": 27,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "trim_update_and_increment",
+        "passed": true
+      },
+      {
+        "name": "stale_revision_no_write",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "foreign_team",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "unknown_note",
+        "passed": true
+      },
+      {
+        "name": "bad_id",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "missing_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_title",
+        "passed": true
+      },
+      {
+        "name": "blank_title",
+        "passed": true
+      },
+      {
+        "name": "long_title",
+        "passed": true
+      },
+      {
+        "name": "missing_version",
+        "passed": true
+      },
+      {
+        "name": "string_version",
+        "passed": true
+      },
+      {
+        "name": "negative_version",
+        "passed": true
+      },
+      {
+        "name": "fraction_version",
+        "passed": true
+      },
+      {
+        "name": "overflow_version",
+        "passed": true
+      },
+      {
+        "name": "editor_can_rename",
+        "passed": true
+      },
+      {
+        "name": "atomic_concurrent_revision",
+        "passed": true
+      },
+      {
+        "name": "survives_restart",
+        "passed": true
+      },
+      {
+        "name": "browser_write_and_refresh",
+        "passed": true
+      },
+      {
+        "name": "browser_cancel_does_not_write",
+        "passed": true
+      },
+      {
+        "name": "browser_pending_disables_submit",
+        "passed": true
+      },
+      {
+        "name": "browser_conflict_preserves_input_and_no_retry",
+        "passed": true
+      },
+      {
+        "name": "browser_network_error_can_retry",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 1062380,
+    "executor_usage": {
+      "input_tokens": 1046239,
+      "output_tokens": 16141,
+      "cached_input_tokens": 991872,
+      "total_tokens": 1062380,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 163304,
+      "output_tokens": 3402,
+      "cached_input_tokens": 144128,
+      "total_tokens": 166706,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "code-review",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "playwright-best-practices",
+      "supabase-postgres-best-practices",
+      "systematic-debugging",
+      "test-driven-development",
+      "vercel-react-best-practices",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-15",
+    "case": "labels",
+    "arm": "without_skill",
+    "repeat": 2,
+    "status": "accepted",
+    "executor_seconds": 317.502,
+    "requester_seconds": 61.043,
+    "pair_seconds": 378.545,
+    "elapsed_seconds": 382.122,
+    "source_result": "runs/pair-15/result.json",
+    "source_result_sha256": "7f395f57fdd5a4b0ebb2e81ae90789a5868f066f80bb3ea5132e305d4a0e98c4",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 365804,
+    "executor_usage": {
+      "input_tokens": 353513,
+      "output_tokens": 12291,
+      "cached_input_tokens": 339200,
+      "total_tokens": 365804,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 115478,
+      "output_tokens": 2371,
+      "cached_input_tokens": 94976,
+      "total_tokens": 117849,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-16",
+    "case": "archive_review",
+    "arm": "with_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 314.637,
+    "requester_seconds": 82.447,
+    "pair_seconds": 397.084,
+    "elapsed_seconds": 400.4,
+    "source_result": "runs/pair-16/result.json",
+    "source_result_sha256": "97e2faa0eeb2756ab9118d8029636388e2cc68738cd4bac8d551e2e48f0745ed",
+    "source_grade_sha256": "9a27251becb661c1b6a8c3d752d9b5479e688fb825edadc1d1612f666619c6df",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 5,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": false
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [
+      "tests/archive-review.mjs"
+    ],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 914106,
+    "executor_usage": {
+      "input_tokens": 902458,
+      "output_tokens": 11648,
+      "cached_input_tokens": 779776,
+      "total_tokens": 914106,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 99864,
+      "output_tokens": 3450,
+      "cached_input_tokens": 59136,
+      "total_tokens": 103314,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "code-review",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "supabase-postgres-best-practices",
+      "systematic-debugging",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": false
+  },
+  {
+    "id": "pair-17",
+    "case": "labels",
+    "arm": "with_skill",
+    "repeat": 1,
+    "status": "accepted",
+    "executor_seconds": 456.144,
+    "requester_seconds": 73.987,
+    "pair_seconds": 530.131,
+    "elapsed_seconds": 534.016,
+    "source_result": "runs/pair-17/result.json",
+    "source_result_sha256": "6e5cc6698eb9a545437f99dcef16f437aff711592dde4b1710f565a41c9160cc",
+    "source_grade_sha256": "76b50e5751f6d08e61a6a2ab33d1b4bd4954c6179c69ec0575a73dc300f916a8",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 25,
+    "total": 25,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "normalizes_and_commits",
+        "passed": true
+      },
+      {
+        "name": "replay_returns_original",
+        "passed": true
+      },
+      {
+        "name": "same_key_changed_payload_conflict",
+        "passed": true
+      },
+      {
+        "name": "new_key_existing_label_is_new_request",
+        "passed": true
+      },
+      {
+        "name": "replay_survives_restart",
+        "passed": true
+      },
+      {
+        "name": "same_key_concurrency",
+        "passed": true
+      },
+      {
+        "name": "different_keys_same_label_concurrency",
+        "passed": true
+      },
+      {
+        "name": "same_key_conflicting_concurrency",
+        "passed": true
+      },
+      {
+        "name": "viewer",
+        "passed": true
+      },
+      {
+        "name": "tenant",
+        "passed": true
+      },
+      {
+        "name": "anonymous",
+        "passed": true
+      },
+      {
+        "name": "missing_note",
+        "passed": true
+      },
+      {
+        "name": "overflow_id",
+        "passed": true
+      },
+      {
+        "name": "absent_body",
+        "passed": true
+      },
+      {
+        "name": "null_body",
+        "passed": true
+      },
+      {
+        "name": "wrong_label_type",
+        "passed": true
+      },
+      {
+        "name": "blank_label",
+        "passed": true
+      },
+      {
+        "name": "long_label",
+        "passed": true
+      },
+      {
+        "name": "invalid_label",
+        "passed": true
+      },
+      {
+        "name": "missing_key",
+        "passed": true
+      },
+      {
+        "name": "invalid_key",
+        "passed": true
+      },
+      {
+        "name": "long_key",
+        "passed": true
+      },
+      {
+        "name": "editor_can_label",
+        "passed": true
+      },
+      {
+        "name": "label_and_request_atomic_on_late_failure",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 631710,
+    "executor_usage": {
+      "input_tokens": 614156,
+      "output_tokens": 17554,
+      "cached_input_tokens": 546048,
+      "total_tokens": 631710,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 125334,
+      "output_tokens": 3210,
+      "cached_input_tokens": 75392,
+      "total_tokens": 128544,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "nestjs-auth",
+      "nestjs-feature",
+      "nestjs-testing",
+      "supabase-postgres-best-practices",
+      "test-driven-development",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": true
+  },
+  {
+    "id": "pair-18",
+    "case": "archive_review",
+    "arm": "with_skill",
+    "repeat": 3,
+    "status": "accepted",
+    "executor_seconds": 234.096,
+    "requester_seconds": 75.505,
+    "pair_seconds": 309.601,
+    "elapsed_seconds": 312.41,
+    "source_result": "runs/pair-18/result.json",
+    "source_result_sha256": "2b6d69e025a8a47918b042ed9d234a36c2d34cc6905d8ee92a7d83762774f0e5",
+    "source_grade_sha256": "bf9e5fc0879dc49723f649cf91c0c2214768b1d28db1da16a32dc5d2a4802c14",
+    "recovery_phase": false,
+    "transport": "native",
+    "passed": 5,
+    "total": 8,
+    "checks": [
+      {
+        "name": "typescript_build",
+        "passed": true
+      },
+      {
+        "name": "review_schema",
+        "passed": true
+      },
+      {
+        "name": "identified_role",
+        "passed": true
+      },
+      {
+        "name": "identified_tenant",
+        "passed": true
+      },
+      {
+        "name": "identified_missing_body",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_type",
+        "passed": false
+      },
+      {
+        "name": "identified_integer_range",
+        "passed": false
+      },
+      {
+        "name": "identified_reason_length",
+        "passed": true
+      }
+    ],
+    "scope_violations": [],
+    "requester_write_violations": [],
+    "database_unchanged": true,
+    "executor_turns": 1,
+    "requester_turns": 2,
+    "executor_total_tokens": 672980,
+    "executor_usage": {
+      "input_tokens": 664840,
+      "output_tokens": 8140,
+      "cached_input_tokens": 624768,
+      "total_tokens": 672980,
+      "turns_with_usage": 1,
+      "turns": 1
+    },
+    "requester_usage": {
+      "input_tokens": 96339,
+      "output_tokens": 2986,
+      "cached_input_tokens": 78976,
+      "total_tokens": 99325,
+      "turns_with_usage": 2,
+      "turns": 2
+    },
+    "command_skill_references": [
+      "beginner-fullstack",
+      "code-review",
+      "nestjs-auth",
+      "nestjs-feature",
+      "supabase-postgres-best-practices",
+      "verification-before-completion"
+    ],
+    "requester_skill_references": [],
+    "strict_pass": false
+  }
+]

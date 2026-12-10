@@ -1,0 +1,15 @@
+{
+  "diagnostic_kind": "post-hoc UI-only semantic check of all rename artifacts, not revised primary grading",
+  "source_sha256": "47d502272d6153e5eb3a13cb69a03fca1a13dd5bc2f7ce5cac0efa1fb265438b",
+  "api": "mocked for pending, conflict and network/retry UI only; no database/backend claim",
+  "pending": {
+    "error": "No PATCH issued"
+  },
+  "conflict": {
+    "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=\"status\"], [role=\"alert\"]').filter({ hasText: /冲突|版本|更新|conflict|409/i }).first() to be visible\u001b[22m\n"
+  },
+  "network_retry": {
+    "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=\"status\"], [role=\"alert\"]').filter({ hasText: /网络|失败|错误|重试|error|failed/i }).first() to be visible\u001b[22m\n"
+  },
+  "candidate_unchanged": true
+}

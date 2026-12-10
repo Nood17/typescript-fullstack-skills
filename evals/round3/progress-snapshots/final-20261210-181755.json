@@ -1,0 +1,524 @@
+{
+  "observed_beijing": "2026-12-10T18:17:55.782988+08:00",
+  "controller_postcheck": "Original exit 1 retained; independent audit confirms only shared cache changed",
+  "integrity_audit": "evidence/recovery-controls/attempt-02/integrity-audit.json",
+  "format": 2,
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "high",
+  "ai_execution_budget_seconds": {
+    "full_control": null,
+    "no_workflow": null,
+    "no_stack": null,
+    "no_review": null
+  },
+  "planned_pairs": 27,
+  "finished_pairs": 27,
+  "state_counts": {
+    "accepted": 27
+  },
+  "historical_infrastructure_errors": 2,
+  "historical_interruptions": 1,
+  "distinct_role_sessions_started": 59,
+  "role_turn_logs": 87,
+  "pairs": [
+    {
+      "id": "pair-01",
+      "case": "archive_review",
+      "arm": "no_review",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-01",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-01",
+      "state": "accepted",
+      "passed": 5,
+      "total": 8,
+      "executor_seconds": 290.835
+    },
+    {
+      "id": "pair-02",
+      "case": "archive_review",
+      "arm": "full_control",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-02",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-02",
+      "state": "accepted",
+      "passed": 8,
+      "total": 8,
+      "executor_seconds": 250.513
+    },
+    {
+      "id": "pair-03",
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-03",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-03",
+      "state": "accepted",
+      "passed": 8,
+      "total": 8,
+      "executor_seconds": 282.692
+    },
+    {
+      "id": "pair-04",
+      "case": "rename",
+      "arm": "no_workflow",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-04",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-04",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 410.621
+    },
+    {
+      "id": "pair-05",
+      "case": "rename",
+      "arm": "no_stack",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-05",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-05",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 428.84
+    },
+    {
+      "id": "pair-06",
+      "case": "rename",
+      "arm": "full_control",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-06",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-06",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 421.15
+    },
+    {
+      "id": "pair-07",
+      "case": "labels",
+      "arm": "no_stack",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-07",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-07",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 263.082
+    },
+    {
+      "id": "pair-08",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-08",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-08",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 334.085
+    },
+    {
+      "id": "pair-09",
+      "case": "labels",
+      "arm": "no_workflow",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-09",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-09",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 290.776
+    },
+    {
+      "id": "pair-10",
+      "case": "labels",
+      "arm": "no_workflow",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-10",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-10",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 344.488
+    },
+    {
+      "id": "pair-11",
+      "case": "labels",
+      "arm": "no_stack",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-11",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-11",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 299.038
+    },
+    {
+      "id": "pair-12",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "runs/pair-12",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "runs/pair-12",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 334.438
+    },
+    {
+      "id": "pair-13",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 3,
+      "attempt_count": 3,
+      "attempts": [
+        {
+          "path": "runs/pair-13",
+          "state": "infrastructure_error"
+        },
+        {
+          "path": "recovery/attempt-01/runs/pair-13",
+          "state": "infrastructure_error"
+        },
+        {
+          "path": "recovery/attempt-02/runs/pair-13",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-13",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 800.865
+    },
+    {
+      "id": "pair-14",
+      "case": "labels",
+      "arm": "no_workflow",
+      "repeat": 3,
+      "attempt_count": 2,
+      "attempts": [
+        {
+          "path": "runs/pair-14",
+          "state": "interrupted"
+        },
+        {
+          "path": "recovery/attempt-02/runs/pair-14",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-14",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 2649.018
+    },
+    {
+      "id": "pair-15",
+      "case": "labels",
+      "arm": "no_stack",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-15",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-15",
+      "state": "accepted",
+      "passed": 25,
+      "total": 25,
+      "executor_seconds": 364.881
+    },
+    {
+      "id": "pair-16",
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-16",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-16",
+      "state": "accepted",
+      "passed": 7,
+      "total": 8,
+      "executor_seconds": 308.681
+    },
+    {
+      "id": "pair-17",
+      "case": "archive_review",
+      "arm": "no_review",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-17",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-17",
+      "state": "accepted",
+      "passed": 5,
+      "total": 8,
+      "executor_seconds": 367.881
+    },
+    {
+      "id": "pair-18",
+      "case": "archive_review",
+      "arm": "full_control",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-18",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-18",
+      "state": "accepted",
+      "passed": 8,
+      "total": 8,
+      "executor_seconds": 589.987
+    },
+    {
+      "id": "pair-19",
+      "case": "rename",
+      "arm": "full_control",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-19",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-19",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 557.14
+    },
+    {
+      "id": "pair-20",
+      "case": "rename",
+      "arm": "no_workflow",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-20",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-20",
+      "state": "accepted",
+      "passed": 26,
+      "total": 27,
+      "executor_seconds": 516.637
+    },
+    {
+      "id": "pair-21",
+      "case": "rename",
+      "arm": "no_stack",
+      "repeat": 1,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-21",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-21",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 756.312
+    },
+    {
+      "id": "pair-22",
+      "case": "rename",
+      "arm": "no_stack",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-22",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-22",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 344.82
+    },
+    {
+      "id": "pair-23",
+      "case": "rename",
+      "arm": "full_control",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-23",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-23",
+      "state": "accepted",
+      "passed": 27,
+      "total": 27,
+      "executor_seconds": 594.406
+    },
+    {
+      "id": "pair-24",
+      "case": "rename",
+      "arm": "no_workflow",
+      "repeat": 3,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-24",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-24",
+      "state": "accepted",
+      "passed": 24,
+      "total": 27,
+      "executor_seconds": 643.172
+    },
+    {
+      "id": "pair-25",
+      "case": "archive_review",
+      "arm": "full_control",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-25",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-25",
+      "state": "accepted",
+      "passed": 5,
+      "total": 8,
+      "executor_seconds": 361.17
+    },
+    {
+      "id": "pair-26",
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-26",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-26",
+      "state": "accepted",
+      "passed": 5,
+      "total": 8,
+      "executor_seconds": 364.991
+    },
+    {
+      "id": "pair-27",
+      "case": "archive_review",
+      "arm": "no_review",
+      "repeat": 2,
+      "attempt_count": 1,
+      "attempts": [
+        {
+          "path": "recovery/attempt-02/runs/pair-27",
+          "state": "accepted"
+        }
+      ],
+      "result_directory": "recovery/attempt-02/runs/pair-27",
+      "state": "accepted",
+      "passed": 5,
+      "total": 8,
+      "executor_seconds": 307.326
+    }
+  ],
+  "conclusion": "No performance conclusion until evidence is complete and verified"
+}

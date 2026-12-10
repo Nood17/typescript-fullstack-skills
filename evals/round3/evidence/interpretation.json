@@ -1,0 +1,16 @@
+{
+  "primary_scores": "Frozen grader scores unchanged; button locator false negative diagnosed separately",
+  "token_units": "CLI input + output; cached input already included; not noncached billable cost",
+  "recall_denominator": "Six known defect classes times repetitions, not eighteen distinct defects",
+  "strict_pass": "All raw checks, no scope or requester-write violations, read-only review database unchanged",
+  "timing": "Median cumulative executor turn seconds; excludes requester, queues and prior failed attempts; pair_seconds separately available",
+  "skill_audit": "Explicit SKILL.md paths referenced in commands only; not complete file-access telemetry or proof of following rules",
+  "recovery": "Original 12 completed ablation results retained; 15 outstanding tasks rerun/fresh after routing preflight; fresh sessions and databases; a failed WebSocket recovery attempt also retained",
+  "scope": "Synthetic React/Vite/Nest/Postgres tasks; not Next/WXT/Tailwind or full production delivery coverage",
+  "limits": [
+    "n=3 per task/condition, exploratory",
+    "Supplementary ablation uses neutral invocation, do not pool with main full package",
+    "Recovery and concurrent first-phase workloads differ; wall-time comparisons confounded",
+    "No prompts, auth files, full CLI logs or unrelated/private project code exported"
+  ]
+}

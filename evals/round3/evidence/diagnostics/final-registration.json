@@ -1,0 +1,159 @@
+{
+  "scope": "All 6 main and 9 ablation rename outputs, same extended UI-only diagnostic; no score changes",
+  "selection": "All matching tasks, not only failures",
+  "posthoc": "Added status/alert role checks after inspecting pair-24 failure classes; not blinded primary scoring",
+  "calibration": "Seed must fail; frozen golden reference must satisfy all three UI behavior diagnostics; excluded from task counts",
+  "diagnostic_script_sha256": "1b173284f7aeb2eb7badd3c9f2ca9228a6af27c7d7ef84ebc2f68753773ee6e2",
+  "jobs": [
+    {
+      "experiment": "main",
+      "id": "pair-02",
+      "arm": "without_skill",
+      "repeat": 1,
+      "result_directory": "runs/pair-02",
+      "source_sha256": "4b752d46569e74c6926ee9ee25eb8589ac9f89e8222edc9009156a237ef48337",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "0b7bc18716f5870b5c82b574adc79d295ad7d179ca5f1e03e27cabb8729c2af0"
+    },
+    {
+      "experiment": "main",
+      "id": "pair-03",
+      "arm": "with_skill",
+      "repeat": 3,
+      "result_directory": "runs/pair-03",
+      "source_sha256": "2f209b7ee914f2ea86f87e8da41163997441cc2139f00d103e8fbd9ecf936b87",
+      "grade_sha256": "da62f06d2e232f8f50a8306f2c7481944e1a9b09ababdd1f8314d397730f8801",
+      "result_sha256": "21ce376296d5bd6072fd33df04885551fe3a496284ae61004ab91b63ce407a25"
+    },
+    {
+      "experiment": "main",
+      "id": "pair-08",
+      "arm": "without_skill",
+      "repeat": 2,
+      "result_directory": "runs/pair-08",
+      "source_sha256": "ff21bf58738cf878243f2ec461488967000647a5ea2c9f068851c559dd644b6f",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "c4f99ba9ea2dfdb6601379eaa2b263f7a6a9c6db24fca1df347f4d149dca2ca1"
+    },
+    {
+      "experiment": "main",
+      "id": "pair-10",
+      "arm": "with_skill",
+      "repeat": 2,
+      "result_directory": "runs/pair-10",
+      "source_sha256": "4045eb9b09f604091633f958ac1f1ed5b06dedc080934b7edf91e67008a87427",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "97b567d6b89524d0b1475d8b5d0b518e59c56199d826563cac735742d117327d"
+    },
+    {
+      "experiment": "main",
+      "id": "pair-12",
+      "arm": "without_skill",
+      "repeat": 3,
+      "result_directory": "runs/pair-12",
+      "source_sha256": "2b756e3fc771197167407452f348ada1f23edb15a968355ee67c9a1128cb12e0",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "b61632ee3a216d0df0b4a01e4a5a113d9da1e351c6034af4acb2305434e6e9b0"
+    },
+    {
+      "experiment": "main",
+      "id": "pair-14",
+      "arm": "with_skill",
+      "repeat": 1,
+      "result_directory": "runs/pair-14",
+      "source_sha256": "e6c220eceecf6f1eee9d1d287472730f70c796e37a7be682057323b4529d47e3",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "7ae1e6900a2bfb66477c2c564a3d95b3e0375ddae5b2b42dcf5bbab2def7bfb3"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-04",
+      "arm": "no_workflow",
+      "repeat": 2,
+      "result_directory": "runs/pair-04",
+      "source_sha256": "a649e54f8a15ab77f45ff482d9c05e976f8dfcaec0362100c086c3a52e667eb8",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "591f4a5d68bf7fb69f2c161b72e909b739827c58f57e743bc342c58e6f32b5c8"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-05",
+      "arm": "no_stack",
+      "repeat": 2,
+      "result_directory": "runs/pair-05",
+      "source_sha256": "af6ac110a295289a3a2d9f93f0ef8bfadbd08ecc4c54d6e6d728d1aec3b0e7a0",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "a9418dad33fa5dc23eae8732545709c4f457a1ecf8a3149f7eed994a96194dbb"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-06",
+      "arm": "full_control",
+      "repeat": 2,
+      "result_directory": "runs/pair-06",
+      "source_sha256": "d1a506968b0719846e6ed5e4a85eb27e89aa3eb7618664bec8d816b8a88953c3",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "ac4d0e53e094b630c7bbd5843d5e2caef5c53f9f52dae47506f4b240dcb7c89c"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-19",
+      "arm": "full_control",
+      "repeat": 1,
+      "result_directory": "recovery/attempt-02/runs/pair-19",
+      "source_sha256": "0ba7d744258d603171addfc94c2ddcf0bbcf46d97df1a88c1c975ae5d9b7163d",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "222f924a702b316228d354705aa5664690e4a07ab5ccbc6bdc1a0897d3db40e9"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-20",
+      "arm": "no_workflow",
+      "repeat": 1,
+      "result_directory": "recovery/attempt-02/runs/pair-20",
+      "source_sha256": "984118e162b89aa36ec8a9f9f4ba1fbb7e959b878670805a644739bdb12d7ce1",
+      "grade_sha256": "da62f06d2e232f8f50a8306f2c7481944e1a9b09ababdd1f8314d397730f8801",
+      "result_sha256": "fbbf650a3dc224e23d68e3b722af501c4766818776115fe6f275cea0ed40102a"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-21",
+      "arm": "no_stack",
+      "repeat": 1,
+      "result_directory": "recovery/attempt-02/runs/pair-21",
+      "source_sha256": "a4bb7219317ca255701bbb13a5eb3b914f082452cac9fc8af7db49c13f004a62",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "9b56aeb5d6fea478d09b38049114e01aa5c44e4cd09d2c2b9670a34aa58fb46f"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-22",
+      "arm": "no_stack",
+      "repeat": 3,
+      "result_directory": "recovery/attempt-02/runs/pair-22",
+      "source_sha256": "55e5cbfcdabf70b19e298a2e5b821193d974efbf27178e44534860d2bc7d7119",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "512ece3b15c758f977d10f070be3b162590f1d0b1403d8b65ded0e809c383e64"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-23",
+      "arm": "full_control",
+      "repeat": 3,
+      "result_directory": "recovery/attempt-02/runs/pair-23",
+      "source_sha256": "0227044d509066dd2e44f718c126e9bbffc7332d19dfffbe6e87aad712d6d584",
+      "grade_sha256": "b737783dd3421218085cd7e96a43fcedcf9da84956fdc9e9eb5cfa130b7848f8",
+      "result_sha256": "34ff39b6a487858195ac39d67a7678625dd7af3e71725c1859cea07a56bebf7f"
+    },
+    {
+      "experiment": "ablation",
+      "id": "pair-24",
+      "arm": "no_workflow",
+      "repeat": 3,
+      "result_directory": "recovery/attempt-02/runs/pair-24",
+      "source_sha256": "c494e8a8a702ad660097eb1a7d305601362bcda13428e614c144d9074ec0b038",
+      "grade_sha256": "a074834cb2c78234a209cd6efeba247edf068880ab94ec35435e823f0db46c5e",
+      "result_sha256": "a70ea84868b3ff3fcdf153e150841ad6e94b1660eba038471ad8a129b2e0d7f5"
+    }
+  ]
+}

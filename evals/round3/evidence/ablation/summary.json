@@ -1,0 +1,409 @@
+{
+  "groups": [
+    {
+      "case": "archive_review",
+      "arm": "full_control",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 2,
+      "strict_pass": 1,
+      "scores": [
+        "8/8",
+        "8/8",
+        "5/8"
+      ],
+      "known_defects_hit": 15,
+      "known_defect_opportunities": 18,
+      "executor_seconds_median": 361.17,
+      "executor_seconds_min": 250.513,
+      "executor_seconds_max": 589.987,
+      "executor_seconds_mean": 400.557,
+      "executor_seconds_sample_stddev": 173.13,
+      "pair_seconds_median": 456.226,
+      "executor_total_tokens_median": 452136,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 1,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "code-review": 3,
+        "verification-before-completion": 3,
+        "systematic-debugging": 2
+      }
+    },
+    {
+      "case": "archive_review",
+      "arm": "no_review",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 0,
+      "strict_pass": 0,
+      "scores": [
+        "5/8",
+        "5/8",
+        "5/8"
+      ],
+      "known_defects_hit": 9,
+      "known_defect_opportunities": 18,
+      "executor_seconds_median": 307.326,
+      "executor_seconds_min": 290.835,
+      "executor_seconds_max": 367.881,
+      "executor_seconds_mean": 322.014,
+      "executor_seconds_sample_stddev": 40.569,
+      "pair_seconds_median": 379.177,
+      "executor_total_tokens_median": 474038,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "nestjs-feature": 1,
+        "nestjs-testing": 2,
+        "systematic-debugging": 3,
+        "verification-before-completion": 3,
+        "nestjs": 1,
+        "supabase-postgres-best-practices": 1
+      }
+    },
+    {
+      "case": "archive_review",
+      "arm": "no_workflow",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 1,
+      "strict_pass": 1,
+      "scores": [
+        "8/8",
+        "7/8",
+        "5/8"
+      ],
+      "known_defects_hit": 14,
+      "known_defect_opportunities": 18,
+      "executor_seconds_median": 308.681,
+      "executor_seconds_min": 282.692,
+      "executor_seconds_max": 364.991,
+      "executor_seconds_mean": 318.788,
+      "executor_seconds_sample_stddev": 42.07,
+      "pair_seconds_median": 390.815,
+      "executor_total_tokens_median": 687725,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "code-review": 2,
+        "nestjs-feature": 1
+      }
+    },
+    {
+      "case": "labels",
+      "arm": "full_control",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 334.438,
+      "executor_seconds_min": 334.085,
+      "executor_seconds_max": 800.865,
+      "executor_seconds_mean": 489.796,
+      "executor_seconds_sample_stddev": 269.394,
+      "pair_seconds_median": 412.886,
+      "executor_total_tokens_median": 368149,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 1,
+      "transport_counts": {
+        "native": 2,
+        "http": 1
+      },
+      "command_skill_references": {
+        "nestjs-data": 3,
+        "nestjs-testing": 3,
+        "supabase-postgres-best-practices": 3,
+        "test-driven-development": 3,
+        "verification-before-completion": 3,
+        "nestjs": 2,
+        "systematic-debugging": 1
+      }
+    },
+    {
+      "case": "labels",
+      "arm": "no_stack",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 299.038,
+      "executor_seconds_min": 263.082,
+      "executor_seconds_max": 364.881,
+      "executor_seconds_mean": 309.0,
+      "executor_seconds_sample_stddev": 51.626,
+      "pair_seconds_median": 369.28,
+      "executor_total_tokens_median": 288283,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 1,
+      "transport_counts": {
+        "native": 2,
+        "http": 1
+      },
+      "command_skill_references": {
+        "test-driven-development": 3,
+        "verification-before-completion": 3
+      }
+    },
+    {
+      "case": "labels",
+      "arm": "no_workflow",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 344.488,
+      "executor_seconds_min": 290.776,
+      "executor_seconds_max": 2649.018,
+      "executor_seconds_mean": 1094.761,
+      "executor_seconds_sample_stddev": 1346.294,
+      "pair_seconds_median": 430.248,
+      "executor_total_tokens_median": 357636,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 1,
+      "transport_counts": {
+        "native": 2,
+        "http": 1
+      },
+      "command_skill_references": {
+        "code-review": 1,
+        "nestjs": 3,
+        "nestjs-data": 3,
+        "nestjs-feature": 3,
+        "nestjs-testing": 3,
+        "supabase-postgres-best-practices": 3
+      }
+    },
+    {
+      "case": "rename",
+      "arm": "full_control",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "27/27",
+        "27/27",
+        "27/27"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 557.14,
+      "executor_seconds_min": 421.15,
+      "executor_seconds_max": 594.406,
+      "executor_seconds_mean": 524.232,
+      "executor_seconds_sample_stddev": 91.195,
+      "pair_seconds_median": 655.412,
+      "executor_total_tokens_median": 910209,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "nestjs-feature": 3,
+        "nestjs-testing": 3,
+        "playwright-best-practices": 3,
+        "supabase-postgres-best-practices": 3,
+        "systematic-debugging": 3,
+        "test-driven-development": 3,
+        "vercel-react-best-practices": 3,
+        "verification-before-completion": 3,
+        "nestjs": 2,
+        "nestjs-data": 1
+      }
+    },
+    {
+      "case": "rename",
+      "arm": "no_stack",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 3,
+      "strict_pass": 3,
+      "scores": [
+        "27/27",
+        "27/27",
+        "27/27"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 428.84,
+      "executor_seconds_min": 344.82,
+      "executor_seconds_max": 756.312,
+      "executor_seconds_mean": 509.991,
+      "executor_seconds_sample_stddev": 217.418,
+      "pair_seconds_median": 493.268,
+      "executor_total_tokens_median": 752628,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "systematic-debugging": 3,
+        "test-driven-development": 3,
+        "verification-before-completion": 3
+      }
+    },
+    {
+      "case": "rename",
+      "arm": "no_workflow",
+      "n": 3,
+      "accepted": 3,
+      "all_checks_passed": 1,
+      "strict_pass": 1,
+      "scores": [
+        "27/27",
+        "26/27",
+        "24/27"
+      ],
+      "known_defects_hit": null,
+      "known_defect_opportunities": null,
+      "executor_seconds_median": 516.637,
+      "executor_seconds_min": 410.621,
+      "executor_seconds_max": 643.172,
+      "executor_seconds_mean": 523.477,
+      "executor_seconds_sample_stddev": 116.426,
+      "pair_seconds_median": 627.161,
+      "executor_total_tokens_median": 1097257,
+      "executor_tokens_missing": 0,
+      "executor_rework_turns": 0,
+      "scope_violation_tasks": 0,
+      "requester_write_violation_tasks": 0,
+      "recovery_tasks": 2,
+      "transport_counts": {
+        "native": 1,
+        "http": 2
+      },
+      "command_skill_references": {
+        "nestjs": 3,
+        "nestjs-data": 3,
+        "nestjs-feature": 3,
+        "nestjs-testing": 2,
+        "playwright-best-practices": 3,
+        "supabase-postgres-best-practices": 3,
+        "vercel-react-best-practices": 3,
+        "nestjs-auth": 2,
+        "vite": 2
+      }
+    }
+  ],
+  "prior_attempts": [
+    {
+      "id": "pair-13",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 3,
+      "state": "infrastructure_error",
+      "source": "runs/pair-13",
+      "source_result_sha256": "4f9f7ed6bdfe615e87c85b33e36a5e7f97c61506cc3721d80e01f0028b875f31",
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "independent_grade": null,
+      "observed_role_seconds": 466.825,
+      "observed_executor_seconds": 427.224,
+      "observed_input_tokens": 1028161,
+      "usage_complete": false,
+      "interpretation": "Failed/interrupted attempt retained; not a zero task score and not hidden in accepted-attempt medians"
+    },
+    {
+      "id": "pair-13",
+      "case": "labels",
+      "arm": "full_control",
+      "repeat": 3,
+      "state": "infrastructure_error",
+      "source": "recovery/attempt-01/runs/pair-13",
+      "source_result_sha256": "81e2463a4776aa27373f78ea86c3080de8130bef52676fccb9e2a41bae048781",
+      "error": "CLI failed or returned no final response; preserved raw turn evidence, no JSON parsing attempted",
+      "independent_grade": null,
+      "observed_role_seconds": 1160.483,
+      "observed_executor_seconds": 1128.086,
+      "observed_input_tokens": 12517,
+      "usage_complete": false,
+      "interpretation": "Failed/interrupted attempt retained; not a zero task score and not hidden in accepted-attempt medians"
+    },
+    {
+      "id": "pair-14",
+      "case": "labels",
+      "arm": "no_workflow",
+      "repeat": 3,
+      "state": "interrupted",
+      "source": "runs/pair-14",
+      "source_result_sha256": null,
+      "error": null,
+      "independent_grade": null,
+      "observed_role_seconds": null,
+      "observed_executor_seconds": null,
+      "observed_input_tokens": null,
+      "usage_complete": false,
+      "interpretation": "Failed/interrupted attempt retained; not a zero task score and not hidden in accepted-attempt medians"
+    }
+  ],
+  "counts": {
+    "planned": 27,
+    "accepted": 27,
+    "raw_full_pass": 19,
+    "strict_pass": 18,
+    "historical_infrastructure_errors": 2,
+    "historical_interruptions": 1,
+    "distinct_role_sessions_started_including_prior_attempts": 59
+  },
+  "interpretation": "Accepted-attempt task metrics; prior failed/interrupted attempts retained separately, not comparable to uninterrupted end-to-end turnaround"
+}

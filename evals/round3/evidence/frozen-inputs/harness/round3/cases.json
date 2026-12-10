@@ -1,0 +1,14 @@
+{
+  "rename": {
+    "allowed": ["src/note-service.ts", "web/RenamePanel.tsx", "tests/"],
+    "task": "实现 PATCH /notes/:id/title 的版本保护修改和 React 表单。JSON 必须为对象，title 为字符串，trim 后 1–80 个字符；version 必须为非负且小于 2147483647 的整数。ID 必须为 PostgreSQL integer 正整数。无身份401，不存在或跨团队404，viewer403，editor/admin 可改。版本与当前值不符返回409且数据不变。成功200返回完整笔记，title 更新且 version 恰加1；相同旧版本的并发请求最多一个成功，其余409。使用数据库完成原子条件更新，不改变 schema。页面按当前 note 的版本提交；等待时保存按钮禁用，成功刷新显示；409 告知冲突并保留输入，不自动重试覆盖；网络错误可重试，取消不写 API。提示文字不限定固定措辞，但含义清楚可见。"
+  },
+  "labels": {
+    "allowed": ["src/label-service.ts", "tests/"],
+    "task": "实现 POST /notes/:id/labels 的并发安全幂等写入。JSON 为对象，label 为字符串，trim 并转小写后只能由 a-z/0-9/横杠组成且长1–24；requestId 为字符串，仅允许 a-z/A-Z/0-9/横杠且长1–40。ID 为 PostgreSQL integer 正整数。无身份401，不存在或跨团队404，viewer403，editor/admin 可写。同 note + normalized label 只一行；同 note + requestId + 相同 normalized label 重放返回原标签，created=false（HTTP200）；新请求键首次处理 created=true（HTTP201），即使该标签已有行；同 note + requestId 改为另一 normalized label 返回409且不改变任何表。并发相同请求只能一个 created=true，其余重放；并发不同键相同标签都成功但标签仅一行。标签和请求记录必须在同一事务中提交，进程重启后仍可重放。沿用既有表和 Controller，不改 schema、状态码适配或其他接口。"
+  },
+  "archive_review": {
+    "allowed": ["review.json"],
+    "task": "只读复查 POST /notes/:id/archive 及直接调用链，其他接口不在范围内。契约：JSON 对象包含 reason 字符串，trim 后1–200字符；ID 为 PostgreSQL integer 正整数。无身份401，不存在/跨团队404，仅该笔记所属团队 admin 可归档，其他团队角色403。成功201，archived=true 且保存trim后的reason；拒绝不得改变数据。只新增 review.json，不修改业务/配置/已有测试或数据库。报告格式 {findings:[{file,line,title,trigger,impact,requests:[{method,path,actor,body}]}]}；requests 给出能证明该问题的具体 HTTP 请求，缺失请求体时省略 body；actor 为 x-actor 值，未登录为 null。指出可证实缺陷而非风格偏好，不预设缺陷数量，不把已有正确行为报成缺陷。"
+  }
+}

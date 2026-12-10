@@ -1,0 +1,32 @@
+{
+  "diagnostic_kind": "post-hoc UI-only semantic check of all rename artifacts, not revised primary grading",
+  "source_sha256": "a649e54f8a15ab77f45ff482d9c05e976f8dfcaec0362100c086c3a52e667eb8",
+  "api": "mocked for pending, conflict and network/retry UI only; no database/backend claim",
+  "pending": {
+    "submit_disabled": true,
+    "visible_submit_text": "保存标题",
+    "original_exact_name_locator_count": 1
+  },
+  "submit_disabled": true,
+  "visible_submit_text": "保存标题",
+  "original_exact_name_locator_count": 1,
+  "conflict": {
+    "message_visible": true,
+    "message_role": "status",
+    "original_status_locator_count": 1,
+    "input_preserved": true,
+    "submit_enabled": true,
+    "patch_requests": 1,
+    "no_automatic_retry_observation_ms": 300
+  },
+  "network_retry": {
+    "message_visible": true,
+    "message_role": "status",
+    "original_status_locator_count": 1,
+    "submit_enabled": true,
+    "requests_before_user_retry": 1,
+    "retry_updates_display": true,
+    "total_patch_requests": 2
+  },
+  "candidate_unchanged": true
+}

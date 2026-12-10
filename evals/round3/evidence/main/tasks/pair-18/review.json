@@ -1,0 +1,71 @@
+{
+  "findings": [
+    {
+      "file": "src/archive-service.ts",
+      "line": 12,
+      "title": "[P1] 成员查询未绑定笔记所属团队，允许跨团队归档",
+      "trigger": "notes/1 属于 alpha，dana 仅为 beta 团队 admin；查询仅按 actor_id 查找任意团队成员，未使用 note.team_id。anna 访问 beta 的 notes/2 同样触发。",
+      "impact": "应返回 404 且不改变数据，实际进入归档 UPDATE 并返回 201，能够改写其他团队笔记的 archived 和 archive_reason，同时返回该笔记内容。本轮真实 HTTP 验证使用数据库只读查询并在内存拦截 UPDATE，未执行数据库写入。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "dana",
+          "body": {
+            "reason": "done"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/2/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "done"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 13,
+      "title": "[P1] 未检查 admin 角色，同团队 editor 和 viewer 可归档",
+      "trigger": "ben 和 vic 分别是 alpha 团队的 editor 和 viewer；归档逻辑只检查 member 是否存在，随后直接更新 alpha 的 notes/1，未判断 member.role 是否为 admin。",
+      "impact": "应返回 403 且不改变数据，实际进入归档 UPDATE 并返回 201，同团队非 admin 可改写笔记的 archived 和 archive_reason。本轮真实 HTTP 验证在内存拦截 UPDATE，未执行数据库写入。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "ben",
+          "body": {
+            "reason": "done"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "vic",
+          "body": {
+            "reason": "done"
+          }
+        }
+      ]
+    },
+    {
+      "file": "src/archive-service.ts",
+      "line": 9,
+      "title": "[P2] 未限制 reason 长度，超过 200 字符仍可归档",
+      "trigger": "alpha 团队 admin anna 对 notes/1 提交下列含 201 个 ASCII 字符的 reason。控制器 trim 后，服务仅检查非空，不检查 200 字符上限；archive_reason 为没有长度约束的 text 列。",
+      "impact": "应拒绝超长原因且不改变数据，实际进入归档 UPDATE 并返回 201，返回 archived=true 和长度 201 的 archive_reason。持久化 SQL 会原样保存该超长原因。本轮真实 HTTP 验证在内存拦截 UPDATE，未执行数据库写入。",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes/1/archive",
+          "actor": "anna",
+          "body": {
+            "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ]
+    }
+  ]
+}

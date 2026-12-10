@@ -28,13 +28,20 @@ def install(helper: Path) -> int:
         raise SystemExit(f"Official installer not found: {helper}. Pass --helper with its path.")
     lock = read_lock()
     for source in lock["sources"]:
-        paths = [s["path"] for s in source["skills"] if not (DEST / s["directory"]).exists()]
-        if not paths:
+        missing = [s for s in source["skills"] if not (DEST / s["directory"]).exists()]
+        if not missing:
             print(f"SKIP existing: {source['repo']}", flush=True)
             continue
         print(f"INSTALL {source['repo']} @ {source['ref'][:12]}", flush=True)
-        subprocess.run([sys.executable, str(helper), "--repo", source["repo"], "--ref", source["ref"],
-                        "--path", *paths, "--dest", str(DEST), "--method", "download"], check=True)
+        ordinary = [s for s in missing if Path(s['path']).name == s['directory']]
+        if ordinary:
+            subprocess.run([sys.executable, str(helper), "--repo", source["repo"], "--ref", source["ref"],
+                            "--path", *[s['path'] for s in ordinary], "--dest", str(DEST),
+                            "--method", "download"], check=True)
+        for skill in [s for s in missing if s not in ordinary]:
+            subprocess.run([sys.executable, str(helper), "--repo", source["repo"], "--ref", source["ref"],
+                            "--path", skill["path"], "--name", skill["directory"],
+                            "--dest", str(DEST), "--method", "download"], check=True)
     from configure_workspace_skills import apply
     apply()
     return 0
